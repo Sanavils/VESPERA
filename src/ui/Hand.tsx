@@ -1,12 +1,13 @@
 import type { Shot } from './sequence.ts'
-import { cards, ultimate, type Card } from '../data/cards.ts'
+import { values, modelId, ultimate, type Card } from '../data/cards.ts'
 import { heroes, units, type Id } from '../data/units.ts'
-import { blocked, targets, type Battle } from '../engine/state.ts'
+import { has, cardFor, armorOf, blocked, targets, type Battle } from '../engine/state.ts'
 import { preview } from '../engine/combat.ts'
 import { Edge, Icon, Portrait, Ring, Spell, Star, css, Sigil } from './Ornaments.tsx'
 
 export function targetName(b: Battle, c: Card) {
   if (c.target === 'team') return c.exceptSelf ? 'Autres alliés' : 'Toute l’équipe'
+  if (c.area) return 'Tous les ennemis'
   if (c.target === 'enemy') return 'Ennemi'
   if (c.target === 'self') return 'Soi-même'
   if (c.owner !== b.active) return heroes[b.active].name
@@ -32,7 +33,10 @@ export function Detail({ b, c, aim, expand = false }: { b: Battle; c: Card; aim?
         <small>
           {heroes[c.owner].name} · {ult ? 'Ultime' : targetName(b, c)}
         </small>
-        <h2>{c.name}</h2>
+        <h2>
+          {c.name}
+          {b.mission?.ranks[modelId(c)] ? ' · ' + b.mission.ranks[modelId(c)] : ''}
+        </h2>
         <div className="line">
           <Star size={22} />
         </div>
@@ -46,7 +50,7 @@ export function Detail({ b, c, aim, expand = false }: { b: Battle; c: Card; aim?
         </div>
         {!expand && !!normal?.hit && (
           <div className="battle-values">
-            Critique {crit?.hit} · Rupture −{b.armor - normal.state.armor}
+            Critique {crit?.hit} · Rupture −{armorOf(b, target!) - armorOf(normal.state, target!)}
           </div>
         )}
         {!!normal?.echo && <div className="cyan">Vent · +{normal.echo} dégâts de brûlure</div>}
@@ -75,9 +79,9 @@ export function Detail({ b, c, aim, expand = false }: { b: Battle; c: Card; aim?
           </p>
           {!!normal?.hit && (
             <p>
-              Frappe {normal.hit} · Critique {crit?.hit} (12 %)
+              Frappe {normal.hit} · Critique {crit?.hit} ({has(b, 'epee') ? 27 : 12} %)
               <br />
-              Rupture −{b.armor - normal.state.armor}
+              Rupture −{armorOf(b, target!) - armorOf(normal.state, target!)}
             </p>
           )}
           {c.reaction && (
@@ -90,8 +94,8 @@ export function Detail({ b, c, aim, expand = false }: { b: Battle; c: Card; aim?
           {!!c.bleed && <p>Saignement · 30 dégâts par charge à chaque activation, 5 charges au maximum.</p>}
           {(c.burn || c.onBurn || c.consume || c.seed || heroes[c.owner].element === 'Feu') && (
             <p>
-              Feu sur une graine · 2 brûlures supplémentaires. Brûlure · 35 dégâts par charge sur 3
-              activations, maximum 5.
+              Feu sur une graine · 2 brûlures supplémentaires. Brûlure · {has(b, 'flamme') ? 50 : 35} dégâts
+              par charge sur 3 activations, maximum 5.
             </p>
           )}
           {heroes[c.owner].element === 'Vent' && (
@@ -181,7 +185,7 @@ export function Hand({
       </button>
       <div className="hand">
         {b.hand.map((id, i) => {
-          const c = cards[id],
+          const c = cardFor(b, id),
             reason = blocked(b, c),
             pos = i - (b.hand.length - 1) / 2
           const reaction = c.reaction && c.owner !== b.active
@@ -218,8 +222,19 @@ export function Hand({
             >
               <div className="cardFace">
                 <Edge />
+                {b.mission?.ranks[modelId(c)] && (
+                  <div className="rank">+{b.mission.ranks[modelId(c)] - 1}</div>
+                )}
                 <Spell card={c} />
                 <div className="gem">{c.cost}</div>
+                {!reason && !reaction && (
+                  <div className="snippet">
+                    {values(c)
+                      .slice(0, 1)
+                      .map((x) => (x.label === 'Puissance' ? 'ATQ' : x.label) + ' ' + x.value)
+                      .join('')}
+                  </div>
+                )}
                 {reaction && !reason && (
                   <div className="react">
                     <Icon name="bolt" />

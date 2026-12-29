@@ -2,9 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
 import { cards } from '../src/data/cards.ts'
-import { combatFiles, type Manifest } from '../src/data/pack.ts'
+import { gameFiles, combatFiles, type Manifest } from '../src/data/pack.ts'
 
-const root = new URL('../public/vespera/', import.meta.url)
+const root = new URL('../public/vespera-base/', import.meta.url)
 const pack: Manifest = JSON.parse(readFileSync(new URL('manifest.json', root), 'utf8'))
 
 test('Les 40 cartes physiques utilisent les 32 illustrations de leur propriétaire et emplacement', () => {
@@ -25,11 +25,20 @@ test('Les 40 cartes physiques utilisent les 32 illustrations de leur propriétai
 test('Les médias autonomes existent et les dimensions des poses correspondent aux ancrages', () => {
   const files = combatFiles(pack)
   for (const file of files) assert.ok(statSync(new URL(file, root)).size, file)
-  for (const actor of Object.values(pack.actors)) {
-    for (const pose of Object.values(actor)) {
-      const png = readFileSync(new URL(pose.file, root))
-      assert.equal(png.readUInt32BE(16), pose.width, pose.file)
-      assert.equal(png.readUInt32BE(20), pose.height, pose.file)
+  const plus = JSON.parse(readFileSync(new URL('../vespera-plus/manifest.json', root), 'utf8'))
+  for (const path of gameFiles(pack, plus)) assert.ok(statSync(new URL('../' + path, root)).size, path)
+  for (const group of [pack.actors, plus.actors as typeof pack.actors])
+    for (const actor of Object.values(group)) {
+      for (const pose of Object.values(actor)) {
+        const buffer = readFileSync(
+          new URL((group === pack.actors ? '' : '../vespera-plus/') + pose.file, root),
+        )
+        assert.equal(buffer.toString('ascii', 8, 12), 'WEBP')
+        assert.ok(pose.originX >= 0 && pose.originX <= 1 && pose.originY > 0 && pose.originY <= 1)
+        if (buffer.toString('ascii', 12, 16) === 'VP8X') {
+          assert.equal(buffer.readUIntLE(24, 3) + 1, pose.width)
+          assert.equal(buffer.readUIntLE(27, 3) + 1, pose.height)
+        }
+      }
     }
-  }
 })

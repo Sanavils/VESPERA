@@ -1,9 +1,21 @@
-import { formation, order, team, units, king, type Id, type Hero } from '../data/units.ts'
-import { cards, deck, type Card } from '../data/cards.ts'
+import { instances, species, type Enemy, type Move } from '../data/enemies.ts'
+import type { Mission, Rule } from '../data/challenges.ts'
+import type { Relic } from '../data/relics.ts'
+import { formation, order, team, units, king, type Id, type Hero, hostile } from '../data/units.ts'
+import { cards, deck, raised, type Card } from '../data/cards.ts'
 
-function fighter(id: Id) {
+export function fighter(id: Id) {
   return {
     hp: units[id].max,
+    def: units[id].def,
+    species: hostile(id) && id !== 'roi' ? species(id) : id,
+    firstHeal: false,
+    firstBurn: false,
+    mark: undefined as Hero | undefined,
+    reflected: false,
+    parry: false,
+    armor: 60,
+    move: 0,
     speed: units[id].speed,
     gauge: 0,
     shield: 0,
@@ -18,6 +30,25 @@ function fighter(id: Id) {
 }
 export type Fighter = ReturnType<typeof fighter>
 export interface Battle {
+  mission?: Mission
+  progress: {
+    lastHit?: Hero
+    cloches?: boolean
+    miroir?: boolean
+    gant?: boolean
+    lame?: boolean
+    evangile?: boolean
+    lys?: boolean
+    wave: number
+    kills: number
+    attacks: number
+    broken: boolean
+    failed?: string
+    natural: number
+    bonus: boolean
+    guard?: Enemy
+    summoned: boolean
+  }
   seed: number
   rng: number
   actors: Record<Id, Fighter>
@@ -43,8 +74,10 @@ export interface Battle {
   log: string[]
   elapsed: number
 }
-export function initial(seed: number): Battle {
+export function initial(seed: number, mission?: Mission): Battle {
   const b: Battle = {
+    mission,
+    progress: { wave: 0, kills: 0, attacks: 0, broken: false, natural: 0, bonus: false, summoned: false },
     seed,
     rng: seed,
     actors: Object.fromEntries(order.map((id) => [id, fighter(id)])) as Battle['actors'],
@@ -69,6 +102,31 @@ export function initial(seed: number): Battle {
     result: null,
     log: [],
     elapsed: 0,
+  }
+  if (mission) {
+    setWave(b, 0)
+    for (const id of team) {
+      const a = b.actors[id]
+      if (has(b, 'prisme')) a.ult = 15
+      if (has(b, 'ailes') && id === 'varek') a.gauge = 1500
+      if (has(b, 'lierre')) {
+        a.shield += 80
+        b.stats.shields += 80
+      }
+      if (has(b, 'masque') && id === 'varek') {
+        a.shield += 200
+        b.stats.shields += 200
+      }
+      if (has(b, 'cuirasse')) {
+        a.shield = 110
+        b.stats.shields += 110
+      }
+      if (has(b, 'bottes')) a.speed += 8
+      if (has(b, 'livre')) {
+        a.ult = 60
+        a.hp = Math.round(a.hp * 0.9)
+      }
+    }
   }
   shuffle(b, b.pile)
   return b
@@ -103,7 +161,7 @@ export const living = (b: Battle) => team.filter((id) => b.actors[id].hp > 0)
 export function next(actors: Battle['actors']): Id {
   let dt = Infinity,
     first: Id = 'roi'
-  for (const id of order) {
+  for (const id of Object.keys(actors) as Id[]) {
     const a = actors[id],
       wait = (10000 - a.gauge) / a.speed
     if (a.hp > 0 && wait < dt - 1e-9) {
@@ -119,10 +177,14 @@ export function next(actors: Battle['actors']): Id {
 }
 export function timeline(b: Battle) {
   const copy = structuredClone(b.actors)
-  return Array.from({ length: 5 }, () => next(copy))
+  const extra = has(b, 'sablier') && !b.progress.bonus && b.progress.natural % 5 === 0
+  return Array.from({ length: 5 }, (_, i) => (!i && extra ? b.active : next(copy)))
 }
 export function targets(b: Battle, c: Card): Id[] {
-  if (c.target === 'enemy') return ['roi']
+  if (c.target === 'enemy') {
+    const guard = b.progress?.guard
+    return guard && b.actors[guard]?.hp && !c.area ? [guard] : foes(b)
+  }
   if (c.target === 'self') return [c.owner]
   if (c.owner !== b.active) return [b.active]
   return living(b).filter((id) => !(c.target === 'other' || c.exceptSelf) || id !== c.owner)
@@ -148,21 +210,92 @@ export function announce(b: Battle) {
   const cycle = Math.floor(b.move / king.moves.length) + 1
   b.power = (m.power * (100 + (b.cracked ? 20 : 0) + 15 * Math.max(0, cycle - 2))) / 100
 }
-export function intent(b: Battle) {
-  const move = king.moves[b.move % king.moves.length]
+
+export const has = (b: Battle, key: Relic) => !!b.mission?.relics.includes(key)
+export const rule = (b: Battle, key: Rule) => !!b.mission?.rules.includes(key)
+export const cardFor = (b: Battle, id: string) => raised(cards[id], b.mission?.ranks)
+export const opponents = (b: Battle) => (Object.keys(b.actors) as Id[]).filter(hostile)
+export const foes = (b: Battle) => opponents(b).filter((id) => b.actors[id].hp > 0)
+export const armorOf = (b: Battle, id: Id) => (id === 'roi' ? b.armor : (b.actors[id]?.armor ?? 0))
+export function setWave(b: Battle, index: number) {
+  for (const id of opponents(b)) delete b.actors[id]
+  b.progress.wave = index
+  b.progress.guard = undefined
+  b.progress.summoned = false
+  for (const id of instances(b.mission!.waves[index])) b.actors[id] = fighter(id)
+  if (rule(b, 'break')) b.actors[b.mission!.waves[index][0]].armor = 35
+}
+export function intent(b: Battle, id: Enemy = 'roi') {
+  const a = b.actors[id],
+    moves = units[id].moves
+  let move: Move =
+    id === 'roi'
+      ? ({ ...king.moves[b.move % king.moves.length], power: b.power } as Move)
+      : (moves[a.move % moves.length] as Move)
+  if (a.species === 'sonneur' && a.move % 6 === 5) move = { ...move, scope: 'front' }
+  const partners = foes(b)
+    .filter((x) => x !== id)
+    .sort((x, y) => units[y].max - b.actors[y].hp - (units[x].max - b.actors[x].hp))
+  const patient = partners[0]
+  if (move.scope === 'heal' && (!patient || b.actors[patient].hp === units[patient].max))
+    move = { name: 'Scalpel', scope: 'rearFast', power: 280 }
+  if (move.scope === 'summon' && (b.progress.summoned || foes(b).length >= 3))
+    move = { name: 'Ombres', scope: 'single', power: 390 }
+  const leader = id === b.mission?.waves[0][0]
+  const altar = leader && rule(b, 'altar') && a.move === 1
+  if (altar) move = { name: 'Profanation', scope: 'single', power: 350 }
+  if (leader && rule(b, 'break') && a.move === 1 && !b.progress.broken)
+    move = { name: 'Annihilation', scope: 'all', power: 800 }
+
   const row = (line: readonly (Hero | null)[]) =>
     [line[1], line[0], line[2]].filter((h): h is Hero => !!h && b.actors[h].hp > 0)
   const front = row(formation.front),
     back = row(formation.back)
-  const single = b.taunt && b.actors.varek.hp ? ['varek' as const] : [...front, ...back].slice(0, 1)
-  const victims =
-    move.scope === 'single' ? single : move.scope === 'back' ? (back.length ? back : front) : living(b)
+  const fastest = (ids: Hero[]) => ids.sort((x, y) => b.actors[y].speed - b.actors[x].speed).slice(0, 1)
+  const one = (): Hero[] => {
+    if (move.scope === 'mark')
+      return [b.progress.lastHit && b.actors[b.progress.lastHit].hp ? b.progress.lastHit : b.active]
+    if (move.scope === 'arrow' && a.mark && b.actors[a.mark].hp) return [a.mark]
+    if (b.taunt && b.actors.varek.hp) return ['varek']
+    if (move.scope === 'weak')
+      return living(b)
+        .sort((x, y) => b.actors[x].hp / units[x].max - b.actors[y].hp / units[y].max)
+        .slice(0, 1)
+    if (move.scope === 'fast') return fastest(living(b))
+    if (move.scope === 'rearFast') return fastest(back.length ? back : front)
+    if (move.scope === 'frontWeak')
+      return (front.length ? front : back).sort((x, y) => b.actors[x].hp - b.actors[y].hp).slice(0, 1)
+    return [...front, ...back].slice(0, 1)
+  }
+  const victims: Hero[] =
+    ['ward', 'heal', 'summon', 'parry'].includes(move.scope) || (altar && !(b.taunt && b.actors.varek.hp))
+      ? []
+      : move.scope === 'back'
+        ? back.length
+          ? back
+          : front
+        : move.scope === 'front'
+          ? front.length
+            ? front
+            : back
+          : move.scope === 'all'
+            ? living(b)
+            : one()
   const direct: Partial<Record<Hero, number>> = {}
   for (const id of victims) {
-    const dmg = Math.round((b.power * 1000) / (1000 + Math.max(0, units[id].def)))
+    const dmg =
+      (move.hits ?? 1) *
+      Math.round((move.power * (has(b, 'casque') ? 900 : 1000)) / (1000 + Math.max(0, units[id].def)))
     const diverted = b.oath && id !== 'varek' ? Math.floor(dmg / 2) : 0
     direct[id] = (direct[id] ?? 0) + dmg - diverted
     if (diverted) direct.varek = (direct.varek ?? 0) + diverted
   }
-  return { ...move, victims, direct, skipped: b.armor === 0 }
+  return {
+    ...move,
+    patient: patient ?? id,
+    victims,
+    direct,
+    altar: altar && !victims.length,
+    skipped: armorOf(b, id) === 0,
+  }
 }

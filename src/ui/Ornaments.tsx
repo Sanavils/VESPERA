@@ -1,6 +1,6 @@
 import type { Card } from '../data/cards.ts'
 import type { CSSProperties } from 'react'
-import { art } from '../data/art.ts'
+import { art, isMob, monsterArt, plus, supplemental } from '../data/art.ts'
 import type { Id } from '../data/units.ts'
 
 export const css = (vars: Record<string, string | number>) => vars as CSSProperties
@@ -48,10 +48,12 @@ export function Edge({ wide = false }: { wide?: boolean }) {
   )
 }
 export function Portrait({ id }: { id: Id }) {
+  if (isMob(id)) return <span className="portrait mob-icon" style={monsterArt(id)} />
   return <img draggable="false" className="portrait" src={art.actors[id].portrait} alt="" />
 }
 export function Spell({ card }: { card: Card }) {
-  const image = card.slot === 'U' ? art.actors[card.owner].portrait : art.card(`${card.owner}-${card.slot}`)
+  const image =
+    card.slot === 'U' ? supplemental(plus.ultimates[card.owner]) : art.card(`${card.owner}-${card.slot}`)
   return <div className="spell" style={{ backgroundImage: 'url(' + image + ')' }} />
 }
 export function Ring({ progress = 100 }: { progress?: number }) {

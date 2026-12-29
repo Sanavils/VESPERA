@@ -1,16 +1,33 @@
 import type { Shot } from './sequence.ts'
-import { art, layout } from '../data/art.ts'
-import { heroes, king, units, type Id, type Hero } from '../data/units.ts'
-import { intent, type Battle } from '../engine/state.ts'
+import { art, locationOf, monsterSprite, monsterArt, isMob, plus, supplemental } from '../data/art.ts'
+import { heroes, hostile, king, units, type Id, type Hero } from '../data/units.ts'
+import { opponents, armorOf, intent, type Battle } from '../engine/state.ts'
 import type { Frame } from '../engine/combat.ts'
 import { css, Icon, Portrait, Star } from './Ornaments.tsx'
 
-const positions: Id[] = ['elowen', 'soren', 'lilith', 'varek', 'roi']
+const symbols: Record<string, keyof typeof plus.status> = {
+  Brûlure: 'brulure',
+  Poison: 'poison',
+  Saignement: 'saignement',
+  Graine: 'graine',
+  Vengeance: 'riposte',
+  Riposte: 'riposte',
+  Défi: 'provocation',
+  Vulnérable: 'rupture',
+  Serment: 'barriere',
+}
+function badge(label: string) {
+  const key = symbols[label.split(' ')[0]]
+  if (!key && !label.startsWith('Ramure')) return null
+  return <img className="mark-icon" src={supplemental(key ? plus.status[key] : plus.enemies.cerf)} alt="" />
+}
 export function statuses(b: Battle, id: Id, details = false) {
   const u = b.actors[id]
   const stack = (n: number[], name: string) =>
     n.length ? name + ' ×' + n.length + (details ? ' (' + n.join(', ') + ' tours)' : '') : ''
   return [
+    b.actors.cerf?.mark === id ? (b.actors.cerf.reflected ? 'Ramure · Renvoi prêt' : 'Ramure · Marqué') : '',
+    u.parry ? 'Riposte · 450' : '',
     stack(u.burn, 'Brûlure'),
     stack(u.bleed, 'Saignement'),
     stack(u.poison, 'Poison'),
@@ -20,7 +37,8 @@ export function statuses(b: Battle, id: Id, details = false) {
     id === 'varek' && b.taunt ? 'Défi' : '',
     ...Object.entries(u.boosts).map(([k, v]) => k + ' +' + Math.round(v * 100) + ' %'),
     id === 'roi' && b.cracked ? 'Couronne fissurée' : '',
-    id === 'roi' && !b.armor ? 'Vulnérable +25 %' : '',
+    b.progress?.guard === id ? 'Provocation' : '',
+    hostile(id) && !armorOf(b, id) ? 'Vulnérable +25 %' : '',
   ].filter(Boolean)
 }
 export function UnitInfo({ b, id }: { b: Battle; id: Id }) {
@@ -32,7 +50,7 @@ export function UnitInfo({ b, id }: { b: Battle; id: Id }) {
         <Portrait id={id} />
         {units[id].name}
       </h3>
-      {id !== 'roi' && (
+      {!hostile(id) && (
         <div>
           {heroes[id].role} · {heroes[id].element} · {line}
         </div>
@@ -41,14 +59,18 @@ export function UnitInfo({ b, id }: { b: Battle; id: Id }) {
         {a.hp} / {units[id].max} PV · Barrière {a.shield}
       </p>
       <p>
-        {id !== 'roi' ? 'ATQ ' + heroes[id].atk + ' · ' : ''}DEF {units[id].def} · VIT {a.speed}
+        {!hostile(id) ? 'ATQ ' + heroes[id].atk + ' · ' : ''}DEF {a.def ?? units[id].def} · VIT {a.speed}
       </p>
       <div>Jauge {Math.floor(a.gauge)} / 10 000</div>
-      {id === 'roi' ? (
+      {hostile(id) ? (
         <p>
-          Faiblesses · Feu et Vent
+          Faiblesses · {units[id].weaknesses.join(' et ')}
           <br />
-          Rupture {b.armor} / 100
+          Rupture {armorOf(b, id)} / {id === 'roi' ? 100 : 60}
+          <br />
+          {units[id].moves.map((m) => m.name).join(' → ')}
+          <br />
+          {intentDescription(b, id)}
         </p>
       ) : (
         <>
@@ -57,10 +79,45 @@ export function UnitInfo({ b, id }: { b: Battle; id: Id }) {
           <div>{heroes[id].detail}</div>
         </>
       )}
+      {isMob(id) && (
+        <p>
+          {id === 'cerf'
+            ? 'Ramure désigne le dernier agresseur. Après la marque, une barrière renvoie la flèche et retire 30 de rupture.'
+            : id === 'sonneur'
+              ? 'Le glas frappe une ligne toutes les trois activations.'
+              : id === 'corvin'
+                ? 'Pendant la garde, Corvin riposte à la prochaine attaque directe.'
+                : ''}
+        </p>
+      )}
       {statuses(b, id, true).map((x) => (
         <p key={x}>{x}</p>
       ))}
     </div>
+  )
+}
+
+function intentDescription(b: Battle, id: Parameters<typeof intent>[1]) {
+  const m = intent(b, id)
+  if (m.skipped) return 'Action interrompue'
+  if (m.altar) return 'Vise l’autel !'
+  if (m.scope === 'ward') return 'Barrière +' + m.power
+  if (m.scope === 'parry') return 'Arme une riposte · 450'
+  if (m.scope === 'mark') return 'Ramure · ' + heroes[m.victims[0]].name
+  if (m.scope === 'arrow' && id && b.actors[id].reflected) return 'Renvoi · −780 PV'
+  if (m.scope === 'heal') return 'Soin · +' + m.power + ' PV'
+  if (m.scope === 'summon') return 'Invoque un noyeur'
+  const entries = Object.entries(m.direct)
+  const effect = m.effect
+    ? { slow: ' · Retard', bleed: ' · Saignement', drain: ' · Vol de vie', poison: ' · Poison' }[m.effect]
+    : ''
+  return (
+    (entries.length === 1
+      ? heroes[entries[0][0] as Hero].name + ' −' + entries[0][1]
+      : (m.scope === 'back' ? 'Arrière' : m.scope === 'front' ? 'Avant' : 'Groupe') +
+        ' −' +
+        m.power +
+        ' brut') + effect
   )
 }
 export function Intent({ b }: { b: Battle }) {
@@ -100,6 +157,7 @@ export function Intent({ b }: { b: Battle }) {
       {move.scope === 'all' && <span className="danger">✧</span>}
       <div className="tip">
         <h3>{move.name}</h3>
+        {move.scope === 'all' && <img style={{ width: 73 }} src={supplemental(plus.ultimates.roi)} alt="" />}
         {move.skipped ? (
           'L’action est annulée. Les effets périodiques s’appliquent encore.'
         ) : (
@@ -168,14 +226,15 @@ export function Stage({
   shot,
   previous,
 }: Props) {
+  const positions: Id[] = ['elowen', 'soren', 'lilith', 'varek', ...opponents(b)]
   return (
     <>
       {positions.map((id) => {
-        const boss = id === 'roi',
+        const boss = hostile(id),
           a = b.actors[id],
           p = projected?.actors[id],
           before = previous?.actors[id]
-        const pos = layout[id],
+        const pos = locationOf(b, id),
           active = !boss && b.active === id,
           valid = legal.includes(id)
         const delta = (p?.hp ?? a.hp) - a.hp,
@@ -199,7 +258,10 @@ export function Stage({
                 : shot?.style === 'ward'
                   ? 'guard'
                   : 'action'
-        const sprite = art.actors[id].poses[pose]
+        const sprite = isMob(id) ? monsterSprite(id, pose, pos.height) : art.actors[id].poses[pose]
+        const armor = armorOf(b, id),
+          afterArmor = projected ? armorOf(projected, id) : armor
+        const m = isMob(id) && a.hp ? intent(b, id) : null
         const labels = statuses(b, id)
         const hp = p?.hp ?? a.hp
         return (
@@ -209,6 +271,7 @@ export function Stage({
             aria-label={units[id].name}
             className={[
               'unit',
+              isMob(id) ? 'mob' : '',
               id,
               boss ? 'boss' : 'hero',
               a.hp ? '' : 'dead',
@@ -241,8 +304,22 @@ export function Stage({
           >
             <div className="floor">{active && <Star size={30} />}</div>
             <div className="figure" data-pose={pose}>
-              <img src={sprite.src} alt="" draggable="false" />
+              {isMob(id) && !sprite.src ? (
+                <span className="monster" style={monsterArt(id)} />
+              ) : (
+                <img src={sprite.src} alt="" draggable="false" />
+              )}
             </div>
+            {m && isMob(id) && (
+              <div className="mob-intent" title={units[id].weaknesses.join(' · ')}>
+                <strong>{m.name}</strong>
+                <small>{intentDescription(b, id)}</small>
+                {id === 'sonneur' && a.move % 3 === 1 && (
+                  <small>Glas suivant · {a.move % 6 === 1 ? 'arrière' : 'avant'}</small>
+                )}
+                <em>{units[id].weaknesses.join(' · ')}</em>
+              </div>
+            )}
             {boss && b.cracked && <div className="crack">ϟ</div>}
             {valid && (
               <div className="marker">
@@ -252,17 +329,17 @@ export function Stage({
             <div className="bars">
               {boss ? (
                 <div className="bossName">
-                  <Icon name="fire" />
-                  {king.name}
-                  <Icon name="wind" />
+                  {id === 'roi' && <Icon name="fire" />}
+                  {units[id].name}
+                  {id === 'roi' && <Icon name="wind" />}
                 </div>
               ) : null}
               <Meter kind="hp" value={a.hp} max={units[id].max} after={p?.hp} />
-              {boss && <Meter kind="armor" value={b.armor} max={100} after={projected?.armor} />}
+              {boss && <Meter kind="armor" value={armor} max={id === 'roi' ? 100 : 60} after={afterArmor} />}
               <span className="health">
                 {hp ? hp.toLocaleString('fr-FR') + ' / ' + units[id].max.toLocaleString('fr-FR') : 'K.O.'}
               </span>
-              {boss && <span className="resistance">Rupture {projected?.armor ?? b.armor}</span>}
+              {boss && <span className="resistance">Rupture {afterArmor}</span>}
               {!!a.shield && (
                 <span className="barrier">
                   <Icon name="shield" />
@@ -273,11 +350,14 @@ export function Stage({
             {!!labels.length && !!a.hp && (
               <div className="status">
                 {labels.map((l) => (
-                  <span key={l}>{l}</span>
+                  <span key={l}>
+                    {badge(l)}
+                    {l}
+                  </span>
                 ))}
               </div>
             )}
-            {(delta !== 0 || shield !== 0 || (boss && projected && b.armor !== projected.armor)) && (
+            {(delta !== 0 || shield !== 0 || (boss && projected && armor !== afterArmor)) && (
               <div className="estimate">
                 {!!delta && (
                   <b className={delta > 0 ? 'plus' : ''}>
@@ -285,10 +365,15 @@ export function Stage({
                     {delta} PV
                   </b>
                 )}
-                {!!shield && <b className="cyan">+{shield} barrière</b>}
-                {boss && projected && b.armor !== projected.armor && (
+                {!!shield && (
+                  <b className="cyan">
+                    {shield > 0 ? '+' : ''}
+                    {shield} barrière
+                  </b>
+                )}
+                {boss && projected && armor !== afterArmor && (
                   <b className="violet">
-                    {projected.armor ? '−' + (b.armor - projected.armor) + ' rupture' : 'Rupture !'}
+                    {afterArmor ? '−' + (armor - afterArmor) + ' rupture' : 'Rupture !'}
                   </b>
                 )}
               </div>

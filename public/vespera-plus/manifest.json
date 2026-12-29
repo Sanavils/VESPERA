@@ -1,0 +1,977 @@
+{
+  "version": 2,
+  "actors": {
+    "vigie": {
+      "idle": {
+        "file": "actors/vigie-idle.webp",
+        "width": 374,
+        "height": 327,
+        "originX": 0.518,
+        "originY": 0.985,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "actors/vigie-windup.webp",
+        "width": 328,
+        "height": 346,
+        "originX": 0.42,
+        "originY": 0.985,
+        "heightFactor": 1.058
+      },
+      "action": {
+        "file": "actors/vigie-action.webp",
+        "width": 438,
+        "height": 286,
+        "originX": 0.575,
+        "originY": 0.985,
+        "heightFactor": 0.875
+      },
+      "guard": {
+        "file": "actors/vigie-guard.webp",
+        "width": 348,
+        "height": 302,
+        "originX": 0.339,
+        "originY": 0.985,
+        "heightFactor": 0.924
+      }
+    },
+    "ronce": {
+      "idle": {
+        "file": "actors/ronce-idle.webp",
+        "width": 337,
+        "height": 327,
+        "originX": 0.505,
+        "originY": 0.985,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "actors/ronce-windup.webp",
+        "width": 326,
+        "height": 366,
+        "originX": 0.441,
+        "originY": 0.985,
+        "heightFactor": 1.119
+      },
+      "action": {
+        "file": "actors/ronce-action.webp",
+        "width": 465,
+        "height": 308,
+        "originX": 0.73,
+        "originY": 0.985,
+        "heightFactor": 0.942
+      },
+      "guard": {
+        "file": "actors/ronce-guard.webp",
+        "width": 321,
+        "height": 329,
+        "originX": 0.328,
+        "originY": 0.985,
+        "heightFactor": 1.006
+      }
+    },
+    "veilleuse": {
+      "idle": {
+        "file": "actors/veilleuse-idle.webp",
+        "width": 301,
+        "height": 365,
+        "originX": 0.613,
+        "originY": 0.985,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "actors/veilleuse-windup.webp",
+        "width": 320,
+        "height": 412,
+        "originX": 0.565,
+        "originY": 0.985,
+        "heightFactor": 1.129
+      },
+      "action": {
+        "file": "actors/veilleuse-action.webp",
+        "width": 412,
+        "height": 325,
+        "originX": 0.493,
+        "originY": 0.985,
+        "heightFactor": 0.89
+      },
+      "guard": {
+        "file": "actors/veilleuse-guard.webp",
+        "width": 320,
+        "height": 338,
+        "originX": 0.405,
+        "originY": 0.985,
+        "heightFactor": 0.926
+      }
+    },
+    "colosse": {
+      "idle": {
+        "file": "actors/colosse-idle.webp",
+        "width": 351,
+        "height": 296,
+        "originX": 0.543,
+        "originY": 0.985,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "actors/colosse-windup.webp",
+        "width": 388,
+        "height": 371,
+        "originX": 0.501,
+        "originY": 0.985,
+        "heightFactor": 1.253
+      },
+      "action": {
+        "file": "actors/colosse-action.webp",
+        "width": 464,
+        "height": 285,
+        "originX": 0.525,
+        "originY": 0.985,
+        "heightFactor": 0.963
+      },
+      "guard": {
+        "file": "actors/colosse-guard.webp",
+        "width": 366,
+        "height": 320,
+        "originX": 0.345,
+        "originY": 0.985,
+        "heightFactor": 1.081
+      }
+    },
+    "medecin": {
+      "idle": {
+        "file": "actors/medecin-idle.webp",
+        "width": 318,
+        "height": 317,
+        "originX": 0.566,
+        "originY": 0.985,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "actors/medecin-windup.webp",
+        "width": 296,
+        "height": 373,
+        "originX": 0.528,
+        "originY": 0.985,
+        "heightFactor": 1.177
+      },
+      "action": {
+        "file": "actors/medecin-action.webp",
+        "width": 450,
+        "height": 303,
+        "originX": 0.64,
+        "originY": 0.985,
+        "heightFactor": 0.956
+      },
+      "guard": {
+        "file": "actors/medecin-guard.webp",
+        "width": 316,
+        "height": 298,
+        "originX": 0.539,
+        "originY": 0.985,
+        "heightFactor": 0.94
+      }
+    },
+    "noyeur": {
+      "idle": {
+        "file": "actors/noyeur-idle.webp",
+        "width": 281,
+        "height": 357,
+        "originX": 0.498,
+        "originY": 0.985,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "actors/noyeur-windup.webp",
+        "width": 292,
+        "height": 368,
+        "originX": 0.539,
+        "originY": 0.985,
+        "heightFactor": 1.031
+      },
+      "action": {
+        "file": "actors/noyeur-action.webp",
+        "width": 442,
+        "height": 339,
+        "originX": 0.602,
+        "originY": 0.985,
+        "heightFactor": 0.95
+      },
+      "guard": {
+        "file": "actors/noyeur-guard.webp",
+        "width": 354,
+        "height": 350,
+        "originX": 0.527,
+        "originY": 0.985,
+        "heightFactor": 0.98
+      }
+    },
+    "archer": {
+      "idle": {
+        "file": "actors/archer-idle.webp",
+        "width": 321,
+        "height": 354,
+        "originX": 0.566,
+        "originY": 0.985,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "actors/archer-windup.webp",
+        "width": 302,
+        "height": 385,
+        "originX": 0.412,
+        "originY": 0.985,
+        "heightFactor": 1.088
+      },
+      "action": {
+        "file": "actors/archer-action.webp",
+        "width": 379,
+        "height": 316,
+        "originX": 0.53,
+        "originY": 0.985,
+        "heightFactor": 0.893
+      },
+      "guard": {
+        "file": "actors/archer-guard.webp",
+        "width": 309,
+        "height": 321,
+        "originX": 0.32,
+        "originY": 0.985,
+        "heightFactor": 0.907
+      }
+    },
+    "bourreau": {
+      "idle": {
+        "file": "actors/bourreau-idle.webp",
+        "width": 373,
+        "height": 343,
+        "originX": 0.526,
+        "originY": 0.985,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "actors/bourreau-windup.webp",
+        "width": 338,
+        "height": 399,
+        "originX": 0.382,
+        "originY": 0.985,
+        "heightFactor": 1.163
+      },
+      "action": {
+        "file": "actors/bourreau-action.webp",
+        "width": 479,
+        "height": 317,
+        "originX": 0.537,
+        "originY": 0.985,
+        "heightFactor": 0.924
+      },
+      "guard": {
+        "file": "actors/bourreau-guard.webp",
+        "width": 357,
+        "height": 329,
+        "originX": 0.332,
+        "originY": 0.985,
+        "heightFactor": 0.959
+      }
+    },
+    "cerf": {
+      "idle": {
+        "file": "actors/cerf-idle.webp",
+        "width": 330,
+        "height": 374,
+        "originX": 0.53,
+        "originY": 0.985,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "actors/cerf-windup.webp",
+        "width": 348,
+        "height": 383,
+        "originX": 0.553,
+        "originY": 0.985,
+        "heightFactor": 1.024
+      },
+      "action": {
+        "file": "actors/cerf-action.webp",
+        "width": 415,
+        "height": 306,
+        "originX": 0.461,
+        "originY": 0.985,
+        "heightFactor": 0.818
+      },
+      "guard": {
+        "file": "actors/cerf-guard.webp",
+        "width": 348,
+        "height": 360,
+        "originX": 0.532,
+        "originY": 0.985,
+        "heightFactor": 0.963
+      }
+    },
+    "sonneur": {
+      "idle": {
+        "file": "actors/sonneur-idle.webp",
+        "width": 375,
+        "height": 358,
+        "originX": 0.436,
+        "originY": 0.985,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "actors/sonneur-windup.webp",
+        "width": 312,
+        "height": 402,
+        "originX": 0.447,
+        "originY": 0.985,
+        "heightFactor": 1.123
+      },
+      "action": {
+        "file": "actors/sonneur-action.webp",
+        "width": 483,
+        "height": 313,
+        "originX": 0.669,
+        "originY": 0.985,
+        "heightFactor": 0.874
+      },
+      "guard": {
+        "file": "actors/sonneur-guard.webp",
+        "width": 404,
+        "height": 349,
+        "originX": 0.475,
+        "originY": 0.985,
+        "heightFactor": 0.975
+      }
+    },
+    "corvin": {
+      "idle": {
+        "file": "actors/corvin-idle.webp",
+        "width": 399,
+        "height": 312,
+        "originX": 0.648,
+        "originY": 0.985,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "actors/corvin-windup.webp",
+        "width": 385,
+        "height": 374,
+        "originX": 0.631,
+        "originY": 0.985,
+        "heightFactor": 1.199
+      },
+      "action": {
+        "file": "actors/corvin-action.webp",
+        "width": 459,
+        "height": 264,
+        "originX": 0.724,
+        "originY": 0.985,
+        "heightFactor": 0.846
+      },
+      "guard": {
+        "file": "actors/corvin-guard.webp",
+        "width": 372,
+        "height": 290,
+        "originX": 0.511,
+        "originY": 0.985,
+        "heightFactor": 0.929
+      }
+    },
+    "seraphine": {
+      "idle": {
+        "file": "actors/seraphine-idle.webp",
+        "width": 325,
+        "height": 428,
+        "originX": 0.543,
+        "originY": 0.985,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "actors/seraphine-windup.webp",
+        "width": 369,
+        "height": 430,
+        "originX": 0.562,
+        "originY": 0.985,
+        "heightFactor": 1.005
+      },
+      "action": {
+        "file": "actors/seraphine-action.webp",
+        "width": 436,
+        "height": 402,
+        "originX": 0.73,
+        "originY": 0.985,
+        "heightFactor": 0.939
+      },
+      "guard": {
+        "file": "actors/seraphine-guard.webp",
+        "width": 379,
+        "height": 416,
+        "originX": 0.32,
+        "originY": 0.985,
+        "heightFactor": 0.972
+      }
+    }
+  },
+  "enemies": {
+    "vigie": {
+      "name": "Vigie des ramures",
+      "zone": "Sylve",
+      "hp": 950,
+      "def": 72,
+      "vit": 98,
+      "weak": "Feu",
+      "move": "Perce-bois · 380 à la première cible avant.",
+      "counter": "Place Varek en première ligne et garde la rupture pour son partenaire.",
+      "rank": "Ordinaire",
+      "phase": 1,
+      "file": "portraits/vigie.webp"
+    },
+    "ronce": {
+      "name": "Lame des ronces",
+      "zone": "Sylve",
+      "hp": 780,
+      "def": 55,
+      "vit": 120,
+      "weak": "Vent",
+      "move": "Entaille · 260 au héros au plus bas pourcentage de PV, puis 1 saignement.",
+      "counter": "Soigne sa victime ou pose une barrière avant la frappe.",
+      "rank": "Ordinaire",
+      "phase": 1,
+      "file": "portraits/ronce.webp"
+    },
+    "veilleuse": {
+      "name": "Veilleuse égarée",
+      "zone": "Sylve",
+      "hp": 840,
+      "def": 68,
+      "vit": 106,
+      "weak": "Ténèbres",
+      "move": "Feu follet · 230 à chaque héros arrière.",
+      "counter": "Brise sa concentration avant que les soigneurs soient touchés.",
+      "rank": "Ordinaire",
+      "phase": 1,
+      "file": "portraits/veilleuse.webp"
+    },
+    "colosse": {
+      "name": "Colosse de mousse",
+      "zone": "Sylve",
+      "hp": 1580,
+      "def": 175,
+      "vit": 78,
+      "weak": "Feu",
+      "move": "Alterne 300 de barrière pour son allié le plus blessé et un choc de 510 à l’avant. Se protège seul.",
+      "counter": "Élimine ses alliés avant qu’il puisse les couvrir.",
+      "rank": "Ordinaire",
+      "phase": 1,
+      "file": "portraits/colosse.webp"
+    },
+    "medecin": {
+      "name": "Médecin des eaux mortes",
+      "zone": "Marais",
+      "hp": 990,
+      "def": 62,
+      "vit": 102,
+      "weak": "Nature",
+      "move": "Suture · rend 350 PV à un autre ennemi blessé. Sinon, 280 à la cible arrière la plus rapide.",
+      "counter": "Concentre tes dégâts sur le médecin avant le reste de la troupe.",
+      "rank": "Ordinaire",
+      "phase": 1,
+      "file": "portraits/medecin.webp"
+    },
+    "noyeur": {
+      "name": "Noyeur sans sépulture",
+      "zone": "Marais",
+      "hp": 1450,
+      "def": 94,
+      "vit": 93,
+      "weak": "Vent",
+      "move": "Ressac · 340 à l’avant. Une fois sur deux, 220 à tous les héros.",
+      "counter": "Conserve les barrières de groupe pour la vague.",
+      "rank": "Ordinaire",
+      "phase": 1,
+      "file": "portraits/noyeur.webp"
+    },
+    "archer": {
+      "name": "Archer des braises",
+      "zone": "Bastion",
+      "hp": 1080,
+      "def": 79,
+      "vit": 118,
+      "weak": "Nature",
+      "move": "Flèche pourpre · 430 au héros arrière le plus rapide.",
+      "counter": "Protège sa cible avant le tir ou devance-le avec Soren.",
+      "rank": "Ordinaire",
+      "phase": 1,
+      "file": "portraits/archer.webp"
+    },
+    "bourreau": {
+      "name": "Bourreau du rempart",
+      "zone": "Bastion",
+      "hp": 1980,
+      "def": 142,
+      "vit": 84,
+      "weak": "Ténèbres",
+      "move": "Alterne 360 puis 800 sur le héros avant aux PV les plus bas.",
+      "counter": "Prépare la rupture pendant le coup faible.",
+      "rank": "Ordinaire",
+      "phase": 1,
+      "file": "portraits/bourreau.webp"
+    },
+    "cerf": {
+      "name": "Cerf des brumes",
+      "zone": "Sylve",
+      "hp": 3650,
+      "def": 110,
+      "vit": 115,
+      "weak": "Feu",
+      "move": "Marque le dernier agresseur, puis lui inflige 780 à son activation suivante.",
+      "counter": "Une nouvelle barrière après la marque renvoie la flèche et retire 30 de rupture.",
+      "rank": "Élite",
+      "phase": 1,
+      "file": "portraits/cerf.webp"
+    },
+    "sonneur": {
+      "name": "Sonneur englouti",
+      "zone": "Marais",
+      "hp": 4100,
+      "def": 128,
+      "vit": 95,
+      "weak": "Vent",
+      "move": "Deux coups de 410 à l’avant puis un glas de 720 sur la ligne annoncée.",
+      "counter": "Brise le glas ou couvre la ligne visée. Surveille les PV des deux héros les plus fragiles.",
+      "rank": "Élite",
+      "phase": 1,
+      "file": "portraits/sonneur.webp"
+    },
+    "corvin": {
+      "name": "Corvin, lame du deuil",
+      "zone": "Bastion",
+      "hp": 3350,
+      "def": 98,
+      "vit": 128,
+      "weak": "Nature",
+      "move": "Deux estocs de 280 au plus rapide, puis à son tour suivant une riposte annoncée de 450 à la prochaine attaque directe.",
+      "counter": "Joue du soutien et laisse les brûlures agir pendant sa garde.",
+      "rank": "Élite",
+      "phase": 1,
+      "file": "portraits/corvin.webp"
+    },
+    "roi": {
+      "name": "Roi sans visage",
+      "zone": "Bastion",
+      "hp": 7500,
+      "def": 138,
+      "vit": 105,
+      "weak": "Feu et Vent",
+      "move": "Fendre · 650 à l’avant. Dîme royale · 520 à l’arrière. Décret du roi · 900 au groupe.",
+      "counter": "Provoque la rupture avant le troisième tintement pour annuler le Décret.",
+      "rank": "Boss",
+      "phase": 1,
+      "file": "portraits/roi.webp"
+    },
+    "seraphine": {
+      "name": "Séraphine, la Sainte dévorée",
+      "zone": "Cathédrale",
+      "hp": null,
+      "def": null,
+      "vit": null,
+      "weak": "À découvrir",
+      "move": "Ses deux sceaux renforcent la sentence annoncée.",
+      "counter": "Un soin éteint le sceau rouge. Une réaction éteint le blanc.",
+      "rank": "Boss",
+      "phase": 2,
+      "file": "portraits/seraphine.webp"
+    },
+    "aetherion": {
+      "name": "Aetherion, le dernier dieu",
+      "zone": "Éclipse",
+      "hp": null,
+      "def": null,
+      "vit": null,
+      "weak": "À découvrir",
+      "move": "Trois actions de même famille préparent une riposte.",
+      "counter": "Varie les actions et brise le cadran dans le dernier tiers de ses PV.",
+      "rank": "Boss",
+      "phase": 3,
+      "file": "portraits/aetherion.webp"
+    }
+  },
+  "relics": {
+    "coeur": {
+      "name": "Cœur du martyr",
+      "effect": "Convertit les soins excédentaires en barrière, dans la limite habituelle.",
+      "rarity": "Rare",
+      "file": "relics/coeur.webp"
+    },
+    "sablier": {
+      "name": "Sablier brisé",
+      "effect": "Toutes les 5 activations alliées naturelles, le héros actif rejoue une fois. Le bonus ne fait pas progresser le compteur.",
+      "rarity": "Épique",
+      "file": "relics/sablier.webp"
+    },
+    "couronne": {
+      "name": "Couronne de cendres",
+      "effect": "La mort d’un ennemi en feu inflige 150 dégâts bruts aux ennemis encore vivants. Une fois par victime.",
+      "rarity": "Rare",
+      "file": "relics/couronne.webp"
+    },
+    "lame": {
+      "name": "Lame du traître",
+      "effect": "Le premier critique direct de chaque activation alliée pose 1 saignement sur sa cible.",
+      "rarity": "Rare",
+      "file": "relics/lame.webp"
+    },
+    "evangile": {
+      "name": "Évangile interdit",
+      "effect": "Le premier soin effectif de chaque activation inflige 90 dégâts bruts au premier ennemi vivant.",
+      "rarity": "Épique",
+      "file": "relics/evangile.webp"
+    },
+    "lierre": {
+      "name": "Lierre d’argent",
+      "effect": "À l’ouverture du combat, chaque héros reçoit 80 de barrière.",
+      "rarity": "Commune",
+      "file": "relics/lierre.webp"
+    },
+    "cloches": {
+      "name": "Cloches jumelles",
+      "effect": "La première rupture de chaque combat accorde 1 énergie à la prochaine activation alliée.",
+      "rarity": "Rare",
+      "file": "relics/cloches.webp"
+    },
+    "ailes": {
+      "name": "Ailes votives",
+      "effect": "Au début du combat, le héros le plus lent avance de 1 500 sur sa jauge.",
+      "rarity": "Commune",
+      "file": "relics/ailes.webp"
+    },
+    "miroir": {
+      "name": "Miroir des noyés",
+      "effect": "La première barrière épuisée par une attaque renvoie 160 dégâts à l’attaquant par combat.",
+      "rarity": "Rare",
+      "file": "relics/miroir.webp"
+    },
+    "gant": {
+      "name": "Gantelet du veilleur",
+      "effect": "La première attaque directe alliée du combat inflige 20 % de dégâts supplémentaires.",
+      "rarity": "Commune",
+      "file": "relics/gant.webp"
+    },
+    "graine": {
+      "name": "Graine de l’aube",
+      "effect": "Le premier soin reçu par chaque héros en combat est augmenté de 80 PV.",
+      "rarity": "Commune",
+      "file": "relics/graine.webp"
+    },
+    "crane": {
+      "name": "Crâne de bronze",
+      "effect": "La première élimination du combat rend 100 PV à chaque héros vivant.",
+      "rarity": "Rare",
+      "file": "relics/crane.webp"
+    },
+    "prisme": {
+      "name": "Prisme du chœur",
+      "effect": "Chaque héros commence le combat avec 15 points d’ultime.",
+      "rarity": "Rare",
+      "file": "relics/prisme.webp"
+    },
+    "obole": {
+      "name": "Obole stellaire",
+      "effect": "Une victoire de combat rapporte 10 pièces supplémentaires.",
+      "rarity": "Commune",
+      "file": "relics/obole.webp"
+    },
+    "boussole": {
+      "name": "Boussole d’exil",
+      "effect": "La première relance de reliques après acquisition est gratuite, une seule fois.",
+      "rarity": "Commune",
+      "file": "relics/boussole.webp"
+    },
+    "lettre": {
+      "name": "Lettre scellée",
+      "effect": "Franchir une étape non combattue rend 3 PV d’expédition, dès l’étape suivante.",
+      "rarity": "Rare",
+      "file": "relics/lettre.webp"
+    },
+    "cierge": {
+      "name": "Cierge noir",
+      "effect": "La première brûlure appliquée à chaque ennemi gagne 1 cumul.",
+      "rarity": "Commune",
+      "file": "relics/cierge.webp"
+    },
+    "masque": {
+      "name": "Masque du vieux chêne",
+      "effect": "Le héros avant le plus lent reçoit 200 de barrière au début du combat.",
+      "rarity": "Commune",
+      "file": "relics/masque.webp"
+    },
+    "ancre": {
+      "name": "Ancre de jade",
+      "effect": "La prochaine défaite coûte 5 PV d’expédition de moins, une fois par tentative.",
+      "rarity": "Rare",
+      "file": "relics/ancre.webp"
+    },
+    "lys": {
+      "name": "Lys de givre",
+      "effect": "La première fois qu’un héros passe sous 30 % de PV sans mourir, il gagne 250 de barrière. Une fois par combat.",
+      "rarity": "Épique",
+      "file": "relics/lys.webp"
+    }
+  },
+  "events": {
+    "marchand": {
+      "name": "Le marchand aveugle",
+      "effect": "« Une pièce pour chaque nom oublié. » Échanger 20 or contre 8 PV d’expédition ou passer.",
+      "file": "events/marchand.webp"
+    },
+    "source": {
+      "name": "Le reflet du cerf",
+      "effect": "Le cerf boit dans un ciel sans lune. Boire pour récupérer 5 PV ou suivre sa trace pour 15 or.",
+      "file": "events/source.webp"
+    },
+    "pont": {
+      "name": "La dîme du pont",
+      "effect": "Les cordes saignent sous tes pas. Payer 15 or ou perdre 3 PV.",
+      "file": "events/pont.webp"
+    },
+    "passeur": {
+      "name": "Le passeur muet",
+      "effect": "Il indique une place vide. Céder 5 PV pour 30 or ou rester sur la rive.",
+      "file": "events/passeur.webp"
+    },
+    "cloche": {
+      "name": "Le glas sous les eaux",
+      "effect": "Une voix répond à ton nom. Plonger pour gagner 40 or au prix de 7 PV ou partir.",
+      "file": "events/cloche.webp"
+    },
+    "parchemin": {
+      "name": "L’acte effacé",
+      "effect": "Un nom réapparaît sous ta main. Vendre l’acte pour 25 or ou le garder pour reprendre 4 PV.",
+      "file": "events/parchemin.webp"
+    },
+    "forge": {
+      "name": "Les dernières braises",
+      "effect": "Le forgeron propose un marché. Payer 30 or pour le Gantelet du veilleur ou refuser.",
+      "file": "events/forge.webp"
+    },
+    "banniere": {
+      "name": "Sous les étendards",
+      "effect": "Personne n’a quitté le champ de bataille. Fouiller pour 20 or ou se recueillir pour 6 PV.",
+      "file": "events/banniere.webp"
+    },
+    "lys": {
+      "name": "La floraison blanche",
+      "effect": "Le premier lys se brise au toucher. Cueillir le second pour regagner 8 PV ou le vendre pour 20 or.",
+      "file": "events/lys.webp"
+    },
+    "miroir": {
+      "name": "Le miroir des absents",
+      "effect": "Ton reflet te tourne le dos. Céder 8 PV pour le Miroir des noyés ou couvrir la glace.",
+      "file": "events/miroir.webp"
+    }
+  },
+  "status": {
+    "brulure": {
+      "name": "Brûlure",
+      "file": "status/brulure.webp"
+    },
+    "saignement": {
+      "name": "Saignement",
+      "file": "status/saignement.webp"
+    },
+    "poison": {
+      "name": "Poison",
+      "file": "status/poison.webp"
+    },
+    "graine": {
+      "name": "Graine",
+      "file": "status/graine.webp"
+    },
+    "barriere": {
+      "name": "Barrière",
+      "file": "status/barriere.webp"
+    },
+    "energie": {
+      "name": "Énergie",
+      "file": "status/energie.webp"
+    },
+    "soin": {
+      "name": "Soin",
+      "file": "status/soin.webp"
+    },
+    "critique": {
+      "name": "Critique",
+      "file": "status/critique.webp"
+    },
+    "vision": {
+      "name": "Vision",
+      "file": "status/vision.webp"
+    },
+    "provocation": {
+      "name": "Provocation",
+      "file": "status/provocation.webp"
+    },
+    "rupture": {
+      "name": "Rupture",
+      "file": "status/rupture.webp"
+    },
+    "gel": {
+      "name": "Gel",
+      "file": "status/gel.webp"
+    },
+    "vitesse": {
+      "name": "Vitesse",
+      "file": "status/vitesse.webp"
+    },
+    "lenteur": {
+      "name": "Lenteur",
+      "file": "status/lenteur.webp"
+    },
+    "attaque": {
+      "name": "Attaque",
+      "file": "status/attaque.webp"
+    },
+    "fragilite": {
+      "name": "Fragilité",
+      "file": "status/fragilite.webp"
+    },
+    "eclipse": {
+      "name": "Éclipse",
+      "file": "status/eclipse.webp"
+    },
+    "riposte": {
+      "name": "Riposte",
+      "file": "status/riposte.webp"
+    },
+    "regeneration": {
+      "name": "Régénération",
+      "file": "status/regeneration.webp"
+    },
+    "reaction": {
+      "name": "Réaction",
+      "file": "status/reaction.webp"
+    }
+  },
+  "ultimates": {
+    "varek": {
+      "name": "Le dernier serment",
+      "effect": "Varek",
+      "file": "ultimates/varek.webp"
+    },
+    "lilith": {
+      "name": "Soleil noir",
+      "effect": "Lilith",
+      "file": "ultimates/lilith.webp"
+    },
+    "soren": {
+      "name": "Heure suspendue",
+      "effect": "Soren",
+      "file": "ultimates/soren.webp"
+    },
+    "elowen": {
+      "name": "Aube sylvestre",
+      "effect": "Elowen",
+      "file": "ultimates/elowen.webp"
+    },
+    "roi": {
+      "name": "Décret du roi",
+      "effect": "Roi sans visage",
+      "file": "ultimates/roi.webp"
+    }
+  },
+  "backgrounds": {
+    "bibliotheque": {
+      "file": "scenes/bibliotheque.webp",
+      "title": "Bibliothèque des absents",
+      "phase": 2,
+      "groundY": 0.615
+    },
+    "cloitre": {
+      "file": "scenes/cloitre.webp",
+      "title": "Cloître des pluies",
+      "phase": 2,
+      "groundY": 0.615
+    },
+    "cathedrale": {
+      "file": "scenes/cathedrale.webp",
+      "title": "Cathédrale écarlate",
+      "phase": 2,
+      "groundY": 0.615
+    }
+  },
+  "sounds": {
+    "sylve": {
+      "name": "Dans la Sylve",
+      "file": "audio/sylve.mp3",
+      "kind": "Musique"
+    },
+    "marais": {
+      "name": "Offrande aux eaux",
+      "file": "audio/marais.mp3",
+      "kind": "Musique"
+    },
+    "archives": {
+      "name": "Les archives",
+      "file": "audio/archives.mp3",
+      "kind": "Musique"
+    },
+    "pioche": {
+      "name": "Pioche",
+      "file": "audio/pioche.mp3",
+      "kind": "Bruit"
+    },
+    "relique": {
+      "name": "Relique",
+      "file": "audio/relique.mp3",
+      "kind": "Bruit"
+    },
+    "braise": {
+      "name": "Braise",
+      "file": "audio/braise.mp3",
+      "kind": "Bruit"
+    },
+    "rafale": {
+      "name": "Rafale",
+      "file": "audio/rafale.mp3",
+      "kind": "Bruit"
+    },
+    "soin": {
+      "name": "Soin",
+      "file": "audio/soin.mp3",
+      "kind": "Bruit"
+    },
+    "rupture": {
+      "name": "Rupture",
+      "file": "audio/rupture.mp3",
+      "kind": "Bruit"
+    },
+    "fleche": {
+      "name": "Flèche",
+      "file": "audio/fleche.mp3",
+      "kind": "Bruit"
+    },
+    "glas": {
+      "name": "Glas",
+      "file": "audio/glas.mp3",
+      "kind": "Bruit"
+    },
+    "piece": {
+      "name": "Pièce",
+      "file": "audio/piece.mp3",
+      "kind": "Bruit"
+    },
+    "page": {
+      "name": "Page",
+      "file": "audio/page.mp3",
+      "kind": "Bruit"
+    },
+    "corbeau": {
+      "name": "Corbeau",
+      "file": "audio/corbeau.mp3",
+      "kind": "Bruit"
+    },
+    "defaite": {
+      "name": "Défaite",
+      "file": "audio/defaite.mp3",
+      "kind": "Bruit"
+    }
+  }
+}

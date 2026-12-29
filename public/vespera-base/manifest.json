@@ -1,0 +1,661 @@
+{
+  "version": 1,
+  "logo": "vespera.webp",
+  "backgrounds": {
+    "bastion": {
+      "file": "scenes/bastion.webp",
+      "title": "Le Bastion déchu",
+      "groundY": 0.641
+    },
+    "sylve": {
+      "file": "scenes/sylve.webp",
+      "title": "La Sylve des échos",
+      "groundY": 0.641
+    },
+    "marais": {
+      "file": "scenes/marais.webp",
+      "title": "Les Marais du glas",
+      "groundY": 0.62
+    }
+  },
+  "actors": {
+    "varek": {
+      "idle": {
+        "file": "sprites/varek-idle.webp",
+        "width": 554,
+        "height": 481,
+        "originX": 0.43,
+        "originY": 0.99,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "sprites/varek-windup.webp",
+        "width": 498,
+        "height": 537,
+        "originX": 0.6,
+        "originY": 0.99,
+        "heightFactor": 1.1
+      },
+      "action": {
+        "file": "sprites/varek-action.webp",
+        "width": 682,
+        "height": 371,
+        "originX": 0.32,
+        "originY": 0.99,
+        "heightFactor": 0.8
+      },
+      "guard": {
+        "file": "sprites/varek-guard.webp",
+        "width": 407,
+        "height": 540,
+        "originX": 0.5,
+        "originY": 0.95,
+        "heightFactor": 1.02
+      }
+    },
+    "lilith": {
+      "idle": {
+        "file": "sprites/lilith-idle.webp",
+        "width": 390,
+        "height": 549,
+        "originX": 0.56,
+        "originY": 0.99,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "sprites/lilith-windup.webp",
+        "width": 513,
+        "height": 527,
+        "originX": 0.57,
+        "originY": 0.99,
+        "heightFactor": 1
+      },
+      "action": {
+        "file": "sprites/lilith-action.webp",
+        "width": 669,
+        "height": 448,
+        "originX": 0.36,
+        "originY": 0.99,
+        "heightFactor": 0.82
+      },
+      "guard": {
+        "file": "sprites/lilith-guard.webp",
+        "width": 461,
+        "height": 487,
+        "originX": 0.52,
+        "originY": 0.99,
+        "heightFactor": 0.91
+      }
+    },
+    "soren": {
+      "idle": {
+        "file": "sprites/soren-idle.webp",
+        "width": 371,
+        "height": 554,
+        "originX": 0.53,
+        "originY": 0.99,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "sprites/soren-windup.webp",
+        "width": 386,
+        "height": 542,
+        "originX": 0.53,
+        "originY": 0.99,
+        "heightFactor": 1
+      },
+      "action": {
+        "file": "sprites/soren-action.webp",
+        "width": 600,
+        "height": 510,
+        "originX": 0.54,
+        "originY": 0.99,
+        "heightFactor": 0.9
+      },
+      "guard": {
+        "file": "sprites/soren-guard.webp",
+        "width": 470,
+        "height": 528,
+        "originX": 0.52,
+        "originY": 0.99,
+        "heightFactor": 0.97
+      }
+    },
+    "elowen": {
+      "idle": {
+        "file": "sprites/elowen-idle.webp",
+        "width": 297,
+        "height": 537,
+        "originX": 0.52,
+        "originY": 0.99,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "sprites/elowen-windup.webp",
+        "width": 328,
+        "height": 586,
+        "originX": 0.59,
+        "originY": 0.99,
+        "heightFactor": 1.1
+      },
+      "action": {
+        "file": "sprites/elowen-action.webp",
+        "width": 543,
+        "height": 487,
+        "originX": 0.43,
+        "originY": 0.99,
+        "heightFactor": 0.89
+      },
+      "guard": {
+        "file": "sprites/elowen-guard.webp",
+        "width": 416,
+        "height": 469,
+        "originX": 0.49,
+        "originY": 0.99,
+        "heightFactor": 0.89
+      }
+    },
+    "roi": {
+      "idle": {
+        "file": "sprites/roi-idle.webp",
+        "width": 562,
+        "height": 526,
+        "originX": 0.59,
+        "originY": 0.99,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "sprites/roi-windup.webp",
+        "width": 567,
+        "height": 613,
+        "originX": 0.57,
+        "originY": 0.99,
+        "heightFactor": 1.15
+      },
+      "action": {
+        "file": "sprites/roi-action.webp",
+        "width": 626,
+        "height": 445,
+        "originX": 0.65,
+        "originY": 0.99,
+        "heightFactor": 0.88
+      },
+      "guard": {
+        "file": "sprites/roi-guard.webp",
+        "width": 584,
+        "height": 551,
+        "originX": 0.53,
+        "originY": 0.99,
+        "heightFactor": 1.02
+      }
+    }
+  },
+  "portraits": {
+    "kael": "portraits/kael.webp",
+    "nyx": "portraits/nyx.webp",
+    "azrael": "portraits/azrael.webp",
+    "lilith": "portraits/lilith.webp",
+    "fenrir": "portraits/fenrir.webp",
+    "eryndor": "portraits/eryndor.webp",
+    "garenne": "portraits/garenne.webp",
+    "varek": "portraits/varek.webp",
+    "ophelia": "portraits/ophelia.webp",
+    "mordraan": "portraits/mordraan.webp",
+    "solenne": "portraits/solenne.webp",
+    "brakk": "portraits/brakk.webp",
+    "elowen": "portraits/elowen.webp",
+    "esther": "portraits/esther.webp",
+    "carmilla": "portraits/carmilla.webp",
+    "nym": "portraits/nym.webp",
+    "malphas": "portraits/malphas.webp",
+    "isolde": "portraits/isolde.webp",
+    "soren": "portraits/soren.webp",
+    "morrigan": "portraits/morrigan.webp",
+    "abel": "portraits/abel.webp",
+    "ithriel": "portraits/ithriel.webp",
+    "salem": "portraits/salem.webp",
+    "neant": "portraits/neant.webp",
+    "roi": "portraits/roi.webp",
+    "seraphine": "portraits/seraphine.webp",
+    "aetherion": "portraits/aetherion.webp",
+    "cerf": "portraits/cerf.webp",
+    "sonneur": "portraits/sonneur.webp"
+  },
+  "cards": {
+    "varek-A": {
+      "file": "cards/varek-A.webp",
+      "hero": "varek",
+      "slot": "A",
+      "copies": 2,
+      "name": "Entaille",
+      "energy": 1,
+      "reaction": false,
+      "effectFr": "100 %."
+    },
+    "varek-B": {
+      "file": "cards/varek-B.webp",
+      "hero": "varek",
+      "slot": "B",
+      "copies": 2,
+      "name": "Rempart",
+      "energy": 1,
+      "reaction": false,
+      "effectFr": "gagne 280 de barrière."
+    },
+    "varek-C": {
+      "file": "cards/varek-C.webp",
+      "hero": "varek",
+      "slot": "C",
+      "copies": 1,
+      "name": "Interposition",
+      "energy": 1,
+      "reaction": true,
+      "effectFr": "donne 180 de barrière à un allié."
+    },
+    "varek-D": {
+      "file": "cards/varek-D.webp",
+      "hero": "varek",
+      "slot": "D",
+      "copies": 1,
+      "name": "Représailles",
+      "energy": 1,
+      "reaction": true,
+      "effectFr": "70 % et gagne 1 charge de vengeance."
+    },
+    "varek-E": {
+      "file": "cards/varek-E.webp",
+      "hero": "varek",
+      "slot": "E",
+      "copies": 1,
+      "name": "Défi",
+      "energy": 1,
+      "reaction": false,
+      "effectFr": "provoque le prochain coup simple et gagne 160 de barrière."
+    },
+    "varek-F": {
+      "file": "cards/varek-F.webp",
+      "hero": "varek",
+      "slot": "F",
+      "copies": 1,
+      "name": "Riposte",
+      "energy": 2,
+      "reaction": false,
+      "effectFr": "180 %, +50 % si Varek a une barrière avant la frappe. Pose 2 saignements durant 3 activations de la cible."
+    },
+    "varek-G": {
+      "file": "cards/varek-G.webp",
+      "hero": "varek",
+      "slot": "G",
+      "copies": 1,
+      "name": "Brise-garde",
+      "energy": 2,
+      "reaction": false,
+      "effectFr": "160 % et retire 20 de rupture supplémentaires."
+    },
+    "varek-H": {
+      "file": "cards/varek-H.webp",
+      "hero": "varek",
+      "slot": "H",
+      "copies": 1,
+      "name": "Pacte funeste",
+      "energy": 3,
+      "reaction": false,
+      "effectFr": "sacrifie 15 % de ses PV actuels sans mourir et confère 240 de barrière à chaque allié vivant, Varek inclus."
+    },
+    "lilith-A": {
+      "file": "cards/lilith-A.webp",
+      "hero": "lilith",
+      "slot": "A",
+      "copies": 2,
+      "name": "Braise",
+      "energy": 1,
+      "reaction": false,
+      "effectFr": "100 %."
+    },
+    "lilith-B": {
+      "file": "cards/lilith-B.webp",
+      "hero": "lilith",
+      "slot": "B",
+      "copies": 2,
+      "name": "Voile ardent",
+      "energy": 1,
+      "reaction": false,
+      "effectFr": "gagne 180 de barrière et 10 d’ultime."
+    },
+    "lilith-C": {
+      "file": "cards/lilith-C.webp",
+      "hero": "lilith",
+      "slot": "C",
+      "copies": 1,
+      "name": "Étincelle",
+      "energy": 1,
+      "reaction": true,
+      "effectFr": "70 %, pose 1 brûlure."
+    },
+    "lilith-D": {
+      "file": "cards/lilith-D.webp",
+      "hero": "lilith",
+      "slot": "D",
+      "copies": 1,
+      "name": "Ferveur",
+      "energy": 1,
+      "reaction": true,
+      "effectFr": "le prochain coup de l'allié ciblé gagne 30 % de dégâts."
+    },
+    "lilith-E": {
+      "file": "cards/lilith-E.webp",
+      "hero": "lilith",
+      "slot": "E",
+      "copies": 1,
+      "name": "Morsure",
+      "energy": 1,
+      "reaction": false,
+      "effectFr": "95 %, gagne 40 % si la cible brûle déjà."
+    },
+    "lilith-F": {
+      "file": "cards/lilith-F.webp",
+      "hero": "lilith",
+      "slot": "F",
+      "copies": 1,
+      "name": "Fournaise",
+      "energy": 2,
+      "reaction": false,
+      "effectFr": "180 %, pose 2 brûlures."
+    },
+    "lilith-G": {
+      "file": "cards/lilith-G.webp",
+      "hero": "lilith",
+      "slot": "G",
+      "copies": 1,
+      "name": "Pluie de cendres",
+      "energy": 2,
+      "reaction": false,
+      "effectFr": "140 % à tous les ennemis."
+    },
+    "lilith-H": {
+      "file": "cards/lilith-H.webp",
+      "hero": "lilith",
+      "slot": "H",
+      "copies": 1,
+      "name": "Bûcher",
+      "energy": 3,
+      "reaction": false,
+      "effectFr": "270 %, +25 % par brûlure consommée, maximum 3."
+    },
+    "soren-A": {
+      "file": "cards/soren-A.webp",
+      "hero": "soren",
+      "slot": "A",
+      "copies": 2,
+      "name": "Rafale",
+      "energy": 1,
+      "reaction": false,
+      "effectFr": "100 %."
+    },
+    "soren-B": {
+      "file": "cards/soren-B.webp",
+      "hero": "soren",
+      "slot": "B",
+      "copies": 2,
+      "name": "Présage",
+      "energy": 1,
+      "reaction": false,
+      "effectFr": "160 de barrière à un allié et avance sa jauge de 500."
+    },
+    "soren-C": {
+      "file": "cards/soren-C.webp",
+      "hero": "soren",
+      "slot": "C",
+      "copies": 1,
+      "name": "Impulsion",
+      "energy": 1,
+      "reaction": true,
+      "effectFr": "avance un autre allié de 2 000. En réaction, avance le héros actif de 2 000 pour sa prochaine activation."
+    },
+    "soren-D": {
+      "file": "cards/soren-D.webp",
+      "hero": "soren",
+      "slot": "D",
+      "copies": 1,
+      "name": "Lame d’air",
+      "energy": 1,
+      "reaction": true,
+      "effectFr": "75 % et retire 10 de rupture supplémentaires."
+    },
+    "soren-E": {
+      "file": "cards/soren-E.webp",
+      "hero": "soren",
+      "slot": "E",
+      "copies": 1,
+      "name": "Contretemps",
+      "energy": 1,
+      "reaction": false,
+      "effectFr": "recule un ennemi de 1 000, minimum 0."
+    },
+    "soren-F": {
+      "file": "cards/soren-F.webp",
+      "hero": "soren",
+      "slot": "F",
+      "copies": 1,
+      "name": "Bourrasque",
+      "energy": 2,
+      "reaction": false,
+      "effectFr": "170 %, propage une brûlure existante à tous les autres ennemis."
+    },
+    "soren-G": {
+      "file": "cards/soren-G.webp",
+      "hero": "soren",
+      "slot": "G",
+      "copies": 1,
+      "name": "Conjonction",
+      "energy": 2,
+      "reaction": false,
+      "effectFr": "+35 % au prochain coup de chaque allié vivant."
+    },
+    "soren-H": {
+      "file": "cards/soren-H.webp",
+      "hero": "soren",
+      "slot": "H",
+      "copies": 1,
+      "name": "Fracture céleste",
+      "energy": 3,
+      "reaction": false,
+      "effectFr": "230 %, recule la cible de 2 000."
+    },
+    "elowen-A": {
+      "file": "cards/elowen-A.webp",
+      "hero": "elowen",
+      "slot": "A",
+      "copies": 2,
+      "name": "Épine",
+      "energy": 1,
+      "reaction": false,
+      "effectFr": "100 %."
+    },
+    "elowen-B": {
+      "file": "cards/elowen-B.webp",
+      "hero": "elowen",
+      "slot": "B",
+      "copies": 2,
+      "name": "Rosée",
+      "energy": 1,
+      "reaction": false,
+      "effectFr": "rend 240 PV à un allié."
+    },
+    "elowen-C": {
+      "file": "cards/elowen-C.webp",
+      "hero": "elowen",
+      "slot": "C",
+      "copies": 1,
+      "name": "Secours",
+      "energy": 1,
+      "reaction": true,
+      "effectFr": "rend 180 PV à un allié."
+    },
+    "elowen-D": {
+      "file": "cards/elowen-D.webp",
+      "hero": "elowen",
+      "slot": "D",
+      "copies": 1,
+      "name": "Écorce",
+      "energy": 1,
+      "reaction": true,
+      "effectFr": "confère 180 de barrière à un allié."
+    },
+    "elowen-E": {
+      "file": "cards/elowen-E.webp",
+      "hero": "elowen",
+      "slot": "E",
+      "copies": 1,
+      "name": "Ronce",
+      "energy": 1,
+      "reaction": false,
+      "effectFr": "95 % et pose 1 graine sur la cible."
+    },
+    "elowen-F": {
+      "file": "cards/elowen-F.webp",
+      "hero": "elowen",
+      "slot": "F",
+      "copies": 1,
+      "name": "Floraison",
+      "energy": 2,
+      "reaction": false,
+      "effectFr": "rend 210 PV à chaque allié vivant."
+    },
+    "elowen-G": {
+      "file": "cards/elowen-G.webp",
+      "hero": "elowen",
+      "slot": "G",
+      "copies": 1,
+      "name": "Racines",
+      "energy": 2,
+      "reaction": false,
+      "effectFr": "165 %, pose une graine et retire 10 de rupture supplémentaires."
+    },
+    "elowen-H": {
+      "file": "cards/elowen-H.webp",
+      "hero": "elowen",
+      "slot": "H",
+      "copies": 1,
+      "name": "Refuge",
+      "energy": 3,
+      "reaction": false,
+      "effectFr": "donne 280 de barrière à toute l’équipe et soigne chacun de 150."
+    }
+  },
+  "icons": {
+    "espadon": "icons/espadon.webp",
+    "heaume": "icons/heaume.webp",
+    "armure": "icons/armure.webp",
+    "bottes": "icons/bottes.webp",
+    "amulette": "icons/amulette.webp",
+    "anneau": "icons/anneau.webp",
+    "rapiere": "icons/rapiere.webp",
+    "sceptre": "icons/sceptre.webp",
+    "astrolabe": "icons/astrolabe.webp",
+    "or": "icons/or.webp",
+    "cristal": "icons/cristal.webp",
+    "cendres": "icons/cendres.webp",
+    "combat": "icons/combat.webp",
+    "coffre": "icons/coffre.webp",
+    "elite": "icons/elite.webp",
+    "boss": "icons/boss.webp"
+  },
+  "sounds": {
+    "carte": "audio/carte.mp3",
+    "lame": "audio/lame.mp3",
+    "garde": "audio/garde.mp3",
+    "bastion": "audio/bastion.mp3"
+  },
+  "decks": {
+    "varek": [
+      "varek-A",
+      "varek-A",
+      "varek-B",
+      "varek-B",
+      "varek-C",
+      "varek-D",
+      "varek-E",
+      "varek-F",
+      "varek-G",
+      "varek-H"
+    ],
+    "lilith": [
+      "lilith-A",
+      "lilith-A",
+      "lilith-B",
+      "lilith-B",
+      "lilith-C",
+      "lilith-D",
+      "lilith-E",
+      "lilith-F",
+      "lilith-G",
+      "lilith-H"
+    ],
+    "soren": [
+      "soren-A",
+      "soren-A",
+      "soren-B",
+      "soren-B",
+      "soren-C",
+      "soren-D",
+      "soren-E",
+      "soren-F",
+      "soren-G",
+      "soren-H"
+    ],
+    "elowen": [
+      "elowen-A",
+      "elowen-A",
+      "elowen-B",
+      "elowen-B",
+      "elowen-C",
+      "elowen-D",
+      "elowen-E",
+      "elowen-F",
+      "elowen-G",
+      "elowen-H"
+    ]
+  },
+  "groups": {
+    "dps": [
+      "kael",
+      "nyx",
+      "azrael",
+      "lilith",
+      "fenrir",
+      "eryndor"
+    ],
+    "tank": [
+      "garenne",
+      "varek",
+      "ophelia",
+      "mordraan",
+      "solenne",
+      "brakk"
+    ],
+    "soin": [
+      "elowen",
+      "esther",
+      "carmilla",
+      "nym",
+      "malphas",
+      "isolde"
+    ],
+    "support": [
+      "soren",
+      "morrigan",
+      "abel",
+      "ithriel",
+      "salem",
+      "neant"
+    ],
+    "adversaires": [
+      "roi",
+      "seraphine",
+      "aetherion",
+      "cerf",
+      "sonneur"
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef } from 'react'
-import { layout, art, scene, type SceneId } from '../data/art.ts'
-import { heroes, type Id } from '../data/units.ts'
+import { locationOf, art, battleScene, type SceneId } from '../data/art.ts'
+import { hostile, heroes, type Id } from '../data/units.ts'
 import type { Shot } from './sequence.ts'
 import { Star, css } from './Ornaments.tsx'
 
@@ -60,16 +60,18 @@ export function Cinematic({ shot }: { shot: Shot }) {
     </div>
   )
 }
-function center(id: Id) {
-  return { x: layout[id].x, y: scene.ground - layout[id].height * 0.51 }
-}
 function draw(ctx: CanvasRenderingContext2D, s: Shot, t: number) {
   const { frame: f, style } = s
+  const scene = battleScene(f.state)
+  function center(id: Id) {
+    const pos = locationOf(f.state, id)
+    return { x: pos.x, y: scene.ground - pos.height * 0.51 }
+  }
   const src = f.kind === 'ultimate' ? { x: 704, y: scene.ground - 150 } : center(f.source),
     ult = f.kind === 'ultimate',
     knight = style === 'blade',
     royal = style === 'royal'
-  const color = ult && f.source !== 'roi' ? heroes[f.source].color : tint[style]
+  const color = ult && !hostile(f.source) ? heroes[f.source].color : tint[style]
   const strike = clamp((t - 0.52) / 0.48),
     charge = clamp(t / 0.52),
     flight = clamp((t - (ult ? 0.37 : 0.25)) / (ult ? 0.15 : 0.27))

@@ -1,8 +1,23 @@
 import { useEffect, useState } from 'react'
-import { art } from '../data/art.ts'
+import { art, plus, supplemental } from '../data/art.ts'
 
 type Channels = { master: number; music: number; effects: number; mute: boolean }
-export type Sound = 'card' | 'hit' | 'shield'
+type Track = 'archives' | 'sylve' | 'marais' | 'bastion'
+export type Sound = 'card' | 'hit' | 'shield' | Exclude<keyof typeof plus.sounds, Track>
+let track: Track = 'archives'
+const trackSrc = () => (track === 'bastion' ? art.audio.music : supplemental(plus.sounds[track]))
+export function useMusic(name: Track) {
+  useEffect(() => {
+    if (track === name) return
+    track = name
+    if (music) {
+      music.pause()
+      music.src = trackSrc()
+      update()
+      resume()
+    }
+  }, [name])
+}
 const key = 'vespera:audio:1'
 const defaults: Channels = { master: 65, music: 42, effects: 80, mute: false }
 function readLevels(): Channels {
@@ -38,7 +53,7 @@ function resume() {
 // Only unlock Web Audio after the first actual input. Music streams separately.
 function unlock() {
   if (!music && art.audio.music) {
-    music = new Audio(art.audio.music)
+    music = new Audio(trackSrc())
     music.loop = true
   }
   if (!context && window.AudioContext) {
@@ -88,6 +103,16 @@ export function useGameSound() {
 }
 let lastCard = -Infinity
 export async function playSound(type: Sound, volume = 1, pitch = 1) {
+  if (context && !samples.has(type) && type !== 'card' && type !== 'hit' && type !== 'shield') {
+    const ctx = context
+    samples.set(
+      type,
+      fetch(supplemental(plus.sounds[type]))
+        .then((r) => r.arrayBuffer())
+        .then((raw) => ctx.decodeAudioData(raw))
+        .catch(() => undefined),
+    )
+  }
   const buffer = await samples.get(type)
   if (levels.mute || !context || !effects || document.hidden) return
   if (!buffer) return

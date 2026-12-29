@@ -11,6 +11,7 @@ export type Effect = {
   onShield?: number
   onBurn?: number
   spread?: boolean
+  area?: boolean
   shield?: number
   heal?: number
   healRate?: number
@@ -95,7 +96,7 @@ const models: Record<Hero, Record<Slot, Model>> = {
     D: model('Ferveur', 3, 'ally', { boost: 0.3 }, 'Le prochain coup de la cible gagne 30 % de dégâts.'),
     E: model('Morsure', 2, 'enemy', { hit: 0.95, onBurn: 0.4 }, '', '+40 % si la cible brûle déjà.'),
     F: model('Fournaise', 0, 'enemy', { hit: 1.8, burn: 2 }, 'Pose 2 brûlures.'),
-    G: model('Pluie de cendres', 2, 'enemy', { hit: 1.4 }, 'Frappe tous les ennemis.'),
+    G: model('Pluie de cendres', 2, 'enemy', { hit: 1.4, area: true }, 'Frappe tous les ennemis.'),
     H: model(
       'Bûcher',
       3,
@@ -132,7 +133,7 @@ const models: Record<Hero, Record<Slot, Model>> = {
       11,
       'team',
       { change: 2500, exceptSelf: true, delay: 2500 },
-      'Avance les autres alliés de 2 500 et recule l’ennemi de 2 500.',
+      'Avance les autres alliés de 2 500 et recule chaque ennemi de 2 500.',
     ),
   },
   elowen: {
@@ -182,3 +183,51 @@ export const deck = team.flatMap((h) =>
 )
 export const ultimate = (h: Hero) => create(h, 'U')
 export const cards = Object.fromEntries([...deck, ...team.map(ultimate)].map((c) => [c.id, c]))
+
+export const modelId = (c: Card) => c.owner + c.slot
+export type Ranks = Record<string, number>
+const scaled = ['hit', 'shield', 'heal', 'change', 'boost', 'delay', 'charge', 'extraBreak'] as const
+const labels = {
+  hit: 'Puissance',
+  shield: 'Barrière',
+  heal: 'Soin',
+  change: 'Avance',
+  boost: 'Bonus',
+  delay: 'Retard',
+  charge: 'Ultime',
+  extraBreak: 'Rupture',
+}
+export const modelsToRaise = deck.filter((c) => c.id.endsWith('1') && scaled.some((k) => c[k]))
+export function values(c: Card) {
+  return scaled.flatMap((k) =>
+    c[k]
+      ? [
+          {
+            label: labels[k],
+            value: k === 'hit' || k === 'boost' ? Number((c[k]! * 100).toFixed(2)) + ' %' : String(c[k]),
+          },
+        ]
+      : [],
+  )
+}
+export function raised(c: Card, ranks: Ranks = {}): Card {
+  const rank = ranks[modelId(c)] ?? 1
+  if (rank === 1) return c
+  const out = { ...c }
+  for (const k of scaled) {
+    const n = c[k]
+    if (!n) continue
+    const factor = 1 + 0.15 * (rank - 1)
+    if (k === 'hit' || k === 'boost') out[k] = n * factor
+    else out[k] = Math.round(n * factor)
+    if (k !== 'hit') {
+      const percent = k === 'boost' ? 100 : 1
+      const old = String(Math.round(n * percent)).replace(/(\d)(?=\d{3}$)/, '$1 ?')
+      out.text = out.text.replace(
+        new RegExp('\\b' + old + '\\b'),
+        String(Number((out[k]! * percent).toFixed(2))),
+      )
+    }
+  }
+  return out
+}

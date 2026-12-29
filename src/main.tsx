@@ -1,18 +1,22 @@
-import { useEffect, useRef, useState } from 'react'
+import { Archive, discover, homeRoute } from './ui/Archive.tsx'
+import { Campaign, Objectives, Collection } from './ui/Campaign.tsx'
+import { duelSave, lossOf, route, kinds, victoryGold, type Run } from './expedition/run.ts'
+import { useLayoutEffect, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/cinzel/latin-600.css'
 import '@fontsource/alegreya/latin-500.css'
 import '@fontsource/alegreya/latin-700.css'
 import './ui/style.css'
 import './ui/motion.css'
-import { Mixer, useGameSound, playSound } from './ui/Audio.tsx'
+import './ui/expedition.css'
+import { Mixer, useMusic, useGameSound, playSound } from './ui/Audio.tsx'
 import { present, type Shot } from './ui/sequence.ts'
 import { Cinematic, Effects, Atmosphere } from './ui/Effects.tsx'
 import { cards, ultimate, type Card } from './data/cards.ts'
-import { heroes, units, type Id } from './data/units.ts'
-import { art, scene, prepareSprites } from './data/art.ts'
+import { heroes, hostile, units, type Id } from './data/units.ts'
+import { art, battleScene, prepareSprites } from './data/art.ts'
 import { preview, resolve, start } from './engine/combat.ts'
-import { blocked, targets, timeline, type Battle } from './engine/state.ts'
+import { cardFor, blocked, targets, timeline, type Battle } from './engine/state.ts'
 import { Hand, Detail, targetName } from './ui/Hand.tsx'
 import { Intent, Stage, UnitInfo } from './ui/Stage.tsx'
 import { css, Icon, Portrait, Star } from './ui/Ornaments.tsx'
@@ -20,9 +24,8 @@ import { css, Icon, Portrait, Star } from './ui/Ornaments.tsx'
 const saveKey = 'vespera:combat:1'
 const initial = () => {
   try {
-    const data = JSON.parse(localStorage.getItem(saveKey) ?? 'null')
-    if (data?.version === 1 && data.b?.actors?.roi && data.b.hand.every((id: string) => cards[id]))
-      return data as Save
+    const data = duelSave(localStorage.getItem(saveKey))
+    if (data) return data
   } catch {
     /* navigation sans stockage local */
   }
@@ -33,21 +36,46 @@ const initial = () => {
     reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   }
 }
-type Save = { version: number; b: Battle; speed: number; reduced: boolean }
-type Dialog = 'menu' | 'log' | 'pile' | 'discard' | 'help' | { card: Card } | { unit: Id }
+type Dialog =
+  | 'confirm'
+  | 'collection'
+  | 'menu'
+  | 'log'
+  | 'pile'
+  | 'discard'
+  | 'help'
+  | { card: Card }
+  | { unit: Id }
 const scale = () => Math.min(innerWidth / 1536, innerHeight / 864)
 function time(ms: number) {
   const seconds = Math.floor(ms / 1000)
   return Math.floor(seconds / 60) + ' min ' + String(seconds % 60).padStart(2, '0') + ' s'
 }
-function App() {
-  useGameSound()
-
-  const [loaded] = useState(initial)
+function Combat({
+  run,
+  persist,
+  finish,
+  abandon,
+  back,
+}: {
+  run?: Run
+  persist?: (b: Battle) => void
+  finish?: () => void
+  abandon?: () => void
+  back?: () => void
+}) {
+  const [loaded] = useState(() => {
+    const saved = initial()
+    if (run)
+      try {
+        Object.assign(saved, JSON.parse(localStorage.getItem('vespera:options') ?? '{}'))
+      } catch {}
+    return saved
+  })
   useEffect(() => {
-    prepareSprites(Object.keys(loaded.b.actors) as Id[])
+    prepareSprites(Object.keys((run?.b ?? loaded.b).actors) as Id[])
   }, [loaded])
-  const [b, setB] = useState(loaded.b),
+  const [b, setB] = useState(run?.b ?? loaded.b),
     [speed, setSpeed] = useState(loaded.speed),
     [reduced, setReduced] = useState(loaded.reduced)
   const [zoom, setZoom] = useState(scale)
@@ -56,6 +84,9 @@ function App() {
     [aim, setAim] = useState<Id>()
   const [dialog, open] = useState<Dialog>(),
     [shot, setShot] = useState<Shot>()
+  const scene = battleScene(b)
+  useMusic(scene.id)
+  const kind = run && kinds[route[run.step]]
   const frame = shot?.frame
   const landed = shot?.phase === 'impact' || shot?.phase === 'return'
   const locked = useRef(false),
@@ -70,9 +101,21 @@ function App() {
   const showing = over && !blocked(b, over) ? over : undefined
   const valid = showing ? targets(b, showing) : []
   const target =
-    aim && valid.includes(aim) ? aim : valid.length === 1 || showing?.target === 'team' ? valid[0] : undefined
+    aim && valid.includes(aim)
+      ? aim
+      : valid.length === 1 || showing?.area || showing?.target === 'team'
+        ? valid[0]
+        : undefined
   const forecast = showing && target ? preview(b, showing, target).state : undefined
   function save(state: Battle) {
+    discover(state)
+    if (run) {
+      persist?.(state)
+      try {
+        localStorage.setItem('vespera:options', JSON.stringify({ speed, reduced }))
+      } catch {}
+      return
+    }
     try {
       localStorage.setItem(saveKey, JSON.stringify({ version: 1, b: state, speed, reduced }))
     } catch {
@@ -91,7 +134,7 @@ function App() {
   }, [b, speed, reduced])
   useEffect(() => {
     if (!dialog) since.current = Date.now()
-    const d = document.querySelector('dialog')
+    const d = document.querySelector<HTMLDialogElement>('main > dialog')
     if (dialog || b.result) d?.showModal()
     else d?.close()
   }, [dialog, b.result])
@@ -128,11 +171,12 @@ function App() {
     save(state)
     let before = b
     for (const f of frames) {
-      const card = action && f === frames[0] ? cards[action.cardId] : undefined
+      const card = action && f === frames[0] ? cardFor(b, action.cardId) : undefined
       await present(f, before, card, speed, reduced, setShot)
       before = f.state
     }
     since.current = Date.now()
+    if (run && state.turn !== b.turn && !state.result) playSound('pioche', 0.45)
     setB(state)
     setShot(undefined)
     locked.current = false
@@ -164,7 +208,7 @@ function App() {
     }
     timer.current = window.setTimeout(() => setHover(c), 155)
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     function key(e: KeyboardEvent) {
       if (e.repeat || locked.current || b.result || e.ctrlKey || e.altKey || e.metaKey) return
       if (e.key === 'Escape') {
@@ -176,10 +220,15 @@ function App() {
       }
       if (dialog) return
       if (/^[1-6]$/.test(e.key)) {
-        const c = cards[b.hand[Number(e.key) - 1]]
+        const c = b.hand[Number(e.key) - 1] && cardFor(b, b.hand[Number(e.key) - 1])
         if (c) pick(c)
       }
       if (e.key.toLowerCase() === 'u') pick(ultimate(b.active))
+      if (selected && ['ArrowLeft', 'ArrowRight'].includes(e.key) && legal.length) {
+        e.preventDefault()
+        const i = aim ? legal.indexOf(aim) : -1
+        setAim(legal[i < 0 ? 0 : (i + (e.key === 'ArrowRight' ? 1 : -1) + legal.length) % legal.length])
+      }
       if (selected && e.key === 'Enter' && target) {
         e.preventDefault()
         choose(target)
@@ -204,12 +253,29 @@ function App() {
       <Mixer />
     </div>
   )
-  const replay = (
-    <div className="choices">
-      <button onClick={() => restart(false)}>Rejouer · même graine</button>
-      <button onClick={() => restart(true)}>Nouvelle graine</button>
-    </div>
-  )
+  const replay =
+    run && kind ? (
+      b.result ? (
+        <div className="choices">
+          <button onClick={finish}>
+            {b.result === 'Victoire'
+              ? 'Continuer · +' + victoryGold(run) + ' or'
+              : 'Continuer · −' + lossOf(run) + ' PV'}
+          </button>
+        </div>
+      ) : (
+        <div className="choices">
+          <button onClick={() => open('collection')}>Reliques et cartes</button>
+          <button onClick={() => open('confirm')}>Abandonner</button>
+        </div>
+      )
+    ) : (
+      <div className="choices">
+        <button onClick={back}>Expédition</button>
+        <button onClick={() => restart(false)}>Rejouer · même graine</button>
+        <button onClick={() => restart(true)}>Nouvelle graine</button>
+      </div>
+    )
   const sequence = [visible.active, ...timeline(forecast ?? visible)]
   const info = (id: Id) => inspect({ unit: id })
   return (
@@ -230,7 +296,7 @@ function App() {
         transform: 'translate(-50%, -50%) scale(' + zoom + ')',
         '--duration': (shot?.duration ?? 0) + 'ms',
         '--pace': 1 / speed,
-        '--fx': frame && frame.source !== 'roi' ? heroes[frame.source].color : '#e4acff',
+        '--fx': frame && !hostile(frame.source) ? heroes[frame.source].color : '#e4acff',
       })}
       onDragOver={(e) => {
         const id = (e.target as HTMLElement).closest<HTMLElement>('[data-unit]')?.dataset.unit as
@@ -293,7 +359,8 @@ function App() {
           <Icon name="pause" />
         </button>
       </div>
-      <Intent b={visible} />
+      {visible.actors.roi && <Intent b={visible} />}
+      {run && <Objectives run={run} b={visible} onOpen={() => inspect('collection')} />}
       <div className="world">
         <div className="camera" style={css({ '--ground': scene.ground + 'px' })}>
           <div className="landscape" style={{ backgroundImage: 'url(' + scene.backdrop + ')' }} />
@@ -361,7 +428,7 @@ function App() {
           )}
           {b.result ? (
             <>
-              <div className="subtitle">Vespera · Le Roi sans visage</div>
+              <div className="subtitle">Vespera · {kind?.title ?? 'Le Roi sans visage'}</div>
               <h1>{b.result}</h1>
               <p>
                 {b.turn} tours · {time(b.elapsed)} · Graine {b.seed}
@@ -381,11 +448,32 @@ function App() {
                 ))}
               </div>
               <p>{b.log[0]}</p>
-              {b.result === 'Défaite' && (
+              {b.progress?.failed && <p>{b.progress.failed}</p>}
+              {run && b.result === 'Défaite' && (
+                <p>
+                  {run.hp <= lossOf(run)
+                    ? 'Fin de l’expédition.'
+                    : run.step === 9
+                      ? 'Le Roi doit être vaincu. Vous pourrez réessayer.'
+                      : 'La route continue sans or de victoire.'}
+                </p>
+              )}
+              {!run && b.result === 'Défaite' && (
                 <p>Utilisez le Feu et le Vent pour briser le Roi avant son Décret.</p>
               )}
               {replay}
             </>
+          ) : dialog === 'confirm' ? (
+            <>
+              <h1>Abandonner ?</h1>
+              <p>Cette expédition prendra fin. Le bestiaire restera acquis.</p>
+              <div className="choices">
+                <button onClick={() => open('menu')}>Annuler</button>
+                <button onClick={abandon}>Confirmer l’abandon</button>
+              </div>
+            </>
+          ) : dialog === 'collection' && run ? (
+            <Collection r={run} />
           ) : dialog === 'menu' ? (
             <>
               <h1>Pause</h1>
@@ -405,8 +493,8 @@ function App() {
               <article>
                 <p>
                   Choisissez une carte avec un clic ou les touches 1 à 6. Cliquez sur la cible éclairée ou
-                  glissez la carte dessus. Entrée confirme une cible unique. Échap annule. Le clic droit
-                  inspecte une carte.
+                  glissez la carte dessus. Les flèches changent de cible, Entrée confirme. Échap annule. Le
+                  clic droit inspecte une carte.
                 </p>
                 <p>
                   Le portrait lumineux indique qui joue. Chaque activation donne 3 énergies et conserve
@@ -417,8 +505,8 @@ function App() {
                   héros actif. L’ultime (U) est gratuit à 100 %.
                 </p>
                 <p>
-                  Feu et Vent retirent 20 de rupture, les autres attaques 5. À zéro, le Roi perd sa prochaine
-                  attaque. Le Vent réactive les brûlures. Le Feu consume la graine.
+                  Les faiblesses retirent 20 de rupture, les autres attaques 5. À zéro, la cible perd sa
+                  prochaine attaque. Le Vent réactive les brûlures. Le Feu consume la graine.
                 </p>
                 <p>
                   Conseil · Avec Varek, jouez Rempart puis Riposte pour 3 énergies. Les dégâts passent de 340
@@ -447,7 +535,7 @@ function App() {
                   ? 'Inventaire par héros, ordre de pioche masqué.'
                   : 'De la dernière carte à la première.'}
                 {(dialog === 'pile' ? [...b.pile].sort() : [...b.discard].reverse()).map((id) => (
-                  <button key={id} className="row" onClick={() => open({ card: cards[id] })}>
+                  <button key={id} className="row" onClick={() => open({ card: cardFor(b, id) })}>
                     <Portrait id={cards[id].owner} />
                     {heroes[cards[id].owner].name} · {cards[id].name}
                     <span>{cards[id].cost} ◆</span>
@@ -455,14 +543,37 @@ function App() {
                 ))}
               </article>
             </>
-          ) : dialog && 'unit' in dialog ? (
+          ) : dialog && typeof dialog === 'object' && 'unit' in dialog ? (
             <UnitInfo id={dialog.unit} b={b} />
-          ) : dialog && 'card' in dialog ? (
+          ) : dialog && typeof dialog === 'object' && 'card' in dialog ? (
             <Detail b={b} c={dialog.card} expand />
           ) : null}
         </div>
       </dialog>
     </main>
+  )
+}
+function App() {
+  useGameSound()
+  const [route, change] = useState(homeRoute)
+  useEffect(() => {
+    const update = () => change(homeRoute())
+    window.addEventListener('hashchange', update)
+    return () => window.removeEventListener('hashchange', update)
+  }, [])
+  if (route === 'accueil' || route === 'bestiaire') return <Archive home={route === 'accueil'} />
+  return route === 'duel' ? (
+    <Combat
+      back={() => {
+        location.hash = 'expedition'
+      }}
+    />
+  ) : (
+    <Campaign
+      combat={(run, persist, finish, abandon) => (
+        <Combat abandon={abandon} run={run} persist={persist} finish={finish} />
+      )}
+    />
   )
 }
 createRoot(document.getElementById('root')!).render(<App />)

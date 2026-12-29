@@ -1,3 +1,4 @@
+import { enemies, extras, type Enemy } from './enemies.ts'
 export const formation = {
   front: ['lilith', 'varek', null],
   back: ['elowen', null, 'soren'],
@@ -65,7 +66,8 @@ export const king = {
   ],
 }
 export type Hero = keyof typeof heroes
-export type Id = Hero | 'roi'
-export const units = { ...heroes, roi: king }
+export type Id = Hero | Enemy
+export const hostile = (id: Id): id is Enemy => !(id in heroes)
+export const units = { ...heroes, ...enemies, ...extras, roi: king }
 export const team = [...formation.front, ...formation.back].filter((id): id is Hero => id !== null)
 export const order: Id[] = [...team, 'roi']

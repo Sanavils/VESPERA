@@ -1,3 +1,4 @@
+import { hostile } from '../data/units.ts'
 import type { Card } from '../data/cards.ts'
 import type { Frame } from '../engine/combat.ts'
 import type { Battle } from '../engine/state.ts'
@@ -27,7 +28,8 @@ export type Shot = {
 }
 function choreography(f: Frame, c?: Card): Shot['style'] {
   if (f.kind === 'status' || f.kind === 'pass' || f.kind === 'break') return f.kind
-  if (f.source === 'roi') return 'royal'
+  if (hostile(f.source))
+    return f.title.startsWith('Suture') ? 'heal' : f.title.startsWith('Couvert') ? 'ward' : 'royal'
   if (c?.oath || c?.shield) return 'ward'
   if (c?.heal || c?.healRate) return 'heal'
   if (!c?.hit) return 'aura'
@@ -71,8 +73,15 @@ export async function present(
     await wait(0.52)
   }
   show({ ...shot, phase: 'impact' })
-  if (style === 'ward' || style === 'heal' || style === 'aura')
-    playSound('shield', style === 'ward' ? 1 : 0.58, style === 'heal' ? 1.25 : 1)
+  if (f.state.result === 'Défaite') playSound('defaite')
+  if (style === 'break' || f.state.stats.breaks > before.stats.breaks) playSound('rupture')
+  else if (style === 'fire' && f.state.mission) playSound('braise')
+  else if (style === 'wind') playSound('rafale')
+  else if (style === 'heal') playSound('soin')
+  else if (f.source === 'sonneur' && f.title.startsWith('Glas')) playSound('glas')
+  else if (f.source === 'cerf' || f.source === 'archer') playSound('fleche')
+  else if (f.source === 'corvin') playSound('corbeau')
+  else if (style === 'ward' || style === 'aura') playSound('shield', style === 'ward' ? 1 : 0.58, 1)
   else if (style !== 'pass')
     playSound('hit', style === 'status' ? 0.45 : 1, ult || style === 'royal' ? 0.8 : 1)
   if (f.affected.some((id) => before.actors[id].shield > f.state.actors[id].shield)) playSound('shield', 0.72)

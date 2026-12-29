@@ -43,7 +43,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
             return play.apply(this, args)
         }
     """)
-    page.goto(url, wait_until="networkidle")
+    page.goto(url + "#duel", wait_until="networkidle")
+    page.locator(".card").first.wait_for()
+    page.wait_for_function("document.fonts.status==='loaded'")
     page.context.set_offline(True)
     for _ in range(2):
         page.keyboard.press("1")
