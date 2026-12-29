@@ -1,6 +1,7 @@
 import type { Enemy } from './enemies.ts'
 import type { Ranks } from './cards.ts'
 import type { Relic } from './relics.ts'
+import type { Slots } from './units.ts'
 
 export const challenges = {
   healthy: 'Terminez avec au moins deux héros au-dessus de la moitié de leurs PV.',
@@ -20,4 +21,5 @@ export interface Mission {
   scene: 'sylve' | 'marais' | 'bastion'
   ranks: Ranks
   relics: Relic[]
+  slots?: Slots
 }

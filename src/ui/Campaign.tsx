@@ -23,7 +23,9 @@ import { challenges } from '../data/challenges.ts'
 import { cards, raised, values } from '../data/cards.ts'
 import { heroes, units } from '../data/units.ts'
 import { rarities, relics, type Relic, type Rune } from '../data/relics.ts'
-import { foes, type Battle } from '../engine/state.ts'
+import { foes, teamOfBattle, type Battle } from '../engine/state.ts'
+import { claimExpeditionSeals, readCollectionState, type CollectionStore } from '../profile/store.ts'
+import { validTeam } from '../profile/rules.ts'
 import { Mixer, playSound, useMusic } from './Audio.tsx'
 import { Star, css } from './Ornaments.tsx'
 
@@ -52,20 +54,24 @@ const title = (name: string) => (
 type Go = (d: Decision) => void
 function read() {
   try {
-    return restore(localStorage.getItem(key)) ?? createRun(seed())
+    const saved = restore(localStorage.getItem(key))
+    if (saved) return saved
   } catch {
-    return createRun(seed())
+    /* stockage facultatif */
   }
+  const col = readCollectionState()
+  return createRun(seed(), validTeam(col.slots, col.owned) ? col.slots : undefined)
 }
 export function Objectives({ b, run: r, onOpen }: { b: Battle; run: Run; onOpen: () => void }) {
   const p = b.progress
   const lead = b.mission!.waves[0][0]
+  const activeTeam = teamOfBattle(b)
   const hints = {
     healthy:
       'Finir avec 2 héros au-dessus de 50 % · ' +
-      (Object.keys(heroes) as (keyof typeof heroes)[]).filter((h) => b.actors[h].hp > heroes[h].max / 2)
-        .length +
-      '/4',
+      activeTeam.filter((h) => b.actors[h]?.hp > heroes[h].max / 2).length +
+      '/' +
+      activeTeam.length,
     clear: 'Ennemis restants · ' + foes(b).length,
     rush: 'Vaincre avant le tour 8 · ' + b.turn + '/7',
     endure: 'Tenir trois assauts · ' + p.attacks + '/3',
@@ -81,8 +87,9 @@ export function Objectives({ b, run: r, onOpen }: { b: Battle; run: Run; onOpen:
       : 'Briser ' + units[lead].name + ' · ' + b.actors[lead]?.armor + ' restants',
     intact:
       'Aucune perte · ' +
-      Object.keys(heroes).filter((id) => b.actors[id as keyof typeof heroes].hp).length +
-      '/4',
+      activeTeam.filter((id) => b.actors[id]?.hp).length +
+      '/' +
+      activeTeam.length,
     waves: 'Vague ' + (p.wave + 1) + ' / ' + b.mission!.waves.length,
     curse: 'Malédiction · 2 énergies de base',
   }
@@ -265,8 +272,14 @@ function Atlas({ r, go, from }: { r: Run; go: Go; from: number }) {
         <img
           className="traveler"
           style={{ left: pos[0], top: pos[1] }}
-          src={art.actors.varek.poses.idle.src}
-          alt="Varek"
+          src={
+            art.actors[
+              r.team.find((id) => id === 'varek') ??
+                r.team.find((id) => heroes[id].roleGroup === 'Tank') ??
+                r.team[0]
+            ].poses.idle.src
+          }
+          alt="Chef d’expédition"
         />
         {points.map(([x, y], i) => {
           const state = i < r.step ? (r.history[i] ? 'won' : 'lost') : i === r.step ? 'current' : 'future'
@@ -480,7 +493,7 @@ function Summary({ r, restart }: { r: Run; restart: () => void }) {
         </div>
       )}
       <div className="party">
-        {(['elowen', 'soren', 'lilith', 'varek'] as const).map((h) => (
+        {r.team.map((h) => (
           <img key={h} src={art.actors[h].poses.idle.src} alt={heroes[h].name} />
         ))}
       </div>
@@ -518,7 +531,7 @@ function Summary({ r, restart }: { r: Run; restart: () => void }) {
 }
 
 type CombatView = (r: Run, persist: (b: Battle) => void, finish: () => void, abandon: () => void) => ReactNode
-export function Campaign({ combat }: { combat: CombatView }) {
+export function Campaign({ combat, collection }: { combat: CombatView; collection?: CollectionStore }) {
   const [r, set] = useState(read)
   useMusic(r.b?.mission?.scene ?? 'archives')
   const store = useRef(r),
@@ -587,6 +600,19 @@ export function Campaign({ combat }: { combat: CombatView }) {
     const last = store.current
     const next = decide(last, d)
     if (next === last) return
+    if (d.type === 'finish' && last.screen === 'battle' && last.b?.result === 'Victoire') {
+      const rewardKey =
+        last.step === 6
+          ? `exp:${last.seed}:elite`
+          : last.step === 9
+            ? `exp:${last.seed}:boss`
+            : ''
+      const amount = last.step === 6 ? 1 : last.step === 9 ? 2 : 0
+      if (rewardKey && amount > 0) {
+        if (collection) collection.claimSeals(rewardKey, amount)
+        else claimExpeditionSeals(rewardKey, amount)
+      }
+    }
     if (next.step !== last.step) from.current = last.step
     if (d.type === 'enter') from.current = last.step
     playSound(d.type === 'take' ? 'relique' : d.type === 'roll' || d.type === 'choose' ? 'piece' : 'card')
@@ -695,7 +721,16 @@ export function Campaign({ combat }: { combat: CombatView }) {
                     disabled={!!input && (!Number.isInteger(+input) || +input < 0 || +input > 4294967295)}
                     onClick={() => {
                       from.current = 0
-                      set(save(createRun(input ? +input : seed()), true))
+                      const col = collection?.c ?? readCollectionState()
+                      set(
+                        save(
+                          createRun(
+                            input ? +input : seed(),
+                            validTeam(col.slots, col.owned) ? col.slots : undefined,
+                          ),
+                          true,
+                        ),
+                      )
                       show(undefined)
                       edit('')
                     }}

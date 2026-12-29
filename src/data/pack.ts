@@ -57,6 +57,18 @@ export function gameFiles(base: Manifest, plus: Plus) {
 }
 
 export type HubManifest = typeof import('../../public/vespera-hub/manifest.json')
+export type BcManifest = typeof import('../../public/vespera-bc/manifest.json')
+export const newHeroes = [
+  'kael',
+  'nyx',
+  'garenne',
+  'solenne',
+  'esther',
+  'carmilla',
+  'abel',
+  'morrigan',
+] as const
+export type NewHero = (typeof newHeroes)[number]
 export function hubFiles(hub: HubManifest) {
   return [
     hub.font,
@@ -67,6 +79,40 @@ export function hubFiles(hub: HubManifest) {
     hub.logo,
   ]
 }
-export function allFiles(pack: Manifest, plus: Plus, hub: HubManifest) {
-  return [...new Set([...gameFiles(pack, plus), ...hubFiles(hub)])]
+export function bcFiles(bc: BcManifest) {
+  const paths: string[] = []
+  const add = (rel: string) => paths.push('vespera-bc/' + rel)
+  for (const id of newHeroes) {
+    add(bc.heroes[id].portrait)
+    for (const pose of poses) {
+      const sprite = bc.actors[id][pose]
+      if (
+        !(
+          sprite.width > 0 &&
+          sprite.height > 0 &&
+          sprite.heightFactor > 0 &&
+          sprite.originX >= 0 &&
+          sprite.originY >= 0
+        )
+      )
+        throw Error('Pose invalide ' + id + ' ' + pose)
+      add(sprite.file)
+    }
+    for (const slot of 'ABCDEFGH') {
+      const key = (id + '-' + slot) as keyof BcManifest['cards']
+      add(bc.cards[key].file)
+    }
+    add(bc.ultimates[id].file)
+  }
+  for (const pose of poses) add(bc.actors.invocateur[pose].file)
+  for (const s of Object.values(bc.sigils)) add(s.file)
+  for (const f of Object.values(bc.fx)) add(f.file)
+  add(bc.backgrounds.cour.file)
+  for (const a of Object.values(bc.audio)) add(a.file)
+  if (paths.some((p) => !p || p.includes('..') || p.startsWith('/')) || new Set(paths).size !== paths.length)
+    throw Error('Chemin BC manquant ou dupliqué')
+  return paths
+}
+export function allFiles(pack: Manifest, plus: Plus, hub: HubManifest, bc?: BcManifest) {
+  return [...new Set([...gameFiles(pack, plus), ...hubFiles(hub), ...(bc ? bcFiles(bc) : [])])]
 }

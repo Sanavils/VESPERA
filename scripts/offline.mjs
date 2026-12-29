@@ -26,7 +26,8 @@ const licences =
 const file = 'dist/vespera-base/manifest.json'
 
 const manifest = JSON.parse(readFileSync(file, 'utf8'))
-const files = allFiles(manifest, JSON.parse(readFileSync('dist/vespera-plus/manifest.json', 'utf8')), hub)
+const bc = JSON.parse(readFileSync('dist/vespera-bc/manifest.json', 'utf8'))
+const files = allFiles(manifest, JSON.parse(readFileSync('dist/vespera-plus/manifest.json', 'utf8')), hub, bc)
 const resources = {}
 for (const path of files) resources[path] = inline(path)
 const json = JSON.stringify({ resources }).replaceAll('<', '\\u003c')

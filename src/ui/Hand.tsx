@@ -64,7 +64,7 @@ export function Detail({ b, c, aim, expand = false }: { b: Battle; c: Card; aim?
         {reaction && (
           <div className="condition">
             Réaction ·{' '}
-            {reason || (!b.foresight && b.actors.soren.hp ? '1 énergie remboursée' : '1 par activation')}
+            {reason || (!b.foresight && b.actors.soren?.hp ? '1 énergie remboursée' : '1 par activation')}
           </div>
         )}
         {reason && !reaction && <div className="condition">{reason}</div>}

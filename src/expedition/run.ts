@@ -1,11 +1,12 @@
-import { team, units } from '../data/units.ts'
+import { defaultSlots, isHero, team as defaultTeam, teamOf, units, type Hero, type Slots } from '../data/units.ts'
 import { start } from '../engine/combat.ts'
 import type { Battle } from '../engine/state.ts'
-import { cards, modelsToRaise, modelId, type Ranks } from '../data/cards.ts'
+import { cards, modelsToRaiseFor, modelId, type Ranks } from '../data/cards.ts'
 import { treasures, relics, type Relic } from '../data/relics.ts'
 import { events, type Choice } from '../data/events.ts'
 import type { Mission, Rule } from '../data/challenges.ts'
 import type { Enemy } from '../data/enemies.ts'
+import { validSlotsShape, validTeam } from '../profile/rules.ts'
 
 export const phases = [
   { title: 'Les terres profanées', length: 10 },
@@ -38,7 +39,8 @@ export type Screen = 'map' | 'battle' | 'relic' | 'event' | 'upgrade' | 'end'
 export interface Run {
   version: 2
   phase: 1
-  team: typeof team
+  team: Hero[]
+  slots?: Slots
   freeUsed?: boolean
   anchorUsed?: boolean
   seed: number
@@ -58,11 +60,13 @@ export interface Run {
   stats: { won: number; failed: number; kills: number; damage: number; heals: number; attempts: number }
 }
 export const key = 'vespera:expedition:2'
-export function createRun(seed: number): Run {
+export function createRun(seed: number, slots: Slots = defaultSlots): Run {
+  const frozen: Slots = validTeam(slots) ? ([...slots] as Slots) : ([...defaultSlots] as Slots)
   return {
     version: 2,
     phase: 1,
-    team: [...team],
+    team: teamOf(frozen),
+    slots: frozen,
     seed: seed >>> 0,
     step: 0,
     hp: 100,
@@ -79,20 +83,30 @@ export function createRun(seed: number): Run {
     stats: { won: 0, failed: 0, kills: 0, damage: 0, heals: 0, attempts: 0 },
   }
 }
-function validBattle(b: Battle) {
+function slotsFromRun(r: Pick<Run, 'slots' | 'team'>): Slots {
+  if (r.slots && validTeam(r.slots)) return [...r.slots] as Slots
+  if (r.team.length === 4 && r.team.every((id) => defaultTeam.includes(id))) return [...defaultSlots] as Slots
+  return [r.team[0] ?? null, r.team[1] ?? null, null, r.team[2] ?? null, r.team[3] ?? null, null]
+}
+function validBattle(b: Battle, expectedTeam: readonly Hero[] = defaultTeam) {
+  const activeTeam =
+    Array.isArray(b.team) && b.team.length === 4 && new Set(b.team).size === 4 && b.team.every(isHero)
+      ? b.team
+      : expectedTeam
   if (
-    !team.includes(b.active) ||
+    !activeTeam.includes(b.active) ||
     !Number.isInteger(b.rng) ||
     !b.stats ||
     !b.log ||
-    !team.every((id) => b.actors[id])
+    !activeTeam.every((id) => b.actors[id])
   )
     return false
+  if (b.slots && (!validSlotsShape(b.slots) || !validTeam(b.slots))) return false
   const ids = [...b.hand, ...b.pile, ...b.discard]
   if (
     b.pile.length + b.hand.length + b.discard.length !== 40 ||
     new Set(ids).size !== 40 ||
-    !ids.every((id) => cards[id] && cards[id].slot !== 'U')
+    !ids.every((id) => cards[id] && cards[id].slot !== 'U' && activeTeam.includes(cards[id].owner))
   )
     return false
   return Object.entries(b.actors).every(
@@ -145,6 +159,14 @@ export function restore(raw: string | null): Run | undefined {
     if ((r.step === 10 && !['end', 'upgrade'].includes(r.screen)) || (r.hp === 0 && r.screen !== 'end'))
       return
     if (
+      !Array.isArray(r.team) ||
+      r.team.length !== 4 ||
+      new Set(r.team).size !== 4 ||
+      !r.team.every((id) => typeof id === 'string' && isHero(id))
+    )
+      return
+    if (r.slots !== undefined && !validTeam(r.slots, r.team)) return
+    if (
       !r.relics.every((x) => Object.hasOwn(relics, x)) ||
       !Object.entries(r.ranks).every(([id, n]) => cards[id + '1'] && n >= 1 && n <= 5)
     )
@@ -152,9 +174,9 @@ export function restore(raw: string | null): Run | undefined {
     if (
       r.screen === 'battle' &&
       (!r.b?.mission ||
-        !validBattle(r.b) ||
+        !validBattle(r.b, r.team) ||
         !r.b.progress ||
-        !Object.keys(r.b.actors).some((id) => !team.includes(id as (typeof team)[number])))
+        !Object.keys(r.b.actors).some((id) => !r.team.includes(id as Hero)))
     )
       return
     if (r.screen === 'upgrade' || r.screen === 'relic') {
@@ -165,6 +187,11 @@ export function restore(raw: string | null): Run | undefined {
       )
         return
     }
+    // Compatibilité ascendante : les sauvegardes antérieures sans `slots` reprennent la formation historique.
+    if (!r.slots) r.slots = slotsFromRun(r)
+    if (r.b && !r.b.slots) r.b.slots = [...r.slots] as Slots
+    if (r.b && !r.b.team) r.b.team = [...r.team]
+    if (r.b && !r.b.synergies) r.b.synergies = []
     return r
   } catch {
     /* Une entrée invalide ne doit pas bloquer l’accueil. */
@@ -219,6 +246,7 @@ export function encounter(r: Run, step = r.step): Mission {
       rules: elite === 'sonneur' ? ['intact', 'healthy'] : ['intact', 'curse'],
       ranks: { ...r.ranks },
       relics: [...r.relics],
+      slots: slotsFromRun(r),
     }
   }
   const groups: Enemy[][] =
@@ -245,7 +273,7 @@ export function encounter(r: Run, step = r.step): Mission {
   const waves: Enemy[][] = rules.includes('waves')
     ? [step < 3 ? ['vigie'] : step < 6 ? ['noyeur'] : ['archer'], group]
     : [group]
-  return { scene, waves, rules, ranks: { ...r.ranks }, relics: [...r.relics] }
+  return { scene, waves, rules, ranks: { ...r.ranks }, relics: [...r.relics], slots: slotsFromRun(r) }
 }
 export const victoryGold = (r: Run) =>
   kinds[route[r.step]].gold + (r.relics.includes('bourse') ? 15 : r.relics.includes('obole') ? 10 : 0)
@@ -287,7 +315,9 @@ function nextScreen(r: Run) {
   if (r.picks) {
     r.offers = three(
       r,
-      modelsToRaise.map(modelId).filter((id) => (r.ranks[id] ?? 1) < 5),
+      modelsToRaiseFor(r.team)
+        .map(modelId)
+        .filter((id) => (r.ranks[id] ?? 1) < 5),
       44 + r.picks * 3,
     )
     r.screen = 'upgrade'

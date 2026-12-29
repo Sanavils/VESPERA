@@ -1,13 +1,35 @@
 import { enemies, extras, type Enemy } from './enemies.ts'
+
+export type RoleGroup = 'DPS' | 'Tank' | 'Soin' | 'Support'
+export type Faction = 'Bastion' | 'Veilleurs' | 'Chœur'
+export type Rarity = 3 | 4 | 5 | 6
+export type PassiveRule =
+  | 'legacy'
+  | 'bloodDebt'
+  | 'lastTrace'
+  | 'rearGuard'
+  | 'goldWard'
+  | 'vigil'
+  | 'tithe'
+  | 'drone'
+  | 'omen'
+
 export const formation = {
   front: ['lilith', 'varek', null],
   back: ['elowen', null, 'soren'],
 } as const
+export const defaultSlots: Slots = ['lilith', 'varek', null, 'elowen', null, 'soren']
+
 export const heroes = {
   lilith: {
     name: 'Lilith',
     role: 'Arcaniste',
+    roleGroup: 'DPS' as RoleGroup,
+    job: 'Arcaniste',
+    folk: 'Démone',
+    stars: 4 as Rarity,
     element: 'Feu',
+    faction: 'Veilleurs' as Faction,
     max: 1200,
     atk: 300,
     def: 135,
@@ -15,11 +37,18 @@ export const heroes = {
     color: '#ff647c',
     passive: 'Incandescence',
     detail: 'Poser une brûlure donne 5 d’ultime, une fois par carte.',
+    lore: 'La liste du roi a brûlé entre ses mains. Les lettres ont survécu.',
+    rule: 'legacy' as PassiveRule,
   },
   varek: {
     name: 'Varek',
     role: 'Tank revenant',
+    roleGroup: 'Tank' as RoleGroup,
+    job: 'Revenant',
+    folk: 'Mort-vivant',
+    stars: 4 as Rarity,
     element: 'Ténèbres',
+    faction: 'Bastion' as Faction,
     max: 1850,
     atk: 215,
     def: 340,
@@ -27,11 +56,18 @@ export const heroes = {
     color: '#c3a0ff',
     passive: 'Serment brisé',
     detail: 'Chaque attaque subie donne 1 vengeance. À 5, contre-attaque à 180 %.',
+    lore: 'Il ignore encore quel nom il venait chercher chaque matin sur le rempart.',
+    rule: 'legacy' as PassiveRule,
   },
   elowen: {
     name: 'Elowen',
     role: 'Soigneuse druide',
+    roleGroup: 'Soin' as RoleGroup,
+    job: 'Druide',
+    folk: 'Elfe',
+    stars: 3 as Rarity,
     element: 'Nature',
+    faction: 'Chœur' as Faction,
     max: 980,
     atk: 165,
     def: 110,
@@ -39,11 +75,18 @@ export const heroes = {
     color: '#80ffc5',
     passive: 'Sève',
     detail: 'Le premier soin de l’activation sur une cible sous 40 % de PV est renforcé de 30 %.',
+    lore: 'Elle cultive une fleur pour chaque absent. Le jardin vient de gagner une rangée.',
+    rule: 'legacy' as PassiveRule,
   },
   soren: {
     name: 'Soren',
     role: 'Oracle',
+    roleGroup: 'Support' as RoleGroup,
+    job: 'Oracle',
+    folk: 'Humain',
+    stars: 3 as Rarity,
     element: 'Vent',
+    faction: 'Chœur' as Faction,
     max: 1050,
     atk: 190,
     def: 125,
@@ -51,6 +94,160 @@ export const heroes = {
     color: '#78eaff',
     passive: 'Clairvoyance',
     detail: 'La première réaction du combat rembourse 1 énergie.',
+    lore: 'Soren se rappelle avoir franchi le portail à cinq. Les autres ne se souviennent que de quatre ombres.',
+    rule: 'legacy' as PassiveRule,
+  },
+  kael: {
+    name: 'Kael',
+    role: 'Berserker',
+    roleGroup: 'DPS' as RoleGroup,
+    job: 'Berserker',
+    folk: 'Humain',
+    stars: 3 as Rarity,
+    element: 'Feu',
+    faction: 'Bastion' as Faction,
+    max: 1460,
+    atk: 265,
+    def: 165,
+    speed: 106,
+    color: '#ff8154',
+    passive: 'Dette de sang',
+    detail: 'Un sacrifice arme le prochain coup (+35 %). Un soin effectif avant ce coup convertit la charge en 210 de barrière. Une charge maximum.',
+    lore: 'Son nom figure sur la liste des morts. Il a rayé la date avec sa hache.',
+    rule: 'bloodDebt' as PassiveRule,
+  },
+  nyx: {
+    name: 'Nyx',
+    role: 'Assassin',
+    roleGroup: 'DPS' as RoleGroup,
+    job: 'Assassin',
+    folk: 'Elfe des brumes',
+    stars: 5 as Rarity,
+    element: 'Vent',
+    faction: 'Veilleurs' as Faction,
+    max: 1020,
+    atk: 255,
+    def: 107,
+    speed: 139,
+    color: '#b495fc',
+    passive: 'Dernière trace',
+    detail: 'Marque le dernier ennemi à avoir agi. Le premier coup de Nyx sur lui rend 1 énergie par activation alliée, dans la limite de 5.',
+    lore: 'Elle repère les assassins du roi au silence que laissent leurs pas.',
+    rule: 'lastTrace' as PassiveRule,
+  },
+  garenne: {
+    name: 'Garenne',
+    role: 'Gardienne',
+    roleGroup: 'Tank' as RoleGroup,
+    job: 'Gardienne',
+    folk: 'Humaine',
+    stars: 3 as Rarity,
+    element: 'Nature',
+    faction: 'Bastion' as Faction,
+    max: 1710,
+    atk: 198,
+    def: 325,
+    speed: 95,
+    color: '#cc9dff',
+    passive: 'Seconde ligne',
+    detail: 'En début de tour, donne 135 de barrière à l’allié derrière elle. À défaut, gagne 100 de barrière.',
+    lore: 'Elle a veillé vingt ans devant une porte murée. Une nuit, on a frappé de l’autre côté.',
+    rule: 'rearGuard' as PassiveRule,
+  },
+  solenne: {
+    name: 'Solenne',
+    role: 'Paladine',
+    roleGroup: 'Tank' as RoleGroup,
+    job: 'Paladine',
+    folk: 'Ange déchue',
+    stars: 5 as Rarity,
+    element: 'Lumière',
+    faction: 'Chœur' as Faction,
+    max: 1620,
+    atk: 206,
+    def: 306,
+    speed: 96,
+    color: '#ffdb85',
+    passive: 'Or intact',
+    detail: 'Au début de son tour, si elle conserve une barrière, soigne l’allié vivant au plus bas pourcentage de PV de 120.',
+    lore: 'Pour entrer au sanctuaire, elle a laissé ses grandes ailes au péage.',
+    rule: 'goldWard' as PassiveRule,
+  },
+  esther: {
+    name: 'Esther',
+    role: 'Prêtresse',
+    roleGroup: 'Soin' as RoleGroup,
+    job: 'Prêtresse',
+    folk: 'Humaine',
+    stars: 4 as Rarity,
+    element: 'Lumière',
+    faction: 'Chœur' as Faction,
+    max: 1110,
+    atk: 174,
+    def: 124,
+    speed: 98,
+    color: '#a5e8ae',
+    passive: 'Veillée',
+    detail: 'Son premier soin effectif de chaque activation bénit sa cible. Juste avant la prochaine attaque ennemie qui la vise, elle récupère 135 PV. Non cumulable.',
+    lore: 'Elle se rappelle les berceuses de chaque enfant dont le registre a perdu le nom.',
+    rule: 'vigil' as PassiveRule,
+  },
+  carmilla: {
+    name: 'Carmilla',
+    role: 'Hémomancienne',
+    roleGroup: 'Soin' as RoleGroup,
+    job: 'Hémomancienne',
+    folk: 'Vampire',
+    stars: 6 as Rarity,
+    element: 'Ténèbres',
+    faction: 'Veilleurs' as Faction,
+    max: 1180,
+    atk: 207,
+    def: 118,
+    speed: 107,
+    color: '#fa6584',
+    passive: 'Dîme vermeille',
+    detail: 'Son premier soin monocible de chaque activation peut consommer 1 saignement ennemi pour ajouter 110 PV avant plafonnement. Priorité à la cible la plus chargée.',
+    lore: 'Elle recueille le sang des blessés dans un calice où les souvenirs remontent à la surface.',
+    rule: 'tithe' as PassiveRule,
+  },
+  abel: {
+    name: 'Abel',
+    role: 'Invocateur',
+    roleGroup: 'Support' as RoleGroup,
+    job: 'Invocateur',
+    folk: 'Automate',
+    stars: 4 as Rarity,
+    element: 'Foudre',
+    faction: 'Bastion' as Faction,
+    max: 1130,
+    atk: 193,
+    def: 142,
+    speed: 106,
+    color: '#7be8ec',
+    passive: 'Sentinelle',
+    detail: 'Après chaque réaction alliée, le drone tire à 45 % de l’ATQ d’Abel sur le premier ennemi vivant. Sans critique, charge, réaction ni rupture.',
+    lore: 'Son créateur a disparu du registre. Seule sa voix reste gravée dans un cylindre de cuivre.',
+    rule: 'drone' as PassiveRule,
+  },
+  morrigan: {
+    name: 'Morrigan',
+    role: 'Occultiste',
+    roleGroup: 'Support' as RoleGroup,
+    job: 'Occultiste',
+    folk: 'Elfe corvine',
+    stars: 6 as Rarity,
+    element: 'Ténèbres',
+    faction: 'Veilleurs' as Faction,
+    max: 995,
+    atk: 201,
+    def: 112,
+    speed: 117,
+    color: '#cb97ff',
+    passive: 'Sentence',
+    detail: 'À son tour, scelle la prochaine intention ennemie dans la file. Si elle est brisée, le prochain tour allié débute avec 1 énergie de plus. Sinon, cette attaque inflige 15 % de dégâts en moins. Un sceau actif.',
+    lore: 'Ses corbeaux rapportent les noms effacés. Elle n’ose plus leur demander le sien.',
+    rule: 'omen' as PassiveRule,
   },
 }
 export const king = {
@@ -66,8 +263,15 @@ export const king = {
   ],
 }
 export type Hero = keyof typeof heroes
+export type Slots = [Hero | null, Hero | null, Hero | null, Hero | null, Hero | null, Hero | null]
 export type Id = Hero | Enemy
+export const heroIds = Object.keys(heroes) as Hero[]
+export const veteranIds: Hero[] = ['lilith', 'varek', 'elowen', 'soren']
+export const isVeteran = (id: Hero) => heroes[id].rule === 'legacy'
+export const isHero = (id: string): id is Hero => Object.hasOwn(heroes, id)
 export const hostile = (id: Id): id is Enemy => !(id in heroes)
 export const units = { ...heroes, ...enemies, ...extras, roi: king }
-export const team = [...formation.front, ...formation.back].filter((id): id is Hero => id !== null)
+export const team: Hero[] = [...formation.front, ...formation.back].filter((id) => id !== null)
 export const order: Id[] = [...team, 'roi']
+export const teamOf = (slots: readonly (Hero | null)[]): Hero[] =>
+  slots.filter((id): id is Hero => id !== null)

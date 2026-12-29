@@ -1,5 +1,6 @@
 import { Sanctuary } from './sanctuary/Sanctuary.tsx'
 import { useOath } from './sanctuary/save.ts'
+import { useCollection } from './profile/store.ts'
 import { Archive, discover, homeRoute } from './ui/Archive.tsx'
 import { Campaign, Objectives, Collection } from './ui/Campaign.tsx'
 import { duelSave, lossOf, route, kinds, victoryGold, type Run } from './expedition/run.ts'
@@ -12,6 +13,7 @@ import './ui/style.css'
 import './ui/motion.css'
 import './ui/expedition.css'
 import './sanctuary/sanctuary.css'
+import './sanctuary/tavern-observatory.css'
 import { Mixer, useMusic, useGameSound, playSound } from './ui/Audio.tsx'
 import { present, type Shot } from './ui/sequence.ts'
 import { Cinematic, Effects, Atmosphere } from './ui/Effects.tsx'
@@ -566,6 +568,7 @@ function App() {
   useGameSound()
   const [route, change] = useState(homeRoute)
   const oath = useOath()
+  const collection = useCollection()
   useEffect(() => {
     const update = () => change(homeRoute())
     window.addEventListener('hashchange', update)
@@ -573,7 +576,8 @@ function App() {
   }, [])
   if (route === 'bestiaire' || route === 'souvenirs')
     return <Archive memories={route === 'souvenirs'} p={oath.p} />
-  if (route !== 'duel' && route !== 'expedition') return <Sanctuary scene={route} state={oath} />
+  if (route !== 'duel' && route !== 'expedition')
+    return <Sanctuary scene={route} state={oath} collection={collection} />
   return route === 'duel' ? (
     <Combat
       back={() => {
@@ -582,6 +586,7 @@ function App() {
     />
   ) : (
     <Campaign
+      collection={collection}
       combat={(run, persist, finish, abandon) => (
         <Combat abandon={abandon} run={run} persist={persist} finish={finish} />
       )}

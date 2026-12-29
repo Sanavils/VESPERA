@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { heroes, type Hero } from '../data/units.ts'
+import { heroes } from '../data/units.ts'
 import { art, rune } from '../data/art.ts'
 import { key, restore } from '../expedition/run.ts'
+import { shardsPerSeal, validTeam } from '../profile/rules.ts'
+import type { CollectionStore } from '../profile/store.ts'
 import { playSound } from '../ui/Audio.tsx'
 import {
   destination,
@@ -15,6 +17,8 @@ import {
   type Stone,
 } from './oath.ts'
 import { buildings } from './places.ts'
+import { TavernView } from './Tavern.tsx'
+import { ObservatoryView } from './Observatory.tsx'
 
 export function go(id: string) {
   playSound(id === 'portail' ? 'seuil' : 'page')
@@ -32,7 +36,13 @@ function portalLabel() {
   }
   return 'Lancer l’expédition'
 }
-type RoomProps = { place: Place; p: Oath; act: (a: Action) => void; journal: () => void }
+type RoomProps = {
+  place: Place
+  p: Oath
+  act: (a: Action) => void
+  journal: () => void
+  collection: CollectionStore
+}
 const headings = {
   archives: ['Feuillet I', 'Le registre des absents'],
   taverne: ['Les Éveillés', 'Choisir un guide'],
@@ -41,8 +51,15 @@ const headings = {
   astres: ['La voûte étoilée', 'Les trois astres'],
   portail: ['Bastion déchu', 'Le Roi sans visage'],
 }
-export function Room({ place, p, act, journal }: RoomProps) {
-  const [hero, choose] = useState<Hero>(p.hero || 'varek')
+function hasSavedRun() {
+  try {
+    return !!restore(localStorage.getItem(key))
+  } catch {
+    return false
+  }
+}
+export function Room({ place, p, act, journal, collection }: RoomProps) {
+  const [hero, choose] = useState<keyof typeof guides>((p.hero && p.hero in guides ? p.hero : 'varek') as keyof typeof guides)
   const [stone, pick] = useState<Stone>(p.stone || 'cendres')
   const [feedback, tell] = useState('')
   const unit = heroes[hero]
@@ -52,6 +69,133 @@ export function Room({ place, p, act, journal }: RoomProps) {
       {buildings[next][0]} ›
     </button>
   )
+  function guideBody() {
+    return (
+      <>
+        <div className="rangee">
+          {(Object.keys(guides) as (keyof typeof guides)[]).map((id) => (
+            <button
+              key={id}
+              aria-pressed={hero === id}
+              className={'choix ' + (hero === id ? 'ok' : '')}
+              onClick={() => {
+                choose(id)
+                playSound('page')
+              }}
+            >
+              <img src={art.actors[id].portrait} alt="" />
+              <span>{heroes[id].name}</span>
+            </button>
+          ))}
+        </div>
+        <h3>
+          {unit.name} · {unit.role}
+        </h3>
+        <div className="chiffres">
+          {unit.element}　{unit.max} PV　{unit.atk} ATQ　{unit.def} DÉF　{unit.speed} VIT
+        </div>
+        <blockquote>« {guides[hero]} »</blockquote>
+        <p className="note">Ton guide t’accompagne en ville. Le choix du guide n’accorde aucun déblocage.</p>
+        {p.hero === hero ? (
+          follow
+        ) : (
+          <button
+            className="action principal"
+            onClick={() => {
+              act({ type: 'hero', id: hero })
+              playSound('etoile')
+            }}
+          >
+            Choisir {unit.name}
+          </button>
+        )}
+      </>
+    )
+  }
+  function observatoryPuzzleBody() {
+    if (!p.sealed)
+      return (
+        <>
+          <p>Il manque une pièce au centre du mécanisme. Sa forme est celle du sceau royal.</p>
+          {follow}
+        </>
+      )
+    if (p.runes.length === 3)
+      return (
+        <>
+          <img className="icone" src={rune('astrolabe')} alt="" />
+          <p>
+            Une ligne d’or traverse les trois anneaux. Une inscription se détache sur la pierre du Grand
+            portail.
+          </p>
+          {follow}
+        </>
+      )
+    return (
+      <>
+        <p>Effleure les trois signes dans l’ordre du registre.</p>
+        <div className="rangee">
+          {(
+            [
+              ['Soleil', '☼'],
+              ['Lune', '☽'],
+              ['Couronne', '♛'],
+            ] as const
+          ).map(([id, g]) => (
+            <button
+              key={id}
+              className={'choix ' + (p.runes.includes(id) ? 'ok' : '')}
+              onClick={() => {
+                const ok = marks[p.runes.length] === id
+                tell(ok ? 'Un anneau s’illumine.' : 'Les anneaux s’éteignent. Recommence.')
+                playSound('etoile', 1, ok ? 1 + p.runes.length * 0.18 : 0.62)
+                act({ type: 'rune', id })
+              }}
+            >
+              <em aria-hidden="true">{g}</em>
+              <span>{id}</span>
+            </button>
+          ))}
+        </div>
+        <div className="chiffres">{marks.map((_, i) => p.runes[i] || '◇').join('　›　')}</div>
+        <p role="status">{feedback || 'Les anneaux sont immobiles.'}</p>
+        <button className="action" onClick={journal}>
+          Relire le registre
+        </button>
+      </>
+    )
+  }
+  if (place === 'taverne') {
+    return (
+      <TavernView
+        collection={collection}
+        defaultTab={p.started && !p.hero ? 'guide' : 'formation'}
+        guideContent={
+          <>
+            <small>Taverne　/　{headings.taverne[0]}</small>
+            <h1>{headings.taverne[1]}</h1>
+            {guideBody()}
+          </>
+        }
+      />
+    )
+  }
+  if (place === 'astres') {
+    return (
+      <ObservatoryView
+        collection={collection}
+        reduced={p.reduce}
+        defaultTab={p.sealed && p.runes.length < 3 ? 'puzzle' : 'invocation'}
+        puzzleContent={
+          <>
+            <small>Observatoire　/　{headings.astres[0]}</small>
+            <h1>{headings.astres[1]}</h1>
+            {observatoryPuzzleBody()}
+          </>
+        }
+      />
+    )
+  }
   function content() {
     switch (place) {
       case 'archives':
@@ -85,49 +229,25 @@ export function Room({ place, p, act, journal }: RoomProps) {
             </button>
           </>
         )
-      case 'taverne':
-        return (
-          <>
-            <div className="rangee">
-              {(Object.keys(guides) as Hero[]).map((id) => (
-                <button
-                  key={id}
-                  aria-pressed={hero === id}
-                  className={'choix ' + (hero === id ? 'ok' : '')}
-                  onClick={() => {
-                    choose(id)
-                    playSound('page')
-                  }}
-                >
-                  <img src={art.actors[id].portrait} alt="" />
-                  <span>{heroes[id].name}</span>
-                </button>
-              ))}
-            </div>
-            <h3>
-              {unit.name} · {unit.role}
-            </h3>
-            <div className="chiffres">
-              {unit.element}　{unit.max} PV　{unit.atk} ATQ　{unit.def} DÉF　{unit.speed} VIT
-            </div>
-            <blockquote>« {guides[hero]} »</blockquote>
-            <p className="note">Ton guide t’accompagne en ville. Les quatre Éveillés combattent ensemble.</p>
-            {p.hero === hero ? (
-              follow
-            ) : (
-              <button
-                className="action principal"
-                onClick={() => {
-                  act({ type: 'hero', id: hero })
-                  playSound('etoile')
-                }}
-              >
-                Choisir {unit.name}
-              </button>
-            )}
-          </>
+      case 'marche': {
+        const exchangeBlock = (
+          <div className="vc-market-exchange">
+            <small>Échange astral</small>
+            <p className="note">
+              Sceaux : <b>{collection.c.seals}</b> · Fragments : <b>{collection.c.shards}</b> / {shardsPerSeal}
+            </p>
+            <button
+              className="action"
+              disabled={collection.c.shards < shardsPerSeal}
+              onClick={() => {
+                collection.exchange()
+                playSound('piece')
+              }}
+            >
+              Échanger {shardsPerSeal} fragments → 1 sceau
+            </button>
+          </div>
         )
-      case 'marche':
         if (!p.hero)
           return (
             <>
@@ -137,6 +257,7 @@ export function Room({ place, p, act, journal }: RoomProps) {
               <button className="action principal" onClick={() => go('taverne')}>
                 Taverne ›
               </button>
+              {exchangeBlock}
             </>
           )
         if (p.sealed && p.stone)
@@ -146,6 +267,7 @@ export function Room({ place, p, act, journal }: RoomProps) {
               <h3>{stones[p.stone][0]}</h3>
               <p>Ton offrande est déjà sertie dans le sceau. Le marchand a refermé son coffre.</p>
               {follow}
+              {exchangeBlock}
             </>
           )
         return (
@@ -184,8 +306,10 @@ export function Room({ place, p, act, journal }: RoomProps) {
                 Prendre l’offrande
               </button>
             )}
+            {exchangeBlock}
           </>
         )
+      }
       case 'forge':
         if (p.sealed)
           return (
@@ -221,59 +345,10 @@ export function Room({ place, p, act, journal }: RoomProps) {
             </button>
           </>
         )
-      case 'astres':
-        if (!p.sealed)
-          return (
-            <>
-              <p>Il manque une pièce au centre du mécanisme. Sa forme est celle du sceau royal.</p>
-              {follow}
-            </>
-          )
-        if (p.runes.length === 3)
-          return (
-            <>
-              <img className="icone" src={rune('astrolabe')} alt="" />
-              <p>
-                Une ligne d’or traverse les trois anneaux. Une inscription se détache sur la pierre du Grand
-                portail.
-              </p>
-              {follow}
-            </>
-          )
-        return (
-          <>
-            <p>Effleure les trois signes dans l’ordre du registre.</p>
-            <div className="rangee">
-              {(
-                [
-                  ['Soleil', '☼'],
-                  ['Lune', '☽'],
-                  ['Couronne', '♛'],
-                ] as const
-              ).map(([id, g]) => (
-                <button
-                  key={id}
-                  className={'choix ' + (p.runes.includes(id) ? 'ok' : '')}
-                  onClick={() => {
-                    const ok = marks[p.runes.length] === id
-                    tell(ok ? 'Un anneau s’illumine.' : 'Les anneaux s’éteignent. Recommence.')
-                    playSound('etoile', 1, ok ? 1 + p.runes.length * 0.18 : 0.62)
-                    act({ type: 'rune', id })
-                  }}
-                >
-                  <em aria-hidden="true">{g}</em>
-                  <span>{id}</span>
-                </button>
-              ))}
-            </div>
-            <div className="chiffres">{marks.map((_, i) => p.runes[i] || '◇').join('　›　')}</div>
-            <p role="status">{feedback || 'Les anneaux sont immobiles.'}</p>
-            <button className="action" onClick={journal}>
-              Relire le registre
-            </button>
-          </>
-        )
-      case 'portail':
+      case 'portail': {
+        const saved = hasSavedRun()
+        const needsStarter = !collection.c.starterDone && !collection.c.legacy && !saved
+        const readyTeam = validTeam(collection.c.slots, collection.c.owned)
         return (
           <>
             {p.complete && p.stone ? (
@@ -306,18 +381,38 @@ export function Room({ place, p, act, journal }: RoomProps) {
             )}
             <div className="filet" />
             <small>Phase I · Expédition</small>
-            <button className="action principal" onClick={() => go('expedition')}>
-              {portalLabel()}
-            </button>
+            {needsStarter ? (
+              <>
+                <p className="note">
+                  Pour un profil neuf, confirme d’abord ta première invocation gratuite à l’Observatoire.
+                </p>
+                <button className="action principal" onClick={() => go('astres')}>
+                  Observatoire · Invocation gratuite ›
+                </button>
+              </>
+            ) : !saved && !readyTeam ? (
+              <>
+                <p className="note">Complète une équipe de quatre Éveillés à la Taverne.</p>
+                <button className="action principal" onClick={() => go('taverne')}>
+                  Former l’équipe ›
+                </button>
+              </>
+            ) : (
+              <button className="action principal" onClick={() => go('expedition')}>
+                {portalLabel()}
+              </button>
+            )}
             <p className="note">
-              Duel d’entraînement · Les quatre Éveillés contre le Roi. La progression du duel est
-              indépendante.
+              Duel d’entraînement · Les quatre Éveillés historiques contre le Roi.
             </p>
             <button className="action" onClick={() => go('duel')}>
               Duel
             </button>
           </>
         )
+      }
+      default:
+        return null
     }
   }
   return (

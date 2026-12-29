@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef } from 'react'
 import { locationOf, art, battleScene, type SceneId } from '../data/art.ts'
-import { hostile, heroes, type Id } from '../data/units.ts'
+import { hostile, heroes, isVeteran, type Id } from '../data/units.ts'
 import type { Shot } from './sequence.ts'
 import { Star, css } from './Ornaments.tsx'
 
@@ -41,10 +41,11 @@ export const Atmosphere = memo(function Atmosphere({ scene }: { scene: SceneId }
 export function Cinematic({ shot }: { shot: Shot }) {
   const hero = shot.card?.owner
   if (!hero || shot.frame.kind !== 'ultimate') return null
+  const cutArt = isVeteran(hero) ? art.actors[hero].portrait : art.ultimate(hero)
   return (
     <div className={'cinematic ' + hero} style={css({ '--accent': heroes[hero].color })}>
       <div className="cut">
-        <img src={art.actors[hero].portrait} alt="" />
+        <img src={cutArt} alt="" />
         <i />
         <span className="edge-light" />
       </div>

@@ -1,21 +1,26 @@
-# VESPERA · lot 03A
+# VESPERA · lots 03A, 03B et 03C
 
-Branche locale `main`. L’accueil animé ouvre le Sanctuaire des Cendres. Les accès directs `#duel`, `#expedition` et `#bestiaire` restent disponibles. Dans le sanctuaire, J ouvre le journal et Échap remonte d’un écran. Le Grand portail permet de lancer ou reprendre l’expédition et le duel dès la première visite. La pause de combat permet de revenir au sanctuaire.
+Branche locale `main`. L’accueil animé ouvre le Sanctuaire des Cendres. Les accès directs `#duel`, `#expedition`, `#bestiaire` et `#souvenirs` restent disponibles. Le premier serment (lot 03A) est intégralement préservé.
 
-Le premier serment est facultatif. Copier le registre aux Archives, choisir un des quatre guides à la Taverne, prendre une offrande gratuite au Marché, la graver à la Forge, aligner les signes à l’Observatoire puis révéler le souvenir au portail. Les trois souvenirs consultables dans les Archives survivent à un nouveau serment. Ni l’équipe ni l’or ne changent.
+## Lots 03B et 03C intégrés
+
+- **12 Éveillés jouables** : les 4 vétérans (Lilith, Varek, Elowen, Soren) et les 8 nouveaux héros (Kael, Nyx, Garenne, Solenne, Esther, Carmilla, Abel, Morrigan), chacun avec ses stats, rôle de groupe, sous-classe, espèce, rareté, faction, affinité, histoire, 4 poses de combat, 8 modèles de cartes (`A–H`, 10 exemplaires), ultime dédié et passif fonctionnel (`bloodDebt`, `lastTrace`, `rearGuard`, `goldWard`, `vigil`, `tithe`, `drone`, `omen`).
+- **Taverne · Formation & Collection** : onglet dédié à côté du guide du serment. Grille 6 cases (avant/arrière), glisser-déposer, clic/clavier, échange, retrait, 3 équipes sauvegardables, filtres (rôle, rareté, espèce, affinité), fiches détaillées avec effets de cartes au survol/focus, aperçu du deck de 40 cartes et des synergies actives/paliers suivants.
+- **Synergies** : paliers 2/3/4 par rôle (`ATQ +5/9/12 %`), faction (`barrière +60/100/150`) et affinité (`ultime initial +5/10/15`), appliqués une seule fois à l’initialisation du combat uniquement au groupe concerné.
+- **Observatoire · Invocations** : onglet dédié à côté de la voûte des astres. Série inaugurale ×10 gratuite (5★ garanti, 4 rôles garantis, 3 relances, résultat en attente persistant, confirmation définitive sans double validation), bannières ×1/×10 à 1/10 sceaux, garanties 30/80 (`98/2 %` puis `6★` forcé), probabilités et historique des 100 derniers tirages, conversion des doublons (`10/20/40/80` fragments), échange volontaire `100 fragments → 1 sceau` au Marché, animations de révélation par rareté (`mix-blend-mode: screen`), bouton passer, son/mouvements réduits respectés.
+- **Correctifs & ressources** : moteur de combat et expédition libérés des dépendances aux 4 héros historiques (formation figée par tentative, offres d’amélioration filtrées sur l’équipe active, anciennes sauvegardes sans `slots` migrées), 4 nouvelles poses de l’`invocateur` des noyés intégrées. `public/vespera-bc/` contient les 155 ressources inédites sans doublons (`legacy/`, `atelier/`, `fonts/` et `scenes/astres.webp` exclus).
 
 ## Sauvegardes
 
-`vespera.sanctuaire.v1` conserve le serment, les souvenirs et les réglages du sanctuaire. Les paramètres proposent un export JSON et un import contrôlé de 64 000 octets maximum. Une sauvegarde illisible reste intacte en mode temporaire jusqu’à confirmation explicite. Le duel, l’expédition, le bestiaire et les réglages de combat gardent leurs propres clés. Les données locales dépendent du navigateur et de l’adresse du jeu. L’export du sanctuaire ne transfère pas les combats.
+- `vespera.collection.v1` : collection, ressources (`seals`, `shards`), garanties (`pity5`, `pity6`), tirage en attente, historique (100), formations (`slots`, 3 `presets`), récompenses réclamées (`claimed`). Détection automatique des profils historiques sans se fier aux seuls réglages audio. Validation stricte à la lecture sans écraser une sauvegarde illisible.
+- `vespera.sanctuaire.v1`, `vespera:expedition:2`, `vespera:combat:1`, `vespera:bestiaire:1` et `vespera:audio:1` restent isolées et compatibles.
+- Économie de prototype sans paiement réel : 1 sceau par élite vaincue (étape 7) et 2 par victoire sur le Roi (étape 10), attribués une seule fois par tentative.
 
-## Intégration et vérification
+## Vérifications
 
-Les écrans React, les règles et la sauvegarde se trouvent dans `src/sanctuary/`. Le manifeste de `public/vespera-hub/` référence huit scènes, deux musiques, cinq bruitages et Cormorant Garamond sous licence SIL OFL. Douze fichiers identiques proviennent des deux packs précédents. L’export regroupe 222 ressources des manifestes sans dépendre de la démonstration.
+- `node verifier.cjs` (sur l’archive fusionnée) : 201 médias, 495 groupes, 4 000 séries initiales, 100 000 tirages et seuils 30/80 validés.
+- `npm test` : 64 tests passants (dont les 495 compositions, les 8 nouveaux passifs, les synergies, les invocations 30/80, les migrations et une victoire complète Phase I avec 4 nouveaux héros).
+- `npm run build` (`tsc --noEmit && vite build`) et `npm run offline` : OK (`dist/VESPERA.html`, 30 Mo, 377 ressources embarquées dont 155 de `vespera-bc/`).
+- Limite de session : vérification visuelle live dans Chrome/Playwright non exécutée ici (débogage distant Chrome désactivé et Playwright absent de cet environnement Python). À tester manuellement sur PC en 1366 × 768 et 1920 × 1080.
 
-Avec Node 24, lancer `npm ci` puis `npm run dev`. Les contrôles comprennent `npm test` (51 tests dont 12 combinaisons du serment), `npm run build` et `npm run offline`. Après export, exécuter `python tests/sanctuary.py`, `python tests/navigation.py`, `python tests/browser.py` et `python tests/expedition_browser.py` avec Chromium et Playwright. Le jeu autonome est dans `dist/VESPERA.html`. Le navigateur Cloud bloque les URL `file://`. Les tests chargent ce fichier sur un serveur local puis coupent le réseau pour jouer.
-
-## Lot 02 conservé
-
-La phase I se joue de la Sylve au Roi en dix étapes. L’élite de l’étape 7 est seule dans sa région d’origine. Carte, défis, événements, 20 reliques, rangs I à V, bilan et fragment de Varek sont intégrés. Les phases II et III restent verrouillées. L’Invocateur des noyés conserve une illustration provisoire à pose unique. Le Sablier est légendaire pour conserver quatre raretés. La difficulté reste à ajuster après essais humains.
-
-La formation, les équipements et l’invocation sont réservés au lot 03B.
+Les équipements du lot 03D ne sont pas commencés.

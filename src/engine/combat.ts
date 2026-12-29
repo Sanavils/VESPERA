@@ -1,25 +1,28 @@
 import { cards, ultimate, type Card } from '../data/cards.ts'
 import type { Mission } from '../data/challenges.ts'
 import { instances, type Enemy } from '../data/enemies.ts'
-import { hostile, heroes, king, team, units, type Id, type Hero } from '../data/units.ts'
+import { hostile, heroes, king, units, type Hero, type Id, type Slots } from '../data/units.ts'
 import {
   announce,
-  foes,
-  opponents,
-  has,
-  rule,
-  setWave,
-  fighter,
   armorOf,
-  cardFor,
   blocked,
+  cardFor,
   draw,
+  fighter,
+  foes,
+  has,
   initial,
   intent,
   living,
   next,
+  nextEnemyInOrder,
+  opponents,
   random,
+  rule,
+  setWave,
+  slotsOfBattle,
   targets,
+  teamOfBattle,
   type Battle,
   type Fighter,
 } from './state.ts'
@@ -33,7 +36,8 @@ function record(b: Battle, q: Queue, source: Id, kind: Kind, title: string, affe
   q.push({ state: structuredClone(b), source, kind, title, affected })
 }
 function ended(b: Battle) {
-  if (rule(b, 'intact') && living(b).length < 4) b.progress.failed = 'Un Éveillé est tombé.'
+  const maxTeam = teamOfBattle(b).length
+  if (rule(b, 'intact') && living(b).length < maxTeam) b.progress.failed = 'Un Éveillé est tombé.'
   if (rule(b, 'break') && !b.progress.broken && !b.actors[b.mission!.waves[0][0]].hp)
     b.progress.failed = 'Cible éliminée sans rupture.'
   if (
@@ -55,6 +59,16 @@ function reinforcements(b: Battle, q: Queue) {
   setWave(b, b.progress.wave + 1)
   record(b, q, foes(b)[0], 'pass', 'Renforts · Vague ' + (b.progress.wave + 1), [])
 }
+function clearPassivesOnDeath(b: Battle, id: Id) {
+  if (id === 'kael') b.kaelArmed = false
+  if (id === 'nyx') b.nyxMark = undefined
+  if (id === 'morrigan') {
+    b.omen = undefined
+    b.omenEnergy = false
+  }
+  if (b.nyxMark === id) b.nyxMark = undefined
+  if (b.omen?.enemy === id) b.omen = undefined
+}
 function damage(b: Battle, id: Id, amount: number) {
   const a = b.actors[id]
   const absorbed = Math.min(a.shield, amount)
@@ -65,6 +79,7 @@ function damage(b: Battle, id: Id, amount: number) {
     b.stats.damage += lost
     if (id === 'roi' && a.hp < king.max / 2) b.cracked = true
     if (lost && !a.hp) {
+      clearPassivesOnDeath(b, id)
       if (b.progress) b.progress.kills++
       if (has(b, 'crane') && b.progress.kills === 1) for (const h of living(b)) heal(b, h, 100, false)
       // Un mort sort de la liste avant toute propagation, chaque cible ne peut exploser qu’une fois.
@@ -72,6 +87,7 @@ function damage(b: Battle, id: Id, amount: number) {
     }
   } else {
     b.stats.received += lost
+    if (lost && !a.hp) clearPassivesOnDeath(b, id)
     if (
       a.hp > 0 &&
       a.hp < heroes[id].max * 0.3 &&
@@ -105,19 +121,32 @@ export function tick(b: Battle, id: Id) {
 }
 function barrier(b: Battle, id: Hero, value: number) {
   const a = b.actors[id]
+  if (!a || a.hp <= 0) return
   const gain = Math.min(value, Math.floor(heroes[id].max / 2) - a.shield)
+  if (gain <= 0) return
   a.shield += gain
   b.stats.shields += gain
-  if (gain > 0) for (const f of foes(b)) if (b.actors[f].mark === id) b.actors[f].reflected = true
+  for (const f of foes(b)) if (b.actors[f].mark === id) b.actors[f].reflected = true
 }
-function heal(b: Battle, id: Hero, base: number, card: boolean) {
+function heal(b: Battle, id: Hero, base: number, card: boolean, healer?: Hero) {
   const a = b.actors[id]
+  if (!a || a.hp <= 0) return
   const amount = base + (has(b, 'graine') && !a.firstHeal ? 80 : 0)
   const gain = Math.min(heroes[id].max - a.hp, amount)
   if (gain) a.firstHeal = true
   if (has(b, 'coeur')) barrier(b, id, amount - gain)
   a.hp += gain
   b.stats.heals += gain
+  // Kael · Dette de sang : un soin effectif avant le coup convertit la charge en 210 de barrière.
+  if (id === 'kael' && gain > 0 && b.kaelArmed && b.actors.kael?.hp > 0) {
+    b.kaelArmed = false
+    barrier(b, 'kael', 210)
+  }
+  // Esther · Veillée : son premier soin effectif par activation bénit sa cible (non cumulable).
+  if (healer === 'esther' && gain > 0 && !b.estherUsed && b.actors.esther?.hp > 0) {
+    b.estherUsed = true
+    a.blessed = true
+  }
   if (card && gain && has(b, 'evangile') && !b.progress.evangile && foes(b).length) {
     b.progress.evangile = true
     damage(b, foes(b)[0], 90)
@@ -135,6 +164,11 @@ function fracture(b: Battle, id: Enemy, value: number) {
     if (id === b.mission?.waves[0][0]) b.progress.broken = true
     if (b.progress?.guard === id) b.progress.guard = undefined
     b.actors[id].parry = false
+    // Morrigan · Sentence : si l’intention scellée est brisée, +1 énergie au prochain tour allié.
+    if (b.omen?.active && b.omen.enemy === id && b.actors.morrigan?.hp > 0) {
+      b.omen = undefined
+      b.omenEnergy = true
+    }
   }
 }
 function ignite(b: Battle, a: Fighter, n: number) {
@@ -143,10 +177,16 @@ function ignite(b: Battle, a: Fighter, n: number) {
 }
 function strike(b: Battle, id: Enemy, owner: Hero, coefficient: number, bonus: number, roll: Roll) {
   const source = b.actors[owner]
-  const power = 1 + bonus + Object.values(source.boosts).reduce((a, v) => a + v, 0)
+  let debtBonus = 0
+  if (owner === 'kael' && b.kaelArmed && source.hp > 0) {
+    debtBonus = 0.35
+    b.kaelArmed = false
+  }
+  const atkFactor = 1 + (source.atkRate ?? 0)
+  const power = 1 + bonus + debtBonus + Object.values(source.boosts).reduce((a, v) => a + v, 0)
   const crit = roll === 'play' ? random(b) < (has(b, 'epee') ? 0.27 : 0.12) : roll === 'critical'
   const value = Math.round(
-    ((heroes[owner].atk * coefficient * power * 1000) /
+    ((heroes[owner].atk * atkFactor * coefficient * power * 1000) /
       (1000 + Math.max(0, b.actors[id].def ?? units[id].def))) *
       (crit ? (has(b, 'pacte') ? 2 : 1.5) : 1) *
       (has(b, 'gant') && !b.progress.gant ? 1.2 : 1) *
@@ -154,6 +194,11 @@ function strike(b: Battle, id: Enemy, owner: Hero, coefficient: number, bonus: n
       (has(b, 'vieilleLame') && b.actors[id].hp < units[id].max / 2 ? 1.3 : 1) *
       (armorOf(b, id) ? 1 : 1.25),
   )
+  // Nyx · Dernière trace : son premier coup sur l’ennemi marqué rend 1 énergie (limite 5).
+  if (owner === 'nyx' && !b.nyxRefunded && b.nyxMark === id && source.hp > 0) {
+    b.nyxRefunded = true
+    b.energy = Math.min(5, b.energy + 1)
+  }
   if (b.progress) {
     b.progress.lastHit = owner
     b.progress.gant = true
@@ -168,7 +213,7 @@ function strike(b: Battle, id: Enemy, owner: Hero, coefficient: number, bonus: n
 }
 function vengeance(b: Battle, roll: Roll, id: Enemy) {
   const v = b.actors.varek
-  if (v.hp && ++v.revenge >= 5) {
+  if (v?.hp && ++v.revenge >= 5) {
     v.revenge -= 5
     return strike(b, id, 'varek', 1.8, 0, roll).value
   }
@@ -177,18 +222,32 @@ function vengeance(b: Battle, roll: Roll, id: Enemy) {
 function support(b: Battle, c: Card, id: Hero) {
   const a = b.actors[id],
     max = heroes[id].max
+  if (!a || a.hp <= 0) return
   if (c.shield) {
     barrier(b, id, Math.round(c.shield * (has(b, 'spectre') ? 1.25 : 1)))
   }
   if (c.heal || c.healRate) {
-    const sap = !b.sap && a.hp < max * 0.4
+    const sap = !b.sap && b.actors.elowen?.hp > 0 && a.hp < max * 0.4
     if (sap) b.sap = true
-    heal(
-      b,
-      id,
-      Math.round((c.heal ?? max * c.healRate!) * (sap ? 1.3 : 1) * (has(b, 'ancienLys') ? 1.25 : 1)),
-      true,
-    )
+    let baseHeal = Math.round((c.heal ?? max * c.healRate!) * (sap ? 1.3 : 1) * (has(b, 'ancienLys') ? 1.25 : 1))
+    // Carmilla · Dîme vermeille : son premier soin monocible consomme 1 saignement ennemi pour +110 PV si le soin est utile.
+    if (
+      c.owner === 'carmilla' &&
+      c.target !== 'team' &&
+      !b.carmillaUsed &&
+      b.actors.carmilla?.hp > 0 &&
+      a.hp + baseHeal + (has(b, 'graine') && !a.firstHeal ? 80 : 0) < max
+    ) {
+      const donor = foes(b)
+        .filter((f) => b.actors[f].bleed.length > 0)
+        .sort((x, y) => b.actors[y].bleed.length - b.actors[x].bleed.length)[0]
+      if (donor) {
+        b.actors[donor].bleed.pop()
+        b.carmillaUsed = true
+        baseHeal += 110
+      }
+    }
+    heal(b, id, baseHeal, true, c.owner)
   }
   if (c.change) a.gauge = Math.min(10000, a.gauge + c.change)
   if (c.boost) a.boosts[c.name] = c.boost
@@ -203,6 +262,7 @@ function apply(b: Battle, c: Card, target: Id, roll: Roll) {
   const source = b.actors[c.owner],
     ult = c.slot === 'U'
   const affected: Id[] = c.area ? foes(b) : c.target === 'team' ? targets(b, c) : [target]
+  const isReaction = !ult && c.owner !== b.active
   if (ult) {
     source.ult = 0
     b.usedUlt = true
@@ -211,9 +271,9 @@ function apply(b: Battle, c: Card, target: Id, roll: Roll) {
     b.hand.splice(b.hand.indexOf(c.id), 1)
     b.discard.push(c.id)
     charge(source, 25 + (has(b, 'lune') ? 5 : 0) + (c.charge ?? 0))
-    if (c.owner !== b.active) {
+    if (isReaction) {
       b.reacted = true
-      if (!b.foresight && b.actors.soren.hp) {
+      if (!b.foresight && b.actors.soren?.hp) {
         b.energy = Math.min(5, b.energy + 1)
         b.foresight = true
       }
@@ -223,12 +283,13 @@ function apply(b: Battle, c: Card, target: Id, roll: Roll) {
     crit = false,
     bonus = 0,
     echo = 0,
-    counter = 0
+    counter = 0,
+    drone = 0
   if (c.hit) {
     const boosts = source.boosts
     for (const id of affected.filter(hostile)) {
       const enemy = b.actors[id]
-      if (!enemy.hp) continue
+      if (!enemy?.hp) continue
       source.boosts = boosts
       const consumed = Math.min(c.consume ?? 0, enemy.burn.length)
       bonus =
@@ -258,9 +319,9 @@ function apply(b: Battle, c: Card, target: Id, roll: Roll) {
         ignite(b, enemy, burn)
         if (!ult && c.owner === 'lilith') charge(source, 5)
       }
-      if (c.bleed) enemy.bleed = addStacks(enemy.bleed, c.bleed)
-      if (c.seed) enemy.seed = 2
-      if (!ult)
+      if (c.bleed && enemy.hp) enemy.bleed = addStacks(enemy.bleed, c.bleed)
+      if (c.seed && enemy.hp) enemy.seed = 2
+      if (!ult && enemy.hp)
         fracture(
           b,
           id,
@@ -277,15 +338,33 @@ function apply(b: Battle, c: Card, target: Id, roll: Roll) {
   if (c.delay)
     for (const id of hostile(target) ? [target] : foes(b)) {
       const enemy = b.actors[id]
+      if (!enemy?.hp) continue
       enemy.gauge = Math.max(0, enemy.gauge - c.delay)
       if (!affected.includes(id)) affected.push(id)
     }
   if (c.taunt) b.taunt = true
   if (c.oath) b.oath = 3 // la fin du tour en cours n'est pas une activation suivante
-  if (c.sacrifice) source.hp = Math.max(1, source.hp - Math.round(source.hp * c.sacrifice))
+  if (c.sacrifice) {
+    source.hp = Math.max(1, source.hp - Math.round(source.hp * c.sacrifice))
+    // Kael · Dette de sang : un sacrifice arme le prochain coup (+35 %), une charge maximum.
+    if (c.owner === 'kael' && source.hp > 0) b.kaelArmed = true
+  }
   for (const id of affected) if (!hostile(id)) support(b, c, id)
+  // Abel · Sentinelle : après chaque réaction alliée, le drone tire à 45 % d’ATQ sur le premier ennemi vivant.
+  // Sans critique, charge, réaction ni rupture.
+  if (isReaction && b.actors.abel?.hp > 0 && foes(b).length > 0) {
+    const firstFoe = foes(b)[0]
+    const abel = b.actors.abel
+    drone = Math.round(
+      ((heroes.abel.atk * (1 + (abel.atkRate ?? 0)) * 0.45 * 1000) /
+        (1000 + Math.max(0, b.actors[firstFoe].def ?? units[firstFoe].def))) *
+        (armorOf(b, firstFoe) ? 1 : 1.25),
+    )
+    damage(b, firstFoe, drone)
+    if (!affected.includes(firstFoe)) affected.push(firstFoe)
+  }
   ended(b)
-  return { hit, crit, bonus, echo, counter, affected }
+  return { hit, crit, bonus, echo, counter, drone, affected }
 }
 export function preview(state: Battle, c: Card, id: Id, critical = false) {
   const b = structuredClone(state)
@@ -295,7 +374,8 @@ export function preview(state: Battle, c: Card, id: Id, critical = false) {
 function enemyTurn(b: Battle, q: Queue, id: Enemy) {
   const m = intent(b, id)
   const a = b.actors[id]
-  const affected: Id[] = team.filter((h) => m.direct[h])
+  const activeTeam = teamOfBattle(b)
+  const affected: Id[] = activeTeam.filter((h) => m.direct[h])
   let detail = '',
     counter = 0
   if (b.progress?.guard === id) b.progress.guard = undefined
@@ -307,6 +387,7 @@ function enemyTurn(b: Battle, q: Queue, id: Enemy) {
       a.mark = undefined
       a.reflected = false
     }
+    if (b.omen?.enemy === id) b.omen = undefined
     affected.push(id)
   } else if (m.scope === 'mark') {
     a.mark = m.victims[0]
@@ -358,6 +439,11 @@ function enemyTurn(b: Battle, q: Queue, id: Enemy) {
     for (const h of affected) {
       if (hostile(h)) continue
       const u = b.actors[h]
+      // Esther · Veillée : juste avant la prochaine attaque ennemie qui vise la cible bénie, récupère 135 PV.
+      if (u.blessed && u.hp > 0) {
+        u.blessed = false
+        heal(b, h, 135, false)
+      }
       let lost = 0
       const hits = m.hits ?? 1
       for (let i = 0; i < hits && u.hp && a.hp; i++) {
@@ -378,7 +464,10 @@ function enemyTurn(b: Battle, q: Queue, id: Enemy) {
     if (affected.includes('varek') && a.hp)
       for (let i = 0; i < (m.hits ?? 1); i++) counter += vengeance(b, 'play', id)
     if (counter) affected.push(id)
+    if (b.omen?.active && b.omen.enemy === id) b.omen = undefined
   }
+  // Nyx · Dernière trace : marque le dernier ennemi ayant effectivement agi (pas une activation annulée).
+  if (!m.skipped && a.hp > 0 && b.actors.nyx?.hp > 0) b.nyxMark = id
   if (id === 'roi') {
     b.move++
     announce(b)
@@ -389,7 +478,9 @@ function enemyTurn(b: Battle, q: Queue, id: Enemy) {
     q,
     id,
     m.skipped ? 'break' : 'hit',
-    m.skipped ? m.name + ' interrompu' : m.name + ' · ' + detail + (counter ? ' · Riposte −' + counter : ''),
+    m.skipped
+      ? m.name + ' interrompu'
+      : m.name + (m.sealed ? ' (scellé −15 %)' : '') + ' · ' + detail + (counter ? ' · Riposte −' + counter : ''),
     affected,
   )
 }
@@ -401,7 +492,7 @@ function advance(b: Battle, q: Queue) {
       !b.progress.bonus &&
       b.progress.natural > 0 &&
       b.progress.natural % 5 === 0 &&
-      b.actors[b.active].hp > 0
+      (b.actors[b.active]?.hp ?? 0) > 0
     const id = bonus ? b.active : next(b.actors)
     if (bonus) b.progress.bonus = true
     const amount = tick(b, id)
@@ -431,20 +522,39 @@ function advance(b: Battle, q: Queue) {
       (rule(b, 'curse') ? 2 : 3) +
         b.carry +
         (b.turn === 1 && has(b, 'aube') ? 2 : 0) +
-        (b.turn % 3 === 0 && has(b, 'sceau') ? 1 : 0),
+        (b.turn % 3 === 0 && has(b, 'sceau') ? 1 : 0) +
+        (b.omenEnergy ? 1 : 0),
     )
+    b.omenEnergy = false
     if (b.progress) {
       if (b.progress.cloches) b.energy = Math.min(5, b.energy + 1)
       b.progress.cloches = b.progress.lame = b.progress.evangile = false
     }
     b.carry = 0
     b.reacted = b.usedUlt = b.sap = false
+    b.nyxRefunded = b.estherUsed = b.carmillaUsed = false
+    // Passifs de début de tour des nouveaux héros
+    if (id === 'garenne' && b.actors.garenne?.hp > 0) {
+      const slots = slotsOfBattle(b)
+      const idx = slots.indexOf('garenne')
+      const rear = idx >= 0 && idx < 3 ? slots[idx + 3] : null
+      if (rear && b.actors[rear]?.hp > 0) barrier(b, rear, 135)
+      else barrier(b, 'garenne', 100)
+    }
+    if (id === 'solenne' && b.actors.solenne?.hp > 0 && b.actors.solenne.shield > 0) {
+      const low = living(b).sort((x, y) => b.actors[x].hp / heroes[x].max - b.actors[y].hp / heroes[y].max)[0]
+      if (low) heal(b, low, 120, false)
+    }
+    if (id === 'morrigan' && b.actors.morrigan?.hp > 0) {
+      const nextFoe = nextEnemyInOrder(b)
+      b.omen = nextFoe ? { enemy: nextFoe, active: true } : undefined
+    }
     draw(b)
     return
   }
 }
-export function start(seed: number, mission?: Mission): Battle {
-  const b = initial(seed, mission)
+export function start(seed: number, mission?: Mission, slots?: Slots): Battle {
+  const b = initial(seed, mission, slots)
   advance(b, [])
   return b
 }
@@ -457,7 +567,7 @@ export function resolve(state: Battle, action: { cardId: string; target: Id } | 
     const c = cards[action.cardId] && cardFor(b, action.cardId)
     if (!c || blocked(b, c) || !targets(b, c).includes(action.target)) return result
     const breaks = b.stats.breaks
-    const { crit, hit, counter, echo, affected } = apply(b, c, action.target, 'play')
+    const { crit, hit, counter, echo, drone, affected } = apply(b, c, action.target, 'play')
     const kind = c.slot === 'U' ? 'ultimate' : c.hit ? 'hit' : c.heal ? 'heal' : c.shield ? 'shield' : 'spell'
     const title =
       heroes[c.owner].name +
@@ -465,6 +575,7 @@ export function resolve(state: Battle, action: { cardId: string; target: Id } | 
       c.name +
       (hit ? ' −' + hit + (crit ? ' critique' : '') : '') +
       (echo ? ' · Vent −' + echo : '') +
+      (drone ? ' · Drone −' + drone : '') +
       (counter ? ' · Serment −' + counter : '') +
       (b.stats.breaks > breaks ? ' · Rupture !' : '')
     record(b, frames, c.owner, kind, title, affected)

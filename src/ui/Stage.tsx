@@ -1,7 +1,7 @@
 import type { Shot } from './sequence.ts'
-import { art, locationOf, monsterSprite, monsterArt, isMob, plus, supplemental } from '../data/art.ts'
+import { art, heroSprite, locationOf, monsterSprite, monsterArt, isMob, plus, supplemental } from '../data/art.ts'
 import { heroes, hostile, king, units, type Id, type Hero } from '../data/units.ts'
-import { opponents, armorOf, intent, type Battle } from '../engine/state.ts'
+import { opponents, armorOf, intent, slotsOfBattle, teamOfBattle, type Battle } from '../engine/state.ts'
 import type { Frame } from '../engine/combat.ts'
 import { css, Icon, Portrait, Star } from './Ornaments.tsx'
 
@@ -35,6 +35,10 @@ export function statuses(b: Battle, id: Id, details = false) {
     u.revenge ? 'Vengeance ' + u.revenge + '/5' : '',
     id === 'varek' && b.oath ? 'Serment ' + Math.min(2, b.oath) : '',
     id === 'varek' && b.taunt ? 'Défi' : '',
+    id === 'kael' && b.kaelArmed ? 'Dette de sang' : '',
+    b.nyxMark === id && b.actors.nyx?.hp ? 'Dernière trace' : '',
+    u.blessed ? 'Veillée' : '',
+    b.omen?.active && b.omen.enemy === id && b.actors.morrigan?.hp ? 'Sentence −15 %' : '',
     ...Object.entries(u.boosts).map(([k, v]) => k + ' +' + Math.round(v * 100) + ' %'),
     id === 'roi' && b.cracked ? 'Couronne fissurée' : '',
     b.progress?.guard === id ? 'Provocation' : '',
@@ -43,7 +47,9 @@ export function statuses(b: Battle, id: Id, details = false) {
 }
 export function UnitInfo({ b, id }: { b: Battle; id: Id }) {
   const a = b.actors[id]
-  const line = id === 'lilith' || id === 'varek' ? 'Avant' : 'Arrière'
+  const slots = slotsOfBattle(b)
+  const slotIdx = !hostile(id) ? slots.indexOf(id) : -1
+  const line = slotIdx >= 0 && slotIdx < 3 ? 'Avant' : 'Arrière'
   return (
     <div className="info">
       <h3>
@@ -52,7 +58,7 @@ export function UnitInfo({ b, id }: { b: Battle; id: Id }) {
       </h3>
       {!hostile(id) && (
         <div>
-          {heroes[id].role} · {heroes[id].element} · {line}
+          {heroes[id].roleGroup} · {heroes[id].job} · {heroes[id].element} · {heroes[id].faction} · {line}
         </div>
       )}
       <p>
@@ -226,7 +232,15 @@ export function Stage({
   shot,
   previous,
 }: Props) {
-  const positions: Id[] = ['elowen', 'soren', 'lilith', 'varek', ...opponents(b)]
+  const activeTeam = teamOfBattle(b)
+  const slots = slotsOfBattle(b)
+  const sortedHeroes = [...activeTeam].sort((a, z) => {
+    const ia = slots.indexOf(a)
+    const iz = slots.indexOf(z)
+    const rank = (i: number) => (i >= 3 ? i - 3 : i + 3)
+    return rank(ia) - rank(iz)
+  })
+  const positions: Id[] = [...sortedHeroes, ...opponents(b)]
   return (
     <>
       {positions.map((id) => {
@@ -258,7 +272,11 @@ export function Stage({
                 : shot?.style === 'ward'
                   ? 'guard'
                   : 'action'
-        const sprite = isMob(id) ? monsterSprite(id, pose, pos.height) : art.actors[id].poses[pose]
+        const sprite = isMob(id)
+          ? monsterSprite(id, pose, pos.height)
+          : id === 'roi'
+            ? art.actors.roi.poses[pose]
+            : heroSprite(id, pose, pos.height)
         const armor = armorOf(b, id),
           afterArmor = projected ? armorOf(projected, id) : armor
         const m = isMob(id) && a.hp ? intent(b, id) : null

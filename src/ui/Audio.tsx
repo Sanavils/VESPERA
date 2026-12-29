@@ -1,8 +1,9 @@
 import { useEffect, useState, useLayoutEffect } from 'react'
-import { art, plus, supplemental, asset, hub } from '../data/art.ts'
+import { art, bc, bcAsset, plus, supplemental, asset, hub } from '../data/art.ts'
 
 type Channels = { master: number; music: number; effects: number; mute: boolean }
-type Track = 'aurore' | 'place' | 'archives' | 'sylve' | 'marais' | 'bastion'
+type Track = 'aurore' | 'place' | 'archives' | 'sylve' | 'marais' | 'bastion' | 'cour' | 'invocation'
+export type BcSound = 'selection' | 'placer' | 'ouverture' | 'rare' | 'epique' | 'legendaire' | 'mythique' | 'doublon'
 export type Sound =
   | 'etoile'
   | 'enclume'
@@ -10,18 +11,22 @@ export type Sound =
   | 'card'
   | 'hit'
   | 'shield'
+  | BcSound
   | Exclude<keyof typeof plus.sounds, Track>
 let track: Track = 'archives'
 type LocalMix = { music: number; fx: number; mute: boolean }
 let local: LocalMix | undefined
 const mix = () =>
   local ? { master: levels.master, music: local.music, effects: local.fx, mute: local.mute } : levels
+const bcSoundKeys = new Set<string>(['selection', 'placer', 'ouverture', 'rare', 'epique', 'legendaire', 'mythique', 'doublon'])
 const trackSrc = () =>
   track === 'bastion'
     ? art.audio.music
-    : track === 'aurore' || track === 'place'
-      ? asset(hub.audio[track].file)
-      : supplemental(plus.sounds[track])
+    : track === 'cour' || track === 'invocation'
+      ? bcAsset(bc.audio[track].file)
+      : track === 'aurore' || track === 'place'
+        ? asset(hub.audio[track].file)
+        : supplemental(plus.sounds[track])
 export function useMusic(name: Track, settings?: LocalMix) {
   useLayoutEffect(() => {
     local = settings
@@ -133,7 +138,9 @@ export async function playSound(type: Sound, volume = 1, pitch = 1) {
       fetch(
         type === 'etoile' || type === 'enclume' || type === 'seuil'
           ? asset(hub.audio[type].file)
-          : supplemental(plus.sounds[type]),
+          : bcSoundKeys.has(type)
+            ? bcAsset(bc.audio[type as BcSound].file)
+            : supplemental(plus.sounds[type as Exclude<keyof typeof plus.sounds, Track>]),
       )
         .then((r) => r.arrayBuffer())
         .then((raw) => ctx.decodeAudioData(raw))

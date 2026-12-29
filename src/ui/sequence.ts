@@ -1,4 +1,4 @@
-import { hostile } from '../data/units.ts'
+import { heroes, hostile } from '../data/units.ts'
 import type { Card } from '../data/cards.ts'
 import type { Frame } from '../engine/combat.ts'
 import type { Battle } from '../engine/state.ts'
@@ -33,7 +33,11 @@ function choreography(f: Frame, c?: Card): Shot['style'] {
   if (c?.oath || c?.shield) return 'ward'
   if (c?.heal || c?.healRate) return 'heal'
   if (!c?.hit) return 'aura'
-  return ({ varek: 'blade', lilith: 'fire', soren: 'wind', elowen: 'thorn' } as const)[f.source]
+  if (hostile(f.source)) return 'royal'
+  if (f.source === 'varek' || f.source === 'lilith' || f.source === 'soren' || f.source === 'elowen')
+    return ({ varek: 'blade', lilith: 'fire', soren: 'wind', elowen: 'thorn' } as const)[f.source]
+  const el = heroes[f.source].element
+  return el === 'Feu' ? 'fire' : el === 'Vent' ? 'wind' : el === 'Nature' ? 'thorn' : 'blade'
 }
 // The engine has already resolved the action. These cues only reveal its snapshots.
 export async function present(

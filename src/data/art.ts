@@ -1,21 +1,22 @@
 import { species, type Mob } from './enemies.ts'
 import type { Battle } from '../engine/state.ts'
-import { opponents } from '../engine/state.ts'
-import { hostile } from './units.ts'
-type Original = (typeof actors)[number]
-import type { Id } from './units.ts'
+import { opponents, slotsOfBattle } from '../engine/state.ts'
+import { hostile, isVeteran, type Hero, type Id } from './units.ts'
 import {
   actors,
+  newHeroes,
   poses,
   symbols,
   routeFile,
-  fallbackFile,
-  type Plus,
+  type BcManifest,
   type HubManifest,
   type Manifest,
+  type NewHero,
+  type Plus,
   type Pose,
 } from './pack.ts'
 
+type Original = (typeof actors)[number]
 type Sprite = { src: string; left: number; bottom: number; height: number }
 type Character = { portrait: string; poses: Record<Pose, Sprite> }
 type Embedded = { resources: Record<string, string> }
@@ -25,7 +26,9 @@ embedded?.remove()
 const pack: Manifest = import.meta.env.VESPERA_MANIFEST
 export const hub: HubManifest = import.meta.env.VESPERA_HUB
 export const plus: Plus = import.meta.env.VESPERA_PLUS
+export const bc: BcManifest = import.meta.env.VESPERA_BC
 export const supplemental = (a: { file: string }) => asset('vespera-plus/' + a.file)
+export const bcAsset = (file: string) => asset('vespera-bc/' + file)
 const url = (path: string) => asset('vespera-base/' + path)
 const cache = new Map<string, string>()
 // En mode autonome, seuls les médias demandés sont décodés, une seule fois.
@@ -60,22 +63,45 @@ export function sceneFor(id: SceneId) {
 const preview = import.meta.env.DEV ? new URLSearchParams(location.search).get('scene') : null
 export const scene = sceneFor(preview === 'sylve' || preview === 'marais' ? preview : 'bastion')
 // Les hauteurs décrivent la pose de repos, les pieds sont le point fixe.
-export const layout: Record<Original, { x: number; height: number }> = {
+export const layout: Record<Hero | 'roi', { x: number; height: number }> = {
   elowen: { x: 144, height: 275 },
   soren: { x: 310, height: 259 },
   lilith: { x: 474, height: 256 },
   varek: { x: 648, height: 239 },
+  kael: { x: 560, height: 252 },
+  nyx: { x: 560, height: 248 },
+  garenne: { x: 560, height: 250 },
+  solenne: { x: 560, height: 255 },
+  esther: { x: 225, height: 258 },
+  carmilla: { x: 225, height: 256 },
+  abel: { x: 225, height: 252 },
+  morrigan: { x: 225, height: 258 },
   roi: { x: 1195, height: 480 },
 }
-function sprite(id: Original, pose: Pose): Sprite {
+// Coordonnées fixes par case de formation (0..2 = avant, 3..5 = arrière).
+// Pour l’équipe historique [lilith, varek, null, elowen, null, soren], les x correspondent exactement à la maquette.
+const slotCoords: { x: number; height: number }[] = [
+  { x: 474, height: 256 },
+  { x: 648, height: 248 },
+  { x: 562, height: 252 },
+  { x: 144, height: 266 },
+  { x: 232, height: 260 },
+  { x: 310, height: 259 },
+]
+function spriteBase(id: Original, pose: Pose): Sprite {
   const { file, width, height, originX, originY, heightFactor } = pack.actors[id][pose]
   const h = layout[id].height * heightFactor
   return { src: url(file), height: h, left: (-originX * width * h) / height, bottom: (originY - 1) * h }
 }
-const characters = {} as Record<Original, Character>
+function spriteBc(id: NewHero, pose: Pose, baseHeight?: number): Sprite {
+  const { file, width, height, originX, originY, heightFactor } = bc.actors[id][pose]
+  const h = (baseHeight ?? layout[id].height) * heightFactor
+  return { src: bcAsset(file), height: h, left: (-originX * width * h) / height, bottom: (originY - 1) * h }
+}
+const characters = {} as Record<Hero | 'roi', Character>
 for (const id of actors) {
   const frames = {} as Character['poses']
-  for (const pose of poses) Object.defineProperty(frames, pose, { get: () => sprite(id, pose) })
+  for (const pose of poses) Object.defineProperty(frames, pose, { get: () => spriteBase(id, pose) })
   characters[id] = {
     get portrait() {
       return url(pack.portraits[id])
@@ -83,11 +109,44 @@ for (const id of actors) {
     poses: frames,
   }
 }
+for (const id of newHeroes) {
+  const frames = {} as Character['poses']
+  for (const pose of poses) Object.defineProperty(frames, pose, { get: () => spriteBc(id, pose) })
+  characters[id] = {
+    get portrait() {
+      return bcAsset(bc.heroes[id].portrait)
+    },
+    poses: frames,
+  }
+}
+export function heroSprite(id: Hero, pose: Pose, baseHeight: number): Sprite {
+  if (isVeteran(id)) {
+    const a = pack.actors[id as Exclude<Original, 'roi'>][pose]
+    const h = baseHeight * a.heightFactor
+    return { src: url(a.file), height: h, left: (-a.originX * a.width * h) / a.height, bottom: (a.originY - 1) * h }
+  }
+  return spriteBc(id as NewHero, pose, baseHeight)
+}
 export const art = {
   actors: characters,
   logo: url(pack.logo),
-  card(id: keyof Manifest['cards']) {
-    return url(pack.cards[id].file)
+  card(key: string) {
+    if (key in pack.cards) return url(pack.cards[key as keyof Manifest['cards']].file)
+    if (key in bc.cards) return bcAsset(bc.cards[key as keyof BcManifest['cards']].file)
+    return ''
+  },
+  ultimate(id: Hero) {
+    if (id in plus.ultimates) return supplemental(plus.ultimates[id as keyof typeof plus.ultimates])
+    return bcAsset(bc.ultimates[id as NewHero].file)
+  },
+  sigil(key: keyof BcManifest['sigils']) {
+    return bcAsset(bc.sigils[key].file)
+  },
+  fx(key: keyof BcManifest['fx']) {
+    return bcAsset(bc.fx[key].file)
+  },
+  sceneBc(key: 'cour' | 'astres') {
+    return key === 'astres' ? asset(hub.scenes.astres.file) : bcAsset(bc.backgrounds.cour.file)
   },
   icons: Object.fromEntries(Object.entries(symbols).map(([name, key]) => [name, url(pack.icons[key])])),
   audio: {
@@ -101,12 +160,12 @@ export function prepareSprites(ids: Id[]) {
   for (const id of new Set(ids)) {
     if (isMob(id)) {
       const k = species(id)
-      if (k !== 'invocateur')
-        for (const pose of poses) {
-          const img = new Image()
-          img.src = supplemental(plus.actors[k][pose])
-          void img.decode().catch(() => {})
-        }
+      const group = k === 'invocateur' ? bc.actors.invocateur : plus.actors[k]
+      for (const pose of poses) {
+        const img = new Image()
+        img.src = k === 'invocateur' ? bcAsset(group[pose].file) : supplemental(group[pose])
+        void img.decode().catch(() => {})
+      }
       continue
     }
     for (const pose of poses.slice(1)) {
@@ -125,9 +184,10 @@ export function monsterArt(id: Mob) {
   const k = species(id)
   if (k === 'invocateur')
     return {
-      backgroundImage: 'url(' + asset(fallbackFile) + ')',
-      backgroundSize: '400% 200%',
-      backgroundPosition: '33.33% 100%',
+      backgroundImage: 'url(' + bcAsset(bc.actors.invocateur.idle.file) + ')',
+      backgroundSize: 'contain',
+      backgroundRepeat: 'no-repeat',
+      backgroundPosition: 'center bottom',
     }
   return {
     backgroundImage: 'url(' + supplemental(plus.enemies[k]) + ')',
@@ -137,7 +197,16 @@ export function monsterArt(id: Mob) {
 }
 export function monsterSprite(id: Mob, pose: Pose, size: number) {
   const k = species(id)
-  if (k === 'invocateur') return { left: -size / 2, bottom: 0, height: size, src: '' }
+  if (k === 'invocateur') {
+    const a = bc.actors.invocateur[pose],
+      height = size * a.heightFactor
+    return {
+      left: (-a.originX * a.width * height) / a.height,
+      bottom: (a.originY - 1) * height,
+      height,
+      src: bcAsset(a.file),
+    }
+  }
   const a = plus.actors[k][pose],
     height = size * a.heightFactor
   return {
@@ -148,7 +217,31 @@ export function monsterSprite(id: Mob, pose: Pose, size: number) {
   }
 }
 export function locationOf(b: Battle, id: Id) {
-  if (!isMob(id)) return layout[id]
+  if (id === 'roi') return layout.roi
+  if (!isMob(id)) {
+    const slots = slotsOfBattle(b)
+    const idx = slots.indexOf(id)
+    if (idx >= 0) {
+      // Préserver exactement la composition historique quand l’équipe est par défaut.
+      const isHistorical = slots.every((s, i) => s === ['lilith', 'varek', null, 'elowen', null, 'soren'][i])
+      if (isHistorical) return layout[id]
+      const row = idx < 3 ? slots.slice(0, 3) : slots.slice(3, 6)
+      const col = idx % 3
+      const occupiedCount = row.filter(Boolean).length
+      if (occupiedCount === 1) return { x: idx < 3 ? 565 : 225, height: idx < 3 ? 250 : 262 }
+      if (occupiedCount === 2) {
+        const orderInRow = row.slice(0, col).filter(Boolean).length
+        return idx < 3
+          ? { x: orderInRow === 0 ? 480 : 650, height: orderInRow === 0 ? 254 : 244 }
+          : { x: orderInRow === 0 ? 145 : 310, height: orderInRow === 0 ? 264 : 258 }
+      }
+      if (idx < 3) {
+        return { x: [452, 560, 668][col], height: [248, 254, 240][col] }
+      }
+      return { x: [108, 214, 320][col], height: [258, 264, 252][col] }
+    }
+    return slotCoords[0]
+  }
   const group = opponents(b)
   const n = group.length
   return {

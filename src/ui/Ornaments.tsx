@@ -1,7 +1,8 @@
 import type { Card } from '../data/cards.ts'
 import type { CSSProperties } from 'react'
-import { art, isMob, monsterArt, plus, supplemental } from '../data/art.ts'
-import type { Id } from '../data/units.ts'
+import { art, isMob, monsterArt } from '../data/art.ts'
+import { heroes, isHero, type Id } from '../data/units.ts'
+import { sigilSrc } from '../sanctuary/sigilMap.ts'
 
 export const css = (vars: Record<string, string | number>) => vars as CSSProperties
 export function Star({ size = 30 }: { size?: number }) {
@@ -52,8 +53,7 @@ export function Portrait({ id }: { id: Id }) {
   return <img draggable="false" className="portrait" src={art.actors[id].portrait} alt="" />
 }
 export function Spell({ card }: { card: Card }) {
-  const image =
-    card.slot === 'U' ? supplemental(plus.ultimates[card.owner]) : art.card(`${card.owner}-${card.slot}`)
+  const image = card.slot === 'U' ? art.ultimate(card.owner) : art.card(`${card.owner}-${card.slot}`)
   return <div className="spell" style={{ backgroundImage: 'url(' + image + ')' }} />
 }
 export function Ring({ progress = 100 }: { progress?: number }) {
@@ -110,6 +110,18 @@ export function Icon({ name }: { name: string }) {
 }
 
 export function Sigil({ id }: { id: Id }) {
+  const newSigil = isHero(id) && !['lilith', 'varek', 'soren', 'elowen'].includes(id) ? sigilSrc(heroes[id].job) : undefined
+  if (newSigil) {
+    return (
+      <img
+        className="sigil"
+        src={newSigil}
+        alt=""
+        aria-hidden="true"
+        style={{ width: '64%', height: '64%', objectFit: 'contain' }}
+      />
+    )
+  }
   const rays = Array.from({ length: 16 }, (_, i) => (
     <path
       key={i}

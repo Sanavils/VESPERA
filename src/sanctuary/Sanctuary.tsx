@@ -17,6 +17,7 @@ import {
 import { buildings, icons, tasks } from './places.ts'
 import { go, Room } from './Rooms.tsx'
 import type { Save } from './save.ts'
+import type { CollectionStore } from '../profile/store.ts'
 
 type Panel = 'journal' | 'settings' | 'credits' | 'restart' | Oath
 function download(p: Oath) {
@@ -232,7 +233,7 @@ function MapView({ p }: { p: Oath }) {
     </>
   )
 }
-export function Sanctuary({ scene, state }: { scene: Scene; state: Save }) {
+export function Sanctuary({ scene, state, collection }: { scene: Scene; state: Save; collection: CollectionStore }) {
   const { p, warning, act } = state
   const home = scene === 'accueil'
   const town = scene === 'sanctuaire'
@@ -322,7 +323,7 @@ export function Sanctuary({ scene, state }: { scene: Scene; state: Save }) {
               {town ? 'Menu principal' : 'Sanctuaire'}
             </button>
             {town && <h1 className="town-name">{hub.scenes.sanctuaire.name}</h1>}
-            {town ? <MapView p={p} /> : <Room key={scene} place={scene} p={p} act={act} journal={journal} />}
+            {town ? <MapView p={p} /> : <Room key={scene} place={scene} p={p} act={act} journal={journal} collection={collection} />}
             <button className="action carnet" onClick={journal}>
               Journal　[J]
             </button>

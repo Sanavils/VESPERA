@@ -1,0 +1,2904 @@
+{
+  "version": 1,
+  "heroes": {
+    "kael": {
+      "name": "Kael",
+      "role": "DPS",
+      "job": "Berserker",
+      "folk": "Humain",
+      "stars": 3,
+      "element": "Feu",
+      "faction": "Bastion",
+      "max": 1460,
+      "atk": 265,
+      "def": 165,
+      "speed": 106,
+      "color": "#ff8154",
+      "passive": "Dette de sang",
+      "detail": "Un sacrifice arme le prochain coup (+35 %). Un soin effectif avant ce coup convertit la charge en 210 de barrière. Une charge maximum.",
+      "lore": "Son nom figure sur la liste des morts. Il a rayé la date avec sa hache.",
+      "rule": "bloodDebt",
+      "portrait": "portraits/kael.webp"
+    },
+    "nyx": {
+      "name": "Nyx",
+      "role": "DPS",
+      "job": "Assassin",
+      "folk": "Elfe des brumes",
+      "stars": 5,
+      "element": "Vent",
+      "faction": "Veilleurs",
+      "max": 1020,
+      "atk": 255,
+      "def": 107,
+      "speed": 139,
+      "color": "#b495fc",
+      "passive": "Dernière trace",
+      "detail": "Marque le dernier ennemi à avoir agi. Le premier coup de Nyx sur lui rend 1 énergie par activation alliée, dans la limite de 5.",
+      "lore": "Elle repère les assassins du roi au silence que laissent leurs pas.",
+      "rule": "lastTrace",
+      "portrait": "portraits/nyx.webp"
+    },
+    "garenne": {
+      "name": "Garenne",
+      "role": "Tank",
+      "job": "Gardienne",
+      "folk": "Humaine",
+      "stars": 3,
+      "element": "Nature",
+      "faction": "Bastion",
+      "max": 1710,
+      "atk": 198,
+      "def": 325,
+      "speed": 95,
+      "color": "#cc9dff",
+      "passive": "Seconde ligne",
+      "detail": "En début de tour, donne 135 de barrière à l’allié derrière elle. À défaut, gagne 100 de barrière.",
+      "lore": "Elle a veillé vingt ans devant une porte murée. Une nuit, on a frappé de l’autre côté.",
+      "rule": "rearGuard",
+      "portrait": "portraits/garenne.webp"
+    },
+    "solenne": {
+      "name": "Solenne",
+      "role": "Tank",
+      "job": "Paladine",
+      "folk": "Ange déchue",
+      "stars": 5,
+      "element": "Lumière",
+      "faction": "Chœur",
+      "max": 1620,
+      "atk": 206,
+      "def": 306,
+      "speed": 96,
+      "color": "#ffdb85",
+      "passive": "Or intact",
+      "detail": "Au début de son tour, si elle conserve une barrière, soigne l’allié vivant au plus bas pourcentage de PV de 120.",
+      "lore": "Pour entrer au sanctuaire, elle a laissé ses grandes ailes au péage.",
+      "rule": "goldWard",
+      "portrait": "portraits/solenne.webp"
+    },
+    "esther": {
+      "name": "Esther",
+      "role": "Soin",
+      "job": "Prêtresse",
+      "folk": "Humaine",
+      "stars": 4,
+      "element": "Lumière",
+      "faction": "Chœur",
+      "max": 1110,
+      "atk": 174,
+      "def": 124,
+      "speed": 98,
+      "color": "#a5e8ae",
+      "passive": "Veillée",
+      "detail": "Son premier soin effectif de chaque activation bénit sa cible. Juste avant la prochaine attaque ennemie qui la vise, elle récupère 135 PV. Non cumulable.",
+      "lore": "Elle se rappelle les berceuses de chaque enfant dont le registre a perdu le nom.",
+      "rule": "vigil",
+      "portrait": "portraits/esther.webp"
+    },
+    "carmilla": {
+      "name": "Carmilla",
+      "role": "Soin",
+      "job": "Hémomancienne",
+      "folk": "Vampire",
+      "stars": 6,
+      "element": "Ténèbres",
+      "faction": "Veilleurs",
+      "max": 1180,
+      "atk": 207,
+      "def": 118,
+      "speed": 107,
+      "color": "#fa6584",
+      "passive": "Dîme vermeille",
+      "detail": "Son premier soin monocible de chaque activation peut consommer 1 saignement ennemi pour ajouter 110 PV avant plafonnement. Priorité à la cible la plus chargée.",
+      "lore": "Elle recueille le sang des blessés dans un calice où les souvenirs remontent à la surface.",
+      "rule": "tithe",
+      "portrait": "portraits/carmilla.webp"
+    },
+    "abel": {
+      "name": "Abel",
+      "role": "Support",
+      "job": "Invocateur",
+      "folk": "Automate",
+      "stars": 4,
+      "element": "Foudre",
+      "faction": "Bastion",
+      "max": 1130,
+      "atk": 193,
+      "def": 142,
+      "speed": 106,
+      "color": "#7be8ec",
+      "passive": "Sentinelle",
+      "detail": "Après chaque réaction alliée, le drone tire à 45 % de l’ATQ d’Abel sur le premier ennemi vivant. Sans critique, charge, réaction ni rupture.",
+      "lore": "Son créateur a disparu du registre. Seule sa voix reste gravée dans un cylindre de cuivre.",
+      "rule": "drone",
+      "portrait": "portraits/abel.webp"
+    },
+    "morrigan": {
+      "name": "Morrigan",
+      "role": "Support",
+      "job": "Occultiste",
+      "folk": "Elfe corvine",
+      "stars": 6,
+      "element": "Ténèbres",
+      "faction": "Veilleurs",
+      "max": 995,
+      "atk": 201,
+      "def": 112,
+      "speed": 117,
+      "color": "#cb97ff",
+      "passive": "Sentence",
+      "detail": "À son tour, scelle la prochaine intention ennemie dans la file. Si elle est brisée, le prochain tour allié débute avec 1 énergie de plus. Sinon, cette attaque inflige 15 % de dégâts en moins. Un sceau actif.",
+      "lore": "Ses corbeaux rapportent les noms effacés. Elle n’ose plus leur demander le sien.",
+      "rule": "omen",
+      "portrait": "portraits/morrigan.webp"
+    },
+    "lilith": {
+      "name": "Lilith",
+      "role": "DPS",
+      "job": "Arcaniste",
+      "folk": "Démone",
+      "stars": 4,
+      "element": "Feu",
+      "faction": "Veilleurs",
+      "max": 1200,
+      "atk": 300,
+      "def": 135,
+      "speed": 125,
+      "color": "#ff647c",
+      "passive": "Incandescence",
+      "detail": "Poser une brûlure donne 5 d’ultime, une fois par carte.",
+      "lore": "La liste du roi a brûlé entre ses mains. Les lettres ont survécu.",
+      "rule": "legacy",
+      "portrait": "portraits/lilith.webp"
+    },
+    "varek": {
+      "name": "Varek",
+      "role": "Tank",
+      "job": "Revenant",
+      "folk": "Mort-vivant",
+      "stars": 4,
+      "element": "Ténèbres",
+      "faction": "Bastion",
+      "max": 1850,
+      "atk": 215,
+      "def": 340,
+      "speed": 92,
+      "color": "#c3a0ff",
+      "passive": "Serment brisé",
+      "detail": "À 5 charges de vengeance, contre-attaque à 180 %.",
+      "lore": "Il ignore encore quel nom il venait chercher chaque matin sur le rempart.",
+      "rule": "legacy",
+      "portrait": "portraits/varek.webp"
+    },
+    "elowen": {
+      "name": "Elowen",
+      "role": "Soin",
+      "job": "Druide",
+      "folk": "Elfe",
+      "stars": 3,
+      "element": "Nature",
+      "faction": "Chœur",
+      "max": 980,
+      "atk": 165,
+      "def": 110,
+      "speed": 100,
+      "color": "#80ffc5",
+      "passive": "Sève",
+      "detail": "Premier soin de l’activation renforcé de 30 % si la cible est sous 40 % de PV.",
+      "lore": "Elle cultive une fleur pour chaque absent. Le jardin vient de gagner une rangée.",
+      "rule": "legacy",
+      "portrait": "portraits/elowen.webp"
+    },
+    "soren": {
+      "name": "Soren",
+      "role": "Support",
+      "job": "Oracle",
+      "folk": "Humain",
+      "stars": 3,
+      "element": "Vent",
+      "faction": "Chœur",
+      "max": 1050,
+      "atk": 190,
+      "def": 125,
+      "speed": 110,
+      "color": "#78eaff",
+      "passive": "Clairvoyance",
+      "detail": "La première réaction du combat rembourse 1 énergie.",
+      "lore": "Soren se rappelle avoir franchi le portail à cinq. Les autres ne se souviennent que de quatre ombres.",
+      "rule": "legacy",
+      "portrait": "portraits/soren.webp"
+    }
+  },
+  "cards": {
+    "kael-A": {
+      "id": "kael-A",
+      "owner": "kael",
+      "slot": "A",
+      "name": "Fendoir",
+      "file": "cards/kael-A.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 1.05
+      },
+      "effectFr": "Ennemi · 105 % d’ATQ",
+      "cost": 1,
+      "copies": 2,
+      "reaction": false
+    },
+    "kael-B": {
+      "id": "kael-B",
+      "owner": "kael",
+      "slot": "B",
+      "name": "Peau de loup",
+      "file": "cards/kael-B.webp",
+      "target": "self",
+      "effects": {
+        "shield": 175,
+        "charge": 5
+      },
+      "effectFr": "Soi · 175 de barrière · +5 d’ultime au lanceur",
+      "cost": 1,
+      "copies": 2,
+      "reaction": false
+    },
+    "kael-C": {
+      "id": "kael-C",
+      "owner": "kael",
+      "slot": "C",
+      "name": "Sang neuf",
+      "file": "cards/kael-C.webp",
+      "target": "self",
+      "effects": {
+        "sacrifice": 0.08,
+        "charge": 20
+      },
+      "effectFr": "Soi · +20 d’ultime au lanceur · sacrifie 8 % des PV actuels sans mourir",
+      "cost": 1,
+      "copies": 1,
+      "reaction": true
+    },
+    "kael-D": {
+      "id": "kael-D",
+      "owner": "kael",
+      "slot": "D",
+      "name": "Croisée",
+      "file": "cards/kael-D.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 0.75,
+        "bleed": 1
+      },
+      "effectFr": "Ennemi · 75 % d’ATQ · 1 cumul(s) de saignement",
+      "cost": 1,
+      "copies": 1,
+      "reaction": true
+    },
+    "kael-E": {
+      "id": "kael-E",
+      "owner": "kael",
+      "slot": "E",
+      "name": "Hache perdue",
+      "file": "cards/kael-E.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 0.95,
+        "extraBreak": 12
+      },
+      "effectFr": "Ennemi · 95 % d’ATQ · rupture +12",
+      "cost": 1,
+      "copies": 1,
+      "reaction": false
+    },
+    "kael-F": {
+      "id": "kael-F",
+      "owner": "kael",
+      "slot": "F",
+      "name": "Cor des exilés",
+      "file": "cards/kael-F.webp",
+      "target": "team",
+      "effects": {
+        "boost": 0.26
+      },
+      "effectFr": "Groupe · prochain coup +26 %",
+      "cost": 2,
+      "copies": 1,
+      "reaction": false
+    },
+    "kael-G": {
+      "id": "kael-G",
+      "owner": "kael",
+      "slot": "G",
+      "name": "Faille vive",
+      "file": "cards/kael-G.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 1.38,
+        "area": true
+      },
+      "effectFr": "Tous les ennemis · 138 % d’ATQ",
+      "cost": 2,
+      "copies": 1,
+      "reaction": false
+    },
+    "kael-H": {
+      "id": "kael-H",
+      "owner": "kael",
+      "slot": "H",
+      "name": "Meute ardente",
+      "file": "cards/kael-H.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 2.65,
+        "burn": 2
+      },
+      "effectFr": "Ennemi · 265 % d’ATQ · 2 cumul(s) de brûlure",
+      "cost": 3,
+      "copies": 1,
+      "reaction": false
+    },
+    "nyx-A": {
+      "id": "nyx-A",
+      "owner": "nyx",
+      "slot": "A",
+      "name": "Croissant",
+      "file": "cards/nyx-A.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 0.95
+      },
+      "effectFr": "Ennemi · 95 % d’ATQ",
+      "cost": 1,
+      "copies": 2,
+      "reaction": false
+    },
+    "nyx-B": {
+      "id": "nyx-B",
+      "owner": "nyx",
+      "slot": "B",
+      "name": "Brume",
+      "file": "cards/nyx-B.webp",
+      "target": "self",
+      "effects": {
+        "shield": 135,
+        "change": 550
+      },
+      "effectFr": "Soi · 135 de barrière · avance de 550",
+      "cost": 1,
+      "copies": 2,
+      "reaction": false
+    },
+    "nyx-C": {
+      "id": "nyx-C",
+      "owner": "nyx",
+      "slot": "C",
+      "name": "Œil du guet",
+      "file": "cards/nyx-C.webp",
+      "target": "ally",
+      "effects": {
+        "boost": 0.32
+      },
+      "effectFr": "Allié · prochain coup +32 %",
+      "cost": 1,
+      "copies": 1,
+      "reaction": true
+    },
+    "nyx-D": {
+      "id": "nyx-D",
+      "owner": "nyx",
+      "slot": "D",
+      "name": "Double fil",
+      "file": "cards/nyx-D.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 0.8,
+        "extraBreak": 8
+      },
+      "effectFr": "Ennemi · 80 % d’ATQ · rupture +8",
+      "cost": 1,
+      "copies": 1,
+      "reaction": true
+    },
+    "nyx-E": {
+      "id": "nyx-E",
+      "owner": "nyx",
+      "slot": "E",
+      "name": "Venin lilas",
+      "file": "cards/nyx-E.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 0.65,
+        "delay": 900
+      },
+      "effectFr": "Ennemi · 65 % d’ATQ · retard de 900",
+      "cost": 1,
+      "copies": 1,
+      "reaction": false
+    },
+    "nyx-F": {
+      "id": "nyx-F",
+      "owner": "nyx",
+      "slot": "F",
+      "name": "Pas du vide",
+      "file": "cards/nyx-F.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 1.72,
+        "delay": 1000
+      },
+      "effectFr": "Ennemi · 172 % d’ATQ · retard de 1000",
+      "cost": 2,
+      "copies": 1,
+      "reaction": false
+    },
+    "nyx-G": {
+      "id": "nyx-G",
+      "owner": "nyx",
+      "slot": "G",
+      "name": "Lune entaillée",
+      "file": "cards/nyx-G.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 1.65,
+        "bleed": 2
+      },
+      "effectFr": "Ennemi · 165 % d’ATQ · 2 cumul(s) de saignement",
+      "cost": 2,
+      "copies": 1,
+      "reaction": false
+    },
+    "nyx-H": {
+      "id": "nyx-H",
+      "owner": "nyx",
+      "slot": "H",
+      "name": "Papillon de nuit",
+      "file": "cards/nyx-H.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 2.6,
+        "delay": 1650
+      },
+      "effectFr": "Ennemi · 260 % d’ATQ · retard de 1650",
+      "cost": 3,
+      "copies": 1,
+      "reaction": false
+    },
+    "garenne-A": {
+      "id": "garenne-A",
+      "owner": "garenne",
+      "slot": "A",
+      "name": "Masse d’armes",
+      "file": "cards/garenne-A.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 1
+      },
+      "effectFr": "Ennemi · 100 % d’ATQ",
+      "cost": 1,
+      "copies": 2,
+      "reaction": false
+    },
+    "garenne-B": {
+      "id": "garenne-B",
+      "owner": "garenne",
+      "slot": "B",
+      "name": "Pavois",
+      "file": "cards/garenne-B.webp",
+      "target": "self",
+      "effects": {
+        "shield": 280
+      },
+      "effectFr": "Soi · 280 de barrière",
+      "cost": 1,
+      "copies": 2,
+      "reaction": false
+    },
+    "garenne-C": {
+      "id": "garenne-C",
+      "owner": "garenne",
+      "slot": "C",
+      "name": "Chaîne de garde",
+      "file": "cards/garenne-C.webp",
+      "target": "ally",
+      "effects": {
+        "shield": 185
+      },
+      "effectFr": "Allié · 185 de barrière",
+      "cost": 1,
+      "copies": 1,
+      "reaction": true
+    },
+    "garenne-D": {
+      "id": "garenne-D",
+      "owner": "garenne",
+      "slot": "D",
+      "name": "Poing étoilé",
+      "file": "cards/garenne-D.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 0.76,
+        "extraBreak": 10
+      },
+      "effectFr": "Ennemi · 76 % d’ATQ · rupture +10",
+      "cost": 1,
+      "copies": 1,
+      "reaction": true
+    },
+    "garenne-E": {
+      "id": "garenne-E",
+      "owner": "garenne",
+      "slot": "E",
+      "name": "Huis clos",
+      "file": "cards/garenne-E.webp",
+      "target": "ally",
+      "effects": {
+        "shield": 225
+      },
+      "effectFr": "Allié · 225 de barrière",
+      "cost": 1,
+      "copies": 1,
+      "reaction": false
+    },
+    "garenne-F": {
+      "id": "garenne-F",
+      "owner": "garenne",
+      "slot": "F",
+      "name": "Épaule contre épaule",
+      "file": "cards/garenne-F.webp",
+      "target": "team",
+      "effects": {
+        "shield": 145
+      },
+      "effectFr": "Groupe · 145 de barrière",
+      "cost": 2,
+      "copies": 1,
+      "reaction": false
+    },
+    "garenne-G": {
+      "id": "garenne-G",
+      "owner": "garenne",
+      "slot": "G",
+      "name": "Secousse",
+      "file": "cards/garenne-G.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 1.25,
+        "area": true,
+        "extraBreak": 8
+      },
+      "effectFr": "Tous les ennemis · 125 % d’ATQ · rupture +8",
+      "cost": 2,
+      "copies": 1,
+      "reaction": false
+    },
+    "garenne-H": {
+      "id": "garenne-H",
+      "owner": "garenne",
+      "slot": "H",
+      "name": "Lion de pierre",
+      "file": "cards/garenne-H.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 2.25,
+        "onShield": 0.55
+      },
+      "effectFr": "Ennemi · 225 % d’ATQ · +55 % si protégé",
+      "cost": 3,
+      "copies": 1,
+      "reaction": false
+    },
+    "solenne-A": {
+      "id": "solenne-A",
+      "owner": "solenne",
+      "slot": "A",
+      "name": "Lame votive",
+      "file": "cards/solenne-A.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 1
+      },
+      "effectFr": "Ennemi · 100 % d’ATQ",
+      "cost": 1,
+      "copies": 2,
+      "reaction": false
+    },
+    "solenne-B": {
+      "id": "solenne-B",
+      "owner": "solenne",
+      "slot": "B",
+      "name": "Écu solaire",
+      "file": "cards/solenne-B.webp",
+      "target": "self",
+      "effects": {
+        "shield": 240
+      },
+      "effectFr": "Soi · 240 de barrière",
+      "cost": 1,
+      "copies": 2,
+      "reaction": false
+    },
+    "solenne-C": {
+      "id": "solenne-C",
+      "owner": "solenne",
+      "slot": "C",
+      "name": "Plumes jumelles",
+      "file": "cards/solenne-C.webp",
+      "target": "ally",
+      "effects": {
+        "shield": 155,
+        "change": 400
+      },
+      "effectFr": "Allié · 155 de barrière · avance de 400",
+      "cost": 1,
+      "copies": 1,
+      "reaction": true
+    },
+    "solenne-D": {
+      "id": "solenne-D",
+      "owner": "solenne",
+      "slot": "D",
+      "name": "Trait de l’aube",
+      "file": "cards/solenne-D.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 0.75,
+        "extraBreak": 12
+      },
+      "effectFr": "Ennemi · 75 % d’ATQ · rupture +12",
+      "cost": 1,
+      "copies": 1,
+      "reaction": true
+    },
+    "solenne-E": {
+      "id": "solenne-E",
+      "owner": "solenne",
+      "slot": "E",
+      "name": "Bannière haute",
+      "file": "cards/solenne-E.webp",
+      "target": "ally",
+      "effects": {
+        "boost": 0.35
+      },
+      "effectFr": "Allié · prochain coup +35 %",
+      "cost": 1,
+      "copies": 1,
+      "reaction": false
+    },
+    "solenne-F": {
+      "id": "solenne-F",
+      "owner": "solenne",
+      "slot": "F",
+      "name": "Auréole",
+      "file": "cards/solenne-F.webp",
+      "target": "team",
+      "effects": {
+        "shield": 115,
+        "heal": 65
+      },
+      "effectFr": "Groupe · 115 de barrière · soigne 65 PV",
+      "cost": 2,
+      "copies": 1,
+      "reaction": false
+    },
+    "solenne-G": {
+      "id": "solenne-G",
+      "owner": "solenne",
+      "slot": "G",
+      "name": "Arc du jour",
+      "file": "cards/solenne-G.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 1.4,
+        "area": true
+      },
+      "effectFr": "Tous les ennemis · 140 % d’ATQ",
+      "cost": 2,
+      "copies": 1,
+      "reaction": false
+    },
+    "solenne-H": {
+      "id": "solenne-H",
+      "owner": "solenne",
+      "slot": "H",
+      "name": "Nef radieuse",
+      "file": "cards/solenne-H.webp",
+      "target": "team",
+      "effects": {
+        "shield": 205,
+        "boost": 0.15
+      },
+      "effectFr": "Groupe · 205 de barrière · prochain coup +15 %",
+      "cost": 3,
+      "copies": 1,
+      "reaction": false
+    },
+    "esther-A": {
+      "id": "esther-A",
+      "owner": "esther",
+      "slot": "A",
+      "name": "Crosse",
+      "file": "cards/esther-A.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 1
+      },
+      "effectFr": "Ennemi · 100 % d’ATQ",
+      "cost": 1,
+      "copies": 2,
+      "reaction": false
+    },
+    "esther-B": {
+      "id": "esther-B",
+      "owner": "esther",
+      "slot": "B",
+      "name": "Olivier",
+      "file": "cards/esther-B.webp",
+      "target": "ally",
+      "effects": {
+        "heal": 240
+      },
+      "effectFr": "Allié · soigne 240 PV",
+      "cost": 1,
+      "copies": 2,
+      "reaction": false
+    },
+    "esther-C": {
+      "id": "esther-C",
+      "owner": "esther",
+      "slot": "C",
+      "name": "Veilleuse",
+      "file": "cards/esther-C.webp",
+      "target": "ally",
+      "effects": {
+        "heal": 155
+      },
+      "effectFr": "Allié · soigne 155 PV",
+      "cost": 1,
+      "copies": 1,
+      "reaction": true
+    },
+    "esther-D": {
+      "id": "esther-D",
+      "owner": "esther",
+      "slot": "D",
+      "name": "Eau verte",
+      "file": "cards/esther-D.webp",
+      "target": "ally",
+      "effects": {
+        "heal": 105,
+        "cleanse": true
+      },
+      "effectFr": "Allié · soigne 105 PV · purge les dégâts périodiques",
+      "cost": 1,
+      "copies": 1,
+      "reaction": true
+    },
+    "esther-E": {
+      "id": "esther-E",
+      "owner": "esther",
+      "slot": "E",
+      "name": "Bréviaire",
+      "file": "cards/esther-E.webp",
+      "target": "ally",
+      "effects": {
+        "shield": 180,
+        "charge": 10
+      },
+      "effectFr": "Allié · 180 de barrière · +10 d’ultime au lanceur",
+      "cost": 1,
+      "copies": 1,
+      "reaction": false
+    },
+    "esther-F": {
+      "id": "esther-F",
+      "owner": "esther",
+      "slot": "F",
+      "name": "Encens de jade",
+      "file": "cards/esther-F.webp",
+      "target": "team",
+      "effects": {
+        "heal": 150
+      },
+      "effectFr": "Groupe · soigne 150 PV",
+      "cost": 2,
+      "copies": 1,
+      "reaction": false
+    },
+    "esther-G": {
+      "id": "esther-G",
+      "owner": "esther",
+      "slot": "G",
+      "name": "Vitrail",
+      "file": "cards/esther-G.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 1.7,
+        "extraBreak": 25
+      },
+      "effectFr": "Ennemi · 170 % d’ATQ · rupture +25",
+      "cost": 2,
+      "copies": 1,
+      "reaction": false
+    },
+    "esther-H": {
+      "id": "esther-H",
+      "owner": "esther",
+      "slot": "H",
+      "name": "Racines profondes",
+      "file": "cards/esther-H.webp",
+      "target": "team",
+      "effects": {
+        "heal": 240,
+        "shield": 65
+      },
+      "effectFr": "Groupe · 65 de barrière · soigne 240 PV",
+      "cost": 3,
+      "copies": 1,
+      "reaction": false
+    },
+    "carmilla-A": {
+      "id": "carmilla-A",
+      "owner": "carmilla",
+      "slot": "A",
+      "name": "Épine",
+      "file": "cards/carmilla-A.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 0.9,
+        "bleed": 1
+      },
+      "effectFr": "Ennemi · 90 % d’ATQ · 1 cumul(s) de saignement",
+      "cost": 1,
+      "copies": 2,
+      "reaction": false
+    },
+    "carmilla-B": {
+      "id": "carmilla-B",
+      "owner": "carmilla",
+      "slot": "B",
+      "name": "Coupe rouge",
+      "file": "cards/carmilla-B.webp",
+      "target": "ally",
+      "effects": {
+        "heal": 190
+      },
+      "effectFr": "Allié · soigne 190 PV",
+      "cost": 1,
+      "copies": 2,
+      "reaction": false
+    },
+    "carmilla-C": {
+      "id": "carmilla-C",
+      "owner": "carmilla",
+      "slot": "C",
+      "name": "Rose nocturne",
+      "file": "cards/carmilla-C.webp",
+      "target": "ally",
+      "effects": {
+        "heal": 140
+      },
+      "effectFr": "Allié · soigne 140 PV",
+      "cost": 1,
+      "copies": 1,
+      "reaction": true
+    },
+    "carmilla-D": {
+      "id": "carmilla-D",
+      "owner": "carmilla",
+      "slot": "D",
+      "name": "Morsure pâle",
+      "file": "cards/carmilla-D.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 0.65,
+        "bleed": 1
+      },
+      "effectFr": "Ennemi · 65 % d’ATQ · 1 cumul(s) de saignement",
+      "cost": 1,
+      "copies": 1,
+      "reaction": true
+    },
+    "carmilla-E": {
+      "id": "carmilla-E",
+      "owner": "carmilla",
+      "slot": "E",
+      "name": "Pulsation",
+      "file": "cards/carmilla-E.webp",
+      "target": "ally",
+      "effects": {
+        "heal": 160,
+        "change": 450
+      },
+      "effectFr": "Allié · soigne 160 PV · avance de 450",
+      "cost": 1,
+      "copies": 1,
+      "reaction": false
+    },
+    "carmilla-F": {
+      "id": "carmilla-F",
+      "owner": "carmilla",
+      "slot": "F",
+      "name": "Vol de nuit",
+      "file": "cards/carmilla-F.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 1.2,
+        "area": true,
+        "bleed": 1
+      },
+      "effectFr": "Tous les ennemis · 120 % d’ATQ · 1 cumul(s) de saignement",
+      "cost": 2,
+      "copies": 1,
+      "reaction": false
+    },
+    "carmilla-G": {
+      "id": "carmilla-G",
+      "owner": "carmilla",
+      "slot": "G",
+      "name": "Lien écarlate",
+      "file": "cards/carmilla-G.webp",
+      "target": "ally",
+      "effects": {
+        "heal": 390,
+        "shield": 65
+      },
+      "effectFr": "Allié · 65 de barrière · soigne 390 PV",
+      "cost": 2,
+      "copies": 1,
+      "reaction": false
+    },
+    "carmilla-H": {
+      "id": "carmilla-H",
+      "owner": "carmilla",
+      "slot": "H",
+      "name": "Lune de sang",
+      "file": "cards/carmilla-H.webp",
+      "target": "team",
+      "effects": {
+        "heal": 245
+      },
+      "effectFr": "Groupe · soigne 245 PV",
+      "cost": 3,
+      "copies": 1,
+      "reaction": false
+    },
+    "abel-A": {
+      "id": "abel-A",
+      "owner": "abel",
+      "slot": "A",
+      "name": "Décharge",
+      "file": "cards/abel-A.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 1
+      },
+      "effectFr": "Ennemi · 100 % d’ATQ",
+      "cost": 1,
+      "copies": 2,
+      "reaction": false
+    },
+    "abel-B": {
+      "id": "abel-B",
+      "owner": "abel",
+      "slot": "B",
+      "name": "Engrenage",
+      "file": "cards/abel-B.webp",
+      "target": "ally",
+      "effects": {
+        "shield": 155,
+        "change": 450
+      },
+      "effectFr": "Allié · 155 de barrière · avance de 450",
+      "cost": 1,
+      "copies": 2,
+      "reaction": false
+    },
+    "abel-C": {
+      "id": "abel-C",
+      "owner": "abel",
+      "slot": "C",
+      "name": "Ciblage",
+      "file": "cards/abel-C.webp",
+      "target": "ally",
+      "effects": {
+        "boost": 0.3
+      },
+      "effectFr": "Allié · prochain coup +30 %",
+      "cost": 1,
+      "copies": 1,
+      "reaction": true
+    },
+    "abel-D": {
+      "id": "abel-D",
+      "owner": "abel",
+      "slot": "D",
+      "name": "Étincelle bleue",
+      "file": "cards/abel-D.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 0.65,
+        "delay": 700
+      },
+      "effectFr": "Ennemi · 65 % d’ATQ · retard de 700",
+      "cost": 1,
+      "copies": 1,
+      "reaction": true
+    },
+    "abel-E": {
+      "id": "abel-E",
+      "owner": "abel",
+      "slot": "E",
+      "name": "Remontoir",
+      "file": "cards/abel-E.webp",
+      "target": "other",
+      "effects": {
+        "change": 1700
+      },
+      "effectFr": "Autre allié · avance de 1700",
+      "cost": 1,
+      "copies": 1,
+      "reaction": false
+    },
+    "abel-F": {
+      "id": "abel-F",
+      "owner": "abel",
+      "slot": "F",
+      "name": "Longue-vue",
+      "file": "cards/abel-F.webp",
+      "target": "team",
+      "effects": {
+        "boost": 0.29
+      },
+      "effectFr": "Groupe · prochain coup +29 %",
+      "cost": 2,
+      "copies": 1,
+      "reaction": false
+    },
+    "abel-G": {
+      "id": "abel-G",
+      "owner": "abel",
+      "slot": "G",
+      "name": "Bobine",
+      "file": "cards/abel-G.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 1.55,
+        "extraBreak": 22
+      },
+      "effectFr": "Ennemi · 155 % d’ATQ · rupture +22",
+      "cost": 2,
+      "copies": 1,
+      "reaction": false
+    },
+    "abel-H": {
+      "id": "abel-H",
+      "owner": "abel",
+      "slot": "H",
+      "name": "Libellule",
+      "file": "cards/abel-H.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 1.9,
+        "area": true
+      },
+      "effectFr": "Tous les ennemis · 190 % d’ATQ",
+      "cost": 3,
+      "copies": 1,
+      "reaction": false
+    },
+    "morrigan-A": {
+      "id": "morrigan-A",
+      "owner": "morrigan",
+      "slot": "A",
+      "name": "Serre",
+      "file": "cards/morrigan-A.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 1
+      },
+      "effectFr": "Ennemi · 100 % d’ATQ",
+      "cost": 1,
+      "copies": 2,
+      "reaction": false
+    },
+    "morrigan-B": {
+      "id": "morrigan-B",
+      "owner": "morrigan",
+      "slot": "B",
+      "name": "Plume de nuit",
+      "file": "cards/morrigan-B.webp",
+      "target": "ally",
+      "effects": {
+        "shield": 155,
+        "charge": 8
+      },
+      "effectFr": "Allié · 155 de barrière · +8 d’ultime au lanceur",
+      "cost": 1,
+      "copies": 2,
+      "reaction": false
+    },
+    "morrigan-C": {
+      "id": "morrigan-C",
+      "owner": "morrigan",
+      "slot": "C",
+      "name": "Présage noir",
+      "file": "cards/morrigan-C.webp",
+      "target": "ally",
+      "effects": {
+        "boost": 0.32
+      },
+      "effectFr": "Allié · prochain coup +32 %",
+      "cost": 1,
+      "copies": 1,
+      "reaction": true
+    },
+    "morrigan-D": {
+      "id": "morrigan-D",
+      "owner": "morrigan",
+      "slot": "D",
+      "name": "Griffe",
+      "file": "cards/morrigan-D.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 0.72,
+        "delay": 550
+      },
+      "effectFr": "Ennemi · 72 % d’ATQ · retard de 550",
+      "cost": 1,
+      "copies": 1,
+      "reaction": true
+    },
+    "morrigan-E": {
+      "id": "morrigan-E",
+      "owner": "morrigan",
+      "slot": "E",
+      "name": "Cire froide",
+      "file": "cards/morrigan-E.webp",
+      "target": "enemy",
+      "effects": {
+        "delay": 1200
+      },
+      "effectFr": "Ennemi · retard de 1200",
+      "cost": 1,
+      "copies": 1,
+      "reaction": false
+    },
+    "morrigan-F": {
+      "id": "morrigan-F",
+      "owner": "morrigan",
+      "slot": "F",
+      "name": "Nuée",
+      "file": "cards/morrigan-F.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 1.15,
+        "area": true,
+        "delay": 480
+      },
+      "effectFr": "Tous les ennemis · 115 % d’ATQ · retard de 480",
+      "cost": 2,
+      "copies": 1,
+      "reaction": false
+    },
+    "morrigan-G": {
+      "id": "morrigan-G",
+      "owner": "morrigan",
+      "slot": "G",
+      "name": "Entrave",
+      "file": "cards/morrigan-G.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 1.5,
+        "delay": 1600
+      },
+      "effectFr": "Ennemi · 150 % d’ATQ · retard de 1600",
+      "cost": 2,
+      "copies": 1,
+      "reaction": false
+    },
+    "morrigan-H": {
+      "id": "morrigan-H",
+      "owner": "morrigan",
+      "slot": "H",
+      "name": "Couronne noire",
+      "file": "cards/morrigan-H.webp",
+      "target": "team",
+      "effects": {
+        "boost": 0.37,
+        "shield": 80
+      },
+      "effectFr": "Groupe · 80 de barrière · prochain coup +37 %",
+      "cost": 3,
+      "copies": 1,
+      "reaction": false
+    },
+    "varek-A": {
+      "id": "varek-A",
+      "owner": "varek",
+      "slot": "A",
+      "name": "Entaille",
+      "cost": 1,
+      "copies": 2,
+      "file": "legacy/cards/varek-A.webp",
+      "reaction": false,
+      "effectFr": "100 %.",
+      "legacy": true
+    },
+    "varek-B": {
+      "id": "varek-B",
+      "owner": "varek",
+      "slot": "B",
+      "name": "Rempart",
+      "cost": 1,
+      "copies": 2,
+      "file": "legacy/cards/varek-B.webp",
+      "reaction": false,
+      "effectFr": "gagne 280 de barrière.",
+      "legacy": true
+    },
+    "varek-C": {
+      "id": "varek-C",
+      "owner": "varek",
+      "slot": "C",
+      "name": "Interposition",
+      "cost": 1,
+      "copies": 1,
+      "file": "legacy/cards/varek-C.webp",
+      "reaction": true,
+      "effectFr": "donne 180 de barrière à un allié.",
+      "legacy": true
+    },
+    "varek-D": {
+      "id": "varek-D",
+      "owner": "varek",
+      "slot": "D",
+      "name": "Représailles",
+      "cost": 1,
+      "copies": 1,
+      "file": "legacy/cards/varek-D.webp",
+      "reaction": true,
+      "effectFr": "70 % et gagne 1 charge de vengeance.",
+      "legacy": true
+    },
+    "varek-E": {
+      "id": "varek-E",
+      "owner": "varek",
+      "slot": "E",
+      "name": "Défi",
+      "cost": 1,
+      "copies": 1,
+      "file": "legacy/cards/varek-E.webp",
+      "reaction": false,
+      "effectFr": "provoque le prochain coup simple et gagne 160 de barrière.",
+      "legacy": true
+    },
+    "varek-F": {
+      "id": "varek-F",
+      "owner": "varek",
+      "slot": "F",
+      "name": "Riposte",
+      "cost": 2,
+      "copies": 1,
+      "file": "legacy/cards/varek-F.webp",
+      "reaction": false,
+      "effectFr": "180 %, +50 % si Varek a une barrière avant la frappe. Pose 2 saignements durant 3 activations de la cible.",
+      "legacy": true
+    },
+    "varek-G": {
+      "id": "varek-G",
+      "owner": "varek",
+      "slot": "G",
+      "name": "Brise-garde",
+      "cost": 2,
+      "copies": 1,
+      "file": "legacy/cards/varek-G.webp",
+      "reaction": false,
+      "effectFr": "160 % et retire 20 de rupture supplémentaires.",
+      "legacy": true
+    },
+    "varek-H": {
+      "id": "varek-H",
+      "owner": "varek",
+      "slot": "H",
+      "name": "Pacte funeste",
+      "cost": 3,
+      "copies": 1,
+      "file": "legacy/cards/varek-H.webp",
+      "reaction": false,
+      "effectFr": "sacrifie 15 % de ses PV actuels sans mourir et confère 240 de barrière à chaque allié vivant, Varek inclus.",
+      "legacy": true
+    },
+    "lilith-A": {
+      "id": "lilith-A",
+      "owner": "lilith",
+      "slot": "A",
+      "name": "Braise",
+      "cost": 1,
+      "copies": 2,
+      "file": "legacy/cards/lilith-A.webp",
+      "reaction": false,
+      "effectFr": "100 %.",
+      "legacy": true
+    },
+    "lilith-B": {
+      "id": "lilith-B",
+      "owner": "lilith",
+      "slot": "B",
+      "name": "Voile ardent",
+      "cost": 1,
+      "copies": 2,
+      "file": "legacy/cards/lilith-B.webp",
+      "reaction": false,
+      "effectFr": "gagne 180 de barrière et 10 d’ultime.",
+      "legacy": true
+    },
+    "lilith-C": {
+      "id": "lilith-C",
+      "owner": "lilith",
+      "slot": "C",
+      "name": "Étincelle",
+      "cost": 1,
+      "copies": 1,
+      "file": "legacy/cards/lilith-C.webp",
+      "reaction": true,
+      "effectFr": "70 %, pose 1 brûlure.",
+      "legacy": true
+    },
+    "lilith-D": {
+      "id": "lilith-D",
+      "owner": "lilith",
+      "slot": "D",
+      "name": "Ferveur",
+      "cost": 1,
+      "copies": 1,
+      "file": "legacy/cards/lilith-D.webp",
+      "reaction": true,
+      "effectFr": "le prochain coup de l'allié ciblé gagne 30 % de dégâts.",
+      "legacy": true
+    },
+    "lilith-E": {
+      "id": "lilith-E",
+      "owner": "lilith",
+      "slot": "E",
+      "name": "Morsure",
+      "cost": 1,
+      "copies": 1,
+      "file": "legacy/cards/lilith-E.webp",
+      "reaction": false,
+      "effectFr": "95 %, gagne 40 % si la cible brûle déjà.",
+      "legacy": true
+    },
+    "lilith-F": {
+      "id": "lilith-F",
+      "owner": "lilith",
+      "slot": "F",
+      "name": "Fournaise",
+      "cost": 2,
+      "copies": 1,
+      "file": "legacy/cards/lilith-F.webp",
+      "reaction": false,
+      "effectFr": "180 %, pose 2 brûlures.",
+      "legacy": true
+    },
+    "lilith-G": {
+      "id": "lilith-G",
+      "owner": "lilith",
+      "slot": "G",
+      "name": "Pluie de cendres",
+      "cost": 2,
+      "copies": 1,
+      "file": "legacy/cards/lilith-G.webp",
+      "reaction": false,
+      "effectFr": "140 % à tous les ennemis.",
+      "legacy": true
+    },
+    "lilith-H": {
+      "id": "lilith-H",
+      "owner": "lilith",
+      "slot": "H",
+      "name": "Bûcher",
+      "cost": 3,
+      "copies": 1,
+      "file": "legacy/cards/lilith-H.webp",
+      "reaction": false,
+      "effectFr": "270 %, +25 % par brûlure consommée, maximum 3.",
+      "legacy": true
+    },
+    "soren-A": {
+      "id": "soren-A",
+      "owner": "soren",
+      "slot": "A",
+      "name": "Rafale",
+      "cost": 1,
+      "copies": 2,
+      "file": "legacy/cards/soren-A.webp",
+      "reaction": false,
+      "effectFr": "100 %.",
+      "legacy": true
+    },
+    "soren-B": {
+      "id": "soren-B",
+      "owner": "soren",
+      "slot": "B",
+      "name": "Présage",
+      "cost": 1,
+      "copies": 2,
+      "file": "legacy/cards/soren-B.webp",
+      "reaction": false,
+      "effectFr": "160 de barrière à un allié et avance sa jauge de 500.",
+      "legacy": true
+    },
+    "soren-C": {
+      "id": "soren-C",
+      "owner": "soren",
+      "slot": "C",
+      "name": "Impulsion",
+      "cost": 1,
+      "copies": 1,
+      "file": "legacy/cards/soren-C.webp",
+      "reaction": true,
+      "effectFr": "avance un autre allié de 2 000. En réaction, avance le héros actif de 2 000 pour sa prochaine activation.",
+      "legacy": true
+    },
+    "soren-D": {
+      "id": "soren-D",
+      "owner": "soren",
+      "slot": "D",
+      "name": "Lame d’air",
+      "cost": 1,
+      "copies": 1,
+      "file": "legacy/cards/soren-D.webp",
+      "reaction": true,
+      "effectFr": "75 % et retire 10 de rupture supplémentaires.",
+      "legacy": true
+    },
+    "soren-E": {
+      "id": "soren-E",
+      "owner": "soren",
+      "slot": "E",
+      "name": "Contretemps",
+      "cost": 1,
+      "copies": 1,
+      "file": "legacy/cards/soren-E.webp",
+      "reaction": false,
+      "effectFr": "recule un ennemi de 1 000, minimum 0.",
+      "legacy": true
+    },
+    "soren-F": {
+      "id": "soren-F",
+      "owner": "soren",
+      "slot": "F",
+      "name": "Bourrasque",
+      "cost": 2,
+      "copies": 1,
+      "file": "legacy/cards/soren-F.webp",
+      "reaction": false,
+      "effectFr": "170 %, propage une brûlure existante à tous les autres ennemis.",
+      "legacy": true
+    },
+    "soren-G": {
+      "id": "soren-G",
+      "owner": "soren",
+      "slot": "G",
+      "name": "Conjonction",
+      "cost": 2,
+      "copies": 1,
+      "file": "legacy/cards/soren-G.webp",
+      "reaction": false,
+      "effectFr": "+35 % au prochain coup de chaque allié vivant.",
+      "legacy": true
+    },
+    "soren-H": {
+      "id": "soren-H",
+      "owner": "soren",
+      "slot": "H",
+      "name": "Fracture céleste",
+      "cost": 3,
+      "copies": 1,
+      "file": "legacy/cards/soren-H.webp",
+      "reaction": false,
+      "effectFr": "230 %, recule la cible de 2 000.",
+      "legacy": true
+    },
+    "elowen-A": {
+      "id": "elowen-A",
+      "owner": "elowen",
+      "slot": "A",
+      "name": "Épine",
+      "cost": 1,
+      "copies": 2,
+      "file": "legacy/cards/elowen-A.webp",
+      "reaction": false,
+      "effectFr": "100 %.",
+      "legacy": true
+    },
+    "elowen-B": {
+      "id": "elowen-B",
+      "owner": "elowen",
+      "slot": "B",
+      "name": "Rosée",
+      "cost": 1,
+      "copies": 2,
+      "file": "legacy/cards/elowen-B.webp",
+      "reaction": false,
+      "effectFr": "rend 240 PV à un allié.",
+      "legacy": true
+    },
+    "elowen-C": {
+      "id": "elowen-C",
+      "owner": "elowen",
+      "slot": "C",
+      "name": "Secours",
+      "cost": 1,
+      "copies": 1,
+      "file": "legacy/cards/elowen-C.webp",
+      "reaction": true,
+      "effectFr": "rend 180 PV à un allié.",
+      "legacy": true
+    },
+    "elowen-D": {
+      "id": "elowen-D",
+      "owner": "elowen",
+      "slot": "D",
+      "name": "Écorce",
+      "cost": 1,
+      "copies": 1,
+      "file": "legacy/cards/elowen-D.webp",
+      "reaction": true,
+      "effectFr": "confère 180 de barrière à un allié.",
+      "legacy": true
+    },
+    "elowen-E": {
+      "id": "elowen-E",
+      "owner": "elowen",
+      "slot": "E",
+      "name": "Ronce",
+      "cost": 1,
+      "copies": 1,
+      "file": "legacy/cards/elowen-E.webp",
+      "reaction": false,
+      "effectFr": "95 % et pose 1 graine sur la cible.",
+      "legacy": true
+    },
+    "elowen-F": {
+      "id": "elowen-F",
+      "owner": "elowen",
+      "slot": "F",
+      "name": "Floraison",
+      "cost": 2,
+      "copies": 1,
+      "file": "legacy/cards/elowen-F.webp",
+      "reaction": false,
+      "effectFr": "rend 210 PV à chaque allié vivant.",
+      "legacy": true
+    },
+    "elowen-G": {
+      "id": "elowen-G",
+      "owner": "elowen",
+      "slot": "G",
+      "name": "Racines",
+      "cost": 2,
+      "copies": 1,
+      "file": "legacy/cards/elowen-G.webp",
+      "reaction": false,
+      "effectFr": "165 %, pose une graine et retire 10 de rupture supplémentaires.",
+      "legacy": true
+    },
+    "elowen-H": {
+      "id": "elowen-H",
+      "owner": "elowen",
+      "slot": "H",
+      "name": "Refuge",
+      "cost": 3,
+      "copies": 1,
+      "file": "legacy/cards/elowen-H.webp",
+      "reaction": false,
+      "effectFr": "donne 280 de barrière à toute l’équipe et soigne chacun de 150.",
+      "legacy": true
+    }
+  },
+  "ultimates": {
+    "kael": {
+      "id": "kael-U",
+      "owner": "kael",
+      "slot": "U",
+      "name": "Colère de l’ours",
+      "file": "ultimates/kael.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 3.65,
+        "extraBreak": 35
+      },
+      "effectFr": "Ennemi · 365 % d’ATQ · rupture +35",
+      "cost": 0,
+      "copies": 0,
+      "reaction": false
+    },
+    "nyx": {
+      "id": "nyx-U",
+      "owner": "nyx",
+      "slot": "U",
+      "name": "Panthère des brumes",
+      "file": "ultimates/nyx.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 3.3,
+        "delay": 2800
+      },
+      "effectFr": "Ennemi · 330 % d’ATQ · retard de 2800",
+      "cost": 0,
+      "copies": 0,
+      "reaction": false
+    },
+    "garenne": {
+      "id": "garenne-U",
+      "owner": "garenne",
+      "slot": "U",
+      "name": "Citadelle de la dernière étoile",
+      "file": "ultimates/garenne.webp",
+      "target": "team",
+      "effects": {
+        "shield": 480
+      },
+      "effectFr": "Groupe · 480 de barrière",
+      "cost": 0,
+      "copies": 0,
+      "reaction": false
+    },
+    "solenne": {
+      "id": "solenne-U",
+      "owner": "solenne",
+      "slot": "U",
+      "name": "Midi sans ombre",
+      "file": "ultimates/solenne.webp",
+      "target": "team",
+      "effects": {
+        "shield": 360,
+        "heal": 160
+      },
+      "effectFr": "Groupe · 360 de barrière · soigne 160 PV",
+      "cost": 0,
+      "copies": 0,
+      "reaction": false
+    },
+    "esther": {
+      "id": "esther-U",
+      "owner": "esther",
+      "slot": "U",
+      "name": "Arbre des noms",
+      "file": "ultimates/esther.webp",
+      "target": "team",
+      "effects": {
+        "heal": 375,
+        "cleanse": true
+      },
+      "effectFr": "Groupe · soigne 375 PV · purge les dégâts périodiques",
+      "cost": 0,
+      "copies": 0,
+      "reaction": false
+    },
+    "carmilla": {
+      "id": "carmilla-U",
+      "owner": "carmilla",
+      "slot": "U",
+      "name": "Banquet des absents",
+      "file": "ultimates/carmilla.webp",
+      "target": "team",
+      "effects": {
+        "heal": 320,
+        "boost": 0.3
+      },
+      "effectFr": "Groupe · soigne 320 PV · prochain coup +30 %",
+      "cost": 0,
+      "copies": 0,
+      "reaction": false
+    },
+    "abel": {
+      "id": "abel-U",
+      "owner": "abel",
+      "slot": "U",
+      "name": "Oiseau mécanique",
+      "file": "ultimates/abel.webp",
+      "target": "team",
+      "effects": {
+        "boost": 0.38,
+        "change": 1500
+      },
+      "effectFr": "Groupe · avance de 1500 · prochain coup +38 %",
+      "cost": 0,
+      "copies": 0,
+      "reaction": false
+    },
+    "morrigan": {
+      "id": "morrigan-U",
+      "owner": "morrigan",
+      "slot": "U",
+      "name": "Les mille yeux",
+      "file": "ultimates/morrigan.webp",
+      "target": "enemy",
+      "effects": {
+        "hit": 1.85,
+        "area": true,
+        "delay": 2100
+      },
+      "effectFr": "Tous les ennemis · 185 % d’ATQ · retard de 2100",
+      "cost": 0,
+      "copies": 0,
+      "reaction": false
+    },
+    "varek": {
+      "id": "varek-U",
+      "owner": "varek",
+      "name": "Le dernier serment",
+      "effectFr": "Détourne la moitié des dégâts directs des alliés et survit avec au moins 1 PV.",
+      "file": "legacy/ultimates/varek.webp",
+      "legacy": true,
+      "slot": "U",
+      "cost": 0,
+      "copies": 0
+    },
+    "soren": {
+      "id": "soren-U",
+      "owner": "soren",
+      "name": "Heure suspendue",
+      "effectFr": "Avance les autres alliés de 2 500 et recule les ennemis de 2 500.",
+      "file": "legacy/ultimates/soren.webp",
+      "legacy": true,
+      "slot": "U",
+      "cost": 0,
+      "copies": 0
+    },
+    "lilith": {
+      "id": "lilith-U",
+      "owner": "lilith",
+      "name": "Soleil noir",
+      "effectFr": "320 % d’ATQ et 3 brûlures.",
+      "file": "legacy/ultimates/lilith.webp",
+      "legacy": true,
+      "slot": "U",
+      "cost": 0,
+      "copies": 0
+    },
+    "elowen": {
+      "id": "elowen-U",
+      "owner": "elowen",
+      "name": "Aube sylvestre",
+      "effectFr": "Soigne chaque allié vivant de 35 % de ses PV max et purge les dégâts périodiques.",
+      "file": "legacy/ultimates/elowen.webp",
+      "legacy": true,
+      "slot": "U",
+      "cost": 0,
+      "copies": 0
+    }
+  },
+  "decks": {
+    "kael": [
+      {
+        "id": "kaelA1",
+        "model": "kael-A"
+      },
+      {
+        "id": "kaelA2",
+        "model": "kael-A"
+      },
+      {
+        "id": "kaelB1",
+        "model": "kael-B"
+      },
+      {
+        "id": "kaelB2",
+        "model": "kael-B"
+      },
+      {
+        "id": "kaelC1",
+        "model": "kael-C"
+      },
+      {
+        "id": "kaelD1",
+        "model": "kael-D"
+      },
+      {
+        "id": "kaelE1",
+        "model": "kael-E"
+      },
+      {
+        "id": "kaelF1",
+        "model": "kael-F"
+      },
+      {
+        "id": "kaelG1",
+        "model": "kael-G"
+      },
+      {
+        "id": "kaelH1",
+        "model": "kael-H"
+      }
+    ],
+    "nyx": [
+      {
+        "id": "nyxA1",
+        "model": "nyx-A"
+      },
+      {
+        "id": "nyxA2",
+        "model": "nyx-A"
+      },
+      {
+        "id": "nyxB1",
+        "model": "nyx-B"
+      },
+      {
+        "id": "nyxB2",
+        "model": "nyx-B"
+      },
+      {
+        "id": "nyxC1",
+        "model": "nyx-C"
+      },
+      {
+        "id": "nyxD1",
+        "model": "nyx-D"
+      },
+      {
+        "id": "nyxE1",
+        "model": "nyx-E"
+      },
+      {
+        "id": "nyxF1",
+        "model": "nyx-F"
+      },
+      {
+        "id": "nyxG1",
+        "model": "nyx-G"
+      },
+      {
+        "id": "nyxH1",
+        "model": "nyx-H"
+      }
+    ],
+    "garenne": [
+      {
+        "id": "garenneA1",
+        "model": "garenne-A"
+      },
+      {
+        "id": "garenneA2",
+        "model": "garenne-A"
+      },
+      {
+        "id": "garenneB1",
+        "model": "garenne-B"
+      },
+      {
+        "id": "garenneB2",
+        "model": "garenne-B"
+      },
+      {
+        "id": "garenneC1",
+        "model": "garenne-C"
+      },
+      {
+        "id": "garenneD1",
+        "model": "garenne-D"
+      },
+      {
+        "id": "garenneE1",
+        "model": "garenne-E"
+      },
+      {
+        "id": "garenneF1",
+        "model": "garenne-F"
+      },
+      {
+        "id": "garenneG1",
+        "model": "garenne-G"
+      },
+      {
+        "id": "garenneH1",
+        "model": "garenne-H"
+      }
+    ],
+    "solenne": [
+      {
+        "id": "solenneA1",
+        "model": "solenne-A"
+      },
+      {
+        "id": "solenneA2",
+        "model": "solenne-A"
+      },
+      {
+        "id": "solenneB1",
+        "model": "solenne-B"
+      },
+      {
+        "id": "solenneB2",
+        "model": "solenne-B"
+      },
+      {
+        "id": "solenneC1",
+        "model": "solenne-C"
+      },
+      {
+        "id": "solenneD1",
+        "model": "solenne-D"
+      },
+      {
+        "id": "solenneE1",
+        "model": "solenne-E"
+      },
+      {
+        "id": "solenneF1",
+        "model": "solenne-F"
+      },
+      {
+        "id": "solenneG1",
+        "model": "solenne-G"
+      },
+      {
+        "id": "solenneH1",
+        "model": "solenne-H"
+      }
+    ],
+    "esther": [
+      {
+        "id": "estherA1",
+        "model": "esther-A"
+      },
+      {
+        "id": "estherA2",
+        "model": "esther-A"
+      },
+      {
+        "id": "estherB1",
+        "model": "esther-B"
+      },
+      {
+        "id": "estherB2",
+        "model": "esther-B"
+      },
+      {
+        "id": "estherC1",
+        "model": "esther-C"
+      },
+      {
+        "id": "estherD1",
+        "model": "esther-D"
+      },
+      {
+        "id": "estherE1",
+        "model": "esther-E"
+      },
+      {
+        "id": "estherF1",
+        "model": "esther-F"
+      },
+      {
+        "id": "estherG1",
+        "model": "esther-G"
+      },
+      {
+        "id": "estherH1",
+        "model": "esther-H"
+      }
+    ],
+    "carmilla": [
+      {
+        "id": "carmillaA1",
+        "model": "carmilla-A"
+      },
+      {
+        "id": "carmillaA2",
+        "model": "carmilla-A"
+      },
+      {
+        "id": "carmillaB1",
+        "model": "carmilla-B"
+      },
+      {
+        "id": "carmillaB2",
+        "model": "carmilla-B"
+      },
+      {
+        "id": "carmillaC1",
+        "model": "carmilla-C"
+      },
+      {
+        "id": "carmillaD1",
+        "model": "carmilla-D"
+      },
+      {
+        "id": "carmillaE1",
+        "model": "carmilla-E"
+      },
+      {
+        "id": "carmillaF1",
+        "model": "carmilla-F"
+      },
+      {
+        "id": "carmillaG1",
+        "model": "carmilla-G"
+      },
+      {
+        "id": "carmillaH1",
+        "model": "carmilla-H"
+      }
+    ],
+    "abel": [
+      {
+        "id": "abelA1",
+        "model": "abel-A"
+      },
+      {
+        "id": "abelA2",
+        "model": "abel-A"
+      },
+      {
+        "id": "abelB1",
+        "model": "abel-B"
+      },
+      {
+        "id": "abelB2",
+        "model": "abel-B"
+      },
+      {
+        "id": "abelC1",
+        "model": "abel-C"
+      },
+      {
+        "id": "abelD1",
+        "model": "abel-D"
+      },
+      {
+        "id": "abelE1",
+        "model": "abel-E"
+      },
+      {
+        "id": "abelF1",
+        "model": "abel-F"
+      },
+      {
+        "id": "abelG1",
+        "model": "abel-G"
+      },
+      {
+        "id": "abelH1",
+        "model": "abel-H"
+      }
+    ],
+    "morrigan": [
+      {
+        "id": "morriganA1",
+        "model": "morrigan-A"
+      },
+      {
+        "id": "morriganA2",
+        "model": "morrigan-A"
+      },
+      {
+        "id": "morriganB1",
+        "model": "morrigan-B"
+      },
+      {
+        "id": "morriganB2",
+        "model": "morrigan-B"
+      },
+      {
+        "id": "morriganC1",
+        "model": "morrigan-C"
+      },
+      {
+        "id": "morriganD1",
+        "model": "morrigan-D"
+      },
+      {
+        "id": "morriganE1",
+        "model": "morrigan-E"
+      },
+      {
+        "id": "morriganF1",
+        "model": "morrigan-F"
+      },
+      {
+        "id": "morriganG1",
+        "model": "morrigan-G"
+      },
+      {
+        "id": "morriganH1",
+        "model": "morrigan-H"
+      }
+    ],
+    "lilith": [
+      {
+        "id": "lilithA1",
+        "model": "lilith-A"
+      },
+      {
+        "id": "lilithA2",
+        "model": "lilith-A"
+      },
+      {
+        "id": "lilithB1",
+        "model": "lilith-B"
+      },
+      {
+        "id": "lilithB2",
+        "model": "lilith-B"
+      },
+      {
+        "id": "lilithC1",
+        "model": "lilith-C"
+      },
+      {
+        "id": "lilithD1",
+        "model": "lilith-D"
+      },
+      {
+        "id": "lilithE1",
+        "model": "lilith-E"
+      },
+      {
+        "id": "lilithF1",
+        "model": "lilith-F"
+      },
+      {
+        "id": "lilithG1",
+        "model": "lilith-G"
+      },
+      {
+        "id": "lilithH1",
+        "model": "lilith-H"
+      }
+    ],
+    "varek": [
+      {
+        "id": "varekA1",
+        "model": "varek-A"
+      },
+      {
+        "id": "varekA2",
+        "model": "varek-A"
+      },
+      {
+        "id": "varekB1",
+        "model": "varek-B"
+      },
+      {
+        "id": "varekB2",
+        "model": "varek-B"
+      },
+      {
+        "id": "varekC1",
+        "model": "varek-C"
+      },
+      {
+        "id": "varekD1",
+        "model": "varek-D"
+      },
+      {
+        "id": "varekE1",
+        "model": "varek-E"
+      },
+      {
+        "id": "varekF1",
+        "model": "varek-F"
+      },
+      {
+        "id": "varekG1",
+        "model": "varek-G"
+      },
+      {
+        "id": "varekH1",
+        "model": "varek-H"
+      }
+    ],
+    "elowen": [
+      {
+        "id": "elowenA1",
+        "model": "elowen-A"
+      },
+      {
+        "id": "elowenA2",
+        "model": "elowen-A"
+      },
+      {
+        "id": "elowenB1",
+        "model": "elowen-B"
+      },
+      {
+        "id": "elowenB2",
+        "model": "elowen-B"
+      },
+      {
+        "id": "elowenC1",
+        "model": "elowen-C"
+      },
+      {
+        "id": "elowenD1",
+        "model": "elowen-D"
+      },
+      {
+        "id": "elowenE1",
+        "model": "elowen-E"
+      },
+      {
+        "id": "elowenF1",
+        "model": "elowen-F"
+      },
+      {
+        "id": "elowenG1",
+        "model": "elowen-G"
+      },
+      {
+        "id": "elowenH1",
+        "model": "elowen-H"
+      }
+    ],
+    "soren": [
+      {
+        "id": "sorenA1",
+        "model": "soren-A"
+      },
+      {
+        "id": "sorenA2",
+        "model": "soren-A"
+      },
+      {
+        "id": "sorenB1",
+        "model": "soren-B"
+      },
+      {
+        "id": "sorenB2",
+        "model": "soren-B"
+      },
+      {
+        "id": "sorenC1",
+        "model": "soren-C"
+      },
+      {
+        "id": "sorenD1",
+        "model": "soren-D"
+      },
+      {
+        "id": "sorenE1",
+        "model": "soren-E"
+      },
+      {
+        "id": "sorenF1",
+        "model": "soren-F"
+      },
+      {
+        "id": "sorenG1",
+        "model": "soren-G"
+      },
+      {
+        "id": "sorenH1",
+        "model": "soren-H"
+      }
+    ]
+  },
+  "actors": {
+    "kael": {
+      "idle": {
+        "file": "actors/kael-idle.webp",
+        "width": 285,
+        "height": 404,
+        "originX": 0.597,
+        "originY": 0.985,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "actors/kael-windup.webp",
+        "width": 312,
+        "height": 402,
+        "originX": 0.571,
+        "originY": 0.985,
+        "heightFactor": 0.995
+      },
+      "action": {
+        "file": "actors/kael-action.webp",
+        "width": 569,
+        "height": 376,
+        "originX": 0.453,
+        "originY": 0.985,
+        "heightFactor": 0.931
+      },
+      "guard": {
+        "file": "actors/kael-guard.webp",
+        "width": 389,
+        "height": 335,
+        "originX": 0.512,
+        "originY": 0.985,
+        "heightFactor": 0.829
+      }
+    },
+    "nyx": {
+      "idle": {
+        "file": "actors/nyx-idle.webp",
+        "width": 317,
+        "height": 417,
+        "originX": 0.549,
+        "originY": 0.985,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "actors/nyx-windup.webp",
+        "width": 406,
+        "height": 379,
+        "originX": 0.497,
+        "originY": 0.985,
+        "heightFactor": 0.909
+      },
+      "action": {
+        "file": "actors/nyx-action.webp",
+        "width": 570,
+        "height": 342,
+        "originX": 0.413,
+        "originY": 0.985,
+        "heightFactor": 0.82
+      },
+      "guard": {
+        "file": "actors/nyx-guard.webp",
+        "width": 385,
+        "height": 301,
+        "originX": 0.337,
+        "originY": 0.985,
+        "heightFactor": 0.722
+      }
+    },
+    "garenne": {
+      "idle": {
+        "file": "actors/garenne-idle.webp",
+        "width": 305,
+        "height": 390,
+        "originX": 0.481,
+        "originY": 0.985,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "actors/garenne-windup.webp",
+        "width": 377,
+        "height": 393,
+        "originX": 0.615,
+        "originY": 0.985,
+        "heightFactor": 1.008
+      },
+      "action": {
+        "file": "actors/garenne-action.webp",
+        "width": 562,
+        "height": 341,
+        "originX": 0.453,
+        "originY": 0.985,
+        "heightFactor": 0.874
+      },
+      "guard": {
+        "file": "actors/garenne-guard.webp",
+        "width": 430,
+        "height": 296,
+        "originX": 0.495,
+        "originY": 0.985,
+        "heightFactor": 0.759
+      }
+    },
+    "solenne": {
+      "idle": {
+        "file": "actors/solenne-idle.webp",
+        "width": 301,
+        "height": 434,
+        "originX": 0.5,
+        "originY": 0.985,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "actors/solenne-windup.webp",
+        "width": 371,
+        "height": 419,
+        "originX": 0.615,
+        "originY": 0.985,
+        "heightFactor": 0.965
+      },
+      "action": {
+        "file": "actors/solenne-action.webp",
+        "width": 618,
+        "height": 380,
+        "originX": 0.417,
+        "originY": 0.985,
+        "heightFactor": 0.876
+      },
+      "guard": {
+        "file": "actors/solenne-guard.webp",
+        "width": 460,
+        "height": 342,
+        "originX": 0.491,
+        "originY": 0.985,
+        "heightFactor": 0.788
+      }
+    },
+    "esther": {
+      "idle": {
+        "file": "actors/esther-idle.webp",
+        "width": 303,
+        "height": 406,
+        "originX": 0.464,
+        "originY": 0.985,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "actors/esther-windup.webp",
+        "width": 332,
+        "height": 407,
+        "originX": 0.499,
+        "originY": 0.985,
+        "heightFactor": 1.002
+      },
+      "action": {
+        "file": "actors/esther-action.webp",
+        "width": 514,
+        "height": 392,
+        "originX": 0.358,
+        "originY": 0.985,
+        "heightFactor": 0.966
+      },
+      "guard": {
+        "file": "actors/esther-guard.webp",
+        "width": 413,
+        "height": 368,
+        "originX": 0.446,
+        "originY": 0.985,
+        "heightFactor": 0.906
+      }
+    },
+    "carmilla": {
+      "idle": {
+        "file": "actors/carmilla-idle.webp",
+        "width": 297,
+        "height": 442,
+        "originX": 0.507,
+        "originY": 0.985,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "actors/carmilla-windup.webp",
+        "width": 394,
+        "height": 434,
+        "originX": 0.538,
+        "originY": 0.985,
+        "heightFactor": 0.982
+      },
+      "action": {
+        "file": "actors/carmilla-action.webp",
+        "width": 557,
+        "height": 417,
+        "originX": 0.372,
+        "originY": 0.985,
+        "heightFactor": 0.943
+      },
+      "guard": {
+        "file": "actors/carmilla-guard.webp",
+        "width": 426,
+        "height": 358,
+        "originX": 0.477,
+        "originY": 0.985,
+        "heightFactor": 0.81
+      }
+    },
+    "abel": {
+      "idle": {
+        "file": "actors/abel-idle.webp",
+        "width": 315,
+        "height": 408,
+        "originX": 0.463,
+        "originY": 0.985,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "actors/abel-windup.webp",
+        "width": 352,
+        "height": 354,
+        "originX": 0.404,
+        "originY": 0.985,
+        "heightFactor": 0.868
+      },
+      "action": {
+        "file": "actors/abel-action.webp",
+        "width": 495,
+        "height": 333,
+        "originX": 0.469,
+        "originY": 0.985,
+        "heightFactor": 0.816
+      },
+      "guard": {
+        "file": "actors/abel-guard.webp",
+        "width": 392,
+        "height": 334,
+        "originX": 0.425,
+        "originY": 0.985,
+        "heightFactor": 0.819
+      }
+    },
+    "morrigan": {
+      "idle": {
+        "file": "actors/morrigan-idle.webp",
+        "width": 331,
+        "height": 410,
+        "originX": 0.402,
+        "originY": 0.985,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "actors/morrigan-windup.webp",
+        "width": 329,
+        "height": 386,
+        "originX": 0.496,
+        "originY": 0.985,
+        "heightFactor": 0.941
+      },
+      "action": {
+        "file": "actors/morrigan-action.webp",
+        "width": 532,
+        "height": 349,
+        "originX": 0.34,
+        "originY": 0.985,
+        "heightFactor": 0.851
+      },
+      "guard": {
+        "file": "actors/morrigan-guard.webp",
+        "width": 406,
+        "height": 379,
+        "originX": 0.486,
+        "originY": 0.985,
+        "heightFactor": 0.924
+      }
+    },
+    "invocateur": {
+      "idle": {
+        "file": "actors/invocateur-idle.webp",
+        "width": 479,
+        "height": 435,
+        "originX": 0.516,
+        "originY": 0.985,
+        "heightFactor": 1
+      },
+      "windup": {
+        "file": "actors/invocateur-windup.webp",
+        "width": 696,
+        "height": 428,
+        "originX": 0.585,
+        "originY": 0.985,
+        "heightFactor": 0.984
+      },
+      "action": {
+        "file": "actors/invocateur-action.webp",
+        "width": 880,
+        "height": 418,
+        "originX": 0.665,
+        "originY": 0.985,
+        "heightFactor": 0.961
+      },
+      "guard": {
+        "file": "actors/invocateur-guard.webp",
+        "width": 631,
+        "height": 438,
+        "originX": 0.519,
+        "originY": 0.985,
+        "heightFactor": 1.007
+      }
+    },
+    "lilith": {
+      "idle": {
+        "file": "actors/lilith-idle.webp",
+        "width": 350,
+        "height": 493,
+        "originX": 0.5,
+        "originY": 0.985,
+        "heightFactor": 1,
+        "previewOnly": true
+      }
+    },
+    "varek": {
+      "idle": {
+        "file": "actors/varek-idle.webp",
+        "width": 350,
+        "height": 304,
+        "originX": 0.5,
+        "originY": 0.985,
+        "heightFactor": 1,
+        "previewOnly": true
+      }
+    },
+    "elowen": {
+      "idle": {
+        "file": "actors/elowen-idle.webp",
+        "width": 297,
+        "height": 537,
+        "originX": 0.5,
+        "originY": 0.985,
+        "heightFactor": 1,
+        "previewOnly": true
+      }
+    },
+    "soren": {
+      "idle": {
+        "file": "actors/soren-idle.webp",
+        "width": 350,
+        "height": 523,
+        "originX": 0.5,
+        "originY": 0.985,
+        "heightFactor": 1,
+        "previewOnly": true
+      }
+    }
+  },
+  "sigils": {
+    "dps": {
+      "name": "DPS",
+      "file": "sigils/dps.webp"
+    },
+    "tank": {
+      "name": "Tank",
+      "file": "sigils/tank.webp"
+    },
+    "soin": {
+      "name": "Soin",
+      "file": "sigils/soin.webp"
+    },
+    "support": {
+      "name": "Support",
+      "file": "sigils/support.webp"
+    },
+    "feu": {
+      "name": "Feu",
+      "file": "sigils/feu.webp"
+    },
+    "vent": {
+      "name": "Vent",
+      "file": "sigils/vent.webp"
+    },
+    "nature": {
+      "name": "Nature",
+      "file": "sigils/nature.webp"
+    },
+    "lumiere": {
+      "name": "Lumière",
+      "file": "sigils/lumiere.webp"
+    },
+    "tenebres": {
+      "name": "Ténèbres",
+      "file": "sigils/tenebres.webp"
+    },
+    "foudre": {
+      "name": "Foudre",
+      "file": "sigils/foudre.webp"
+    },
+    "assassin": {
+      "name": "Assassin",
+      "file": "sigils/assassin.webp"
+    },
+    "berserker": {
+      "name": "Berserker",
+      "file": "sigils/berserker.webp"
+    },
+    "gardienne": {
+      "name": "Gardienne",
+      "file": "sigils/gardienne.webp"
+    },
+    "paladine": {
+      "name": "Paladine",
+      "file": "sigils/paladine.webp"
+    },
+    "pretresse": {
+      "name": "Prêtresse",
+      "file": "sigils/pretresse.webp"
+    },
+    "hemomancienne": {
+      "name": "Hémomancienne",
+      "file": "sigils/hemomancienne.webp"
+    },
+    "invocateur": {
+      "name": "Invocateur",
+      "file": "sigils/invocateur.webp"
+    },
+    "occultiste": {
+      "name": "Occultiste",
+      "file": "sigils/occultiste.webp"
+    },
+    "choeur": {
+      "name": "Chœur",
+      "file": "sigils/choeur.webp"
+    },
+    "bastion": {
+      "name": "Bastion",
+      "file": "sigils/bastion.webp"
+    }
+  },
+  "fx": {
+    "rare": {
+      "name": "Rare",
+      "file": "fx/rare.webp"
+    },
+    "epique": {
+      "name": "Épique",
+      "file": "fx/epique.webp"
+    },
+    "legendaire": {
+      "name": "Légendaire",
+      "file": "fx/legendaire.webp"
+    },
+    "mythique": {
+      "name": "Mythique",
+      "file": "fx/mythique.webp"
+    },
+    "rare-flash": {
+      "name": "Éclat rare",
+      "file": "fx/rare-flash.webp"
+    },
+    "epique-flash": {
+      "name": "Éclat épique",
+      "file": "fx/epique-flash.webp"
+    },
+    "legendaire-flash": {
+      "name": "Éclat légendaire",
+      "file": "fx/legendaire-flash.webp"
+    },
+    "mythique-flash": {
+      "name": "Éclat mythique",
+      "file": "fx/mythique-flash.webp"
+    }
+  },
+  "backgrounds": {
+    "cour": {
+      "name": "Cour d’entraînement",
+      "file": "scenes/cour.webp"
+    },
+    "astres": {
+      "name": "Observatoire astral",
+      "file": "scenes/astres.webp"
+    }
+  },
+  "audio": {
+    "cour": {
+      "name": "Cour du matin",
+      "file": "audio/cour.mp3"
+    },
+    "invocation": {
+      "name": "Le premier appel",
+      "file": "audio/invocation.mp3"
+    },
+    "selection": {
+      "name": "Choisir",
+      "file": "audio/selection.mp3"
+    },
+    "placer": {
+      "name": "Placer",
+      "file": "audio/placer.mp3"
+    },
+    "ouverture": {
+      "name": "Ouverture",
+      "file": "audio/ouverture.mp3"
+    },
+    "rare": {
+      "name": "Rare",
+      "file": "audio/rare.mp3"
+    },
+    "epique": {
+      "name": "Épique",
+      "file": "audio/epique.mp3"
+    },
+    "legendaire": {
+      "name": "Légendaire",
+      "file": "audio/legendaire.mp3"
+    },
+    "mythique": {
+      "name": "Mythique",
+      "file": "audio/mythique.mp3"
+    },
+    "doublon": {
+      "name": "Doublon",
+      "file": "audio/doublon.mp3"
+    }
+  },
+  "font": "fonts/cormorant.ttf",
+  "rarities": [
+    {
+      "stars": 3,
+      "name": "Rare",
+      "chance": 60,
+      "fragments": 10,
+      "fx": "rare"
+    },
+    {
+      "stars": 4,
+      "name": "Épique",
+      "chance": 28,
+      "fragments": 20,
+      "fx": "epique"
+    },
+    {
+      "stars": 5,
+      "name": "Légendaire",
+      "chance": 10,
+      "fragments": 40,
+      "fx": "legendaire"
+    },
+    {
+      "stars": 6,
+      "name": "Mythique",
+      "chance": 2,
+      "fragments": 80,
+      "fx": "mythique"
+    }
+  ],
+  "invocation": {
+    "intro": 10,
+    "rerolls": 3,
+    "pity5": 30,
+    "pity6": 80,
+    "shardsPerTicket": 100,
+    "guaranteedRoles": [
+      "Tank",
+      "DPS",
+      "Soin",
+      "Support"
+    ],
+    "guaranteedRarity": 5
+  },
+  "synergy": {
+    "role": {
+      "stat": "atkRate",
+      "levels": [
+        0.05,
+        0.09,
+        0.12
+      ]
+    },
+    "faction": {
+      "stat": "shield",
+      "levels": [
+        60,
+        100,
+        150
+      ]
+    },
+    "element": {
+      "stat": "charge",
+      "levels": [
+        5,
+        10,
+        15
+      ]
+    }
+  },
+  "enemies": {
+    "invocateur": {
+      "name": "Invocateur des noyés",
+      "max": 1030,
+      "def": 90,
+      "speed": 90,
+      "weak": [
+        "Vent",
+        "Feu"
+      ],
+      "artOnly": true
+    }
+  }
+}
