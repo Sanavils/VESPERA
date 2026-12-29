@@ -51,20 +51,8 @@ export function Portrait({ id }: { id: Id }) {
   return <img draggable="false" className="portrait" src={art.actors[id].portrait} alt="" />
 }
 export function Spell({ card }: { card: Card }) {
-  const image =
-    art.cards[card.owner + '-' + card.slot] ??
-    (card.slot === 'U' && art.hasPack ? art.actors[card.owner].portrait : undefined)
-  if (image) return <div className="spell individual" style={{ backgroundImage: 'url(' + image + ')' }} />
-  const n = card.art
-  return (
-    <div
-      className="spell"
-      style={{
-        backgroundImage: 'url(' + art.atlas + ')',
-        backgroundPosition: ((n % 4) * 100) / 3 + '% ' + (Math.floor(n / 4) * 100) / 3 + '%',
-      }}
-    />
-  )
+  const image = card.slot === 'U' ? art.actors[card.owner].portrait : art.card(`${card.owner}-${card.slot}`)
+  return <div className="spell" style={{ backgroundImage: 'url(' + image + ')' }} />
 }
 export function Ring({ progress = 100 }: { progress?: number }) {
   return (
@@ -94,7 +82,6 @@ export function Ring({ progress = 100 }: { progress?: number }) {
 export function Icon({ name }: { name: string }) {
   if (art.icons[name]) return <img draggable="false" alt="" className="icon" src={art.icons[name]} />
   const paths: Record<string, string> = {
-    sword: 'M5 26L12 19M5 15L17 27M9 19L23 4 29 3 28 9 13 23M4 25L6 27',
     shield: 'M16 3L28 7V14Q27 24 16 29Q5 24 4 14V7ZM16 4V28',
     cards: 'M6 22L2 6 17 2 18 6 M10 26L7 6 23 4 24 8 M13 10L27 8 30 27 15 29ZM21 13L25 18 22 24 18 19Z',
     discard: 'M3 9L24 5 29 25 8 29ZM9 13L23 20M12 23L20 10',

@@ -23,7 +23,7 @@ let levels = readLevels()
 let music: HTMLAudioElement | undefined
 let context: AudioContext | undefined
 let effects: GainNode | undefined
-const samples = new Map<Sound, AudioBuffer>()
+const samples = new Map<Sound, Promise<AudioBuffer | undefined>>()
 function update() {
   const volume = levels.mute ? 0 : levels.master / 100
   if (music) music.volume = (volume * levels.music) / 100
@@ -49,12 +49,16 @@ function unlock() {
       effects.connect(ctx.destination)
       for (const type of ['card', 'hit', 'shield'] as const) {
         const src = art.audio[type]
-        if (src)
-          void fetch(src)
+        samples.set(
+          type,
+          fetch(src)
             .then((r) => r.arrayBuffer())
             .then((raw) => ctx.decodeAudioData(raw))
-            .then((data) => samples.set(type, data))
-            .catch(() => console.warn('Son indisponible', type))
+            .catch(() => {
+              console.warn('Son indisponible', type)
+              return undefined
+            }),
+        )
       }
     } catch {
       /* Le jeu reste utilisable sans périphérique sonore. */
@@ -82,37 +86,16 @@ export function useGameSound() {
     }
   }, [])
 }
-// Bruitages de secours pour le prototype sans le pack. Aucune piste musicale synthétique.
-function transient(ctx: AudioContext, out: GainNode, type: Sound, volume: number, pitch: number) {
-  const seconds = { card: 0.12, hit: 0.31, shield: 0.64 }[type]
-  const sample = ctx.createBuffer(1, Math.floor(ctx.sampleRate * seconds), ctx.sampleRate)
-  const data = sample.getChannelData(0)
-  let low = 0,
-    previous = 0
-  for (let i = 0; i < data.length; i++) {
-    const t = i / ctx.sampleRate,
-      noise = Math.random() * 2 - 1
-    low += 0.12 * (noise - low)
-    const wave =
-      type === 'shield'
-        ? (0.12 * Math.sin(5281 * t) + 0.06 * Math.sin(8610 * t) + 0.16 * low) * Math.exp(-8 * t)
-        : type === 'hit'
-          ? (0.81 * low + 0.59 * Math.sin(500 * t + 10 * (1 - Math.exp(-77 * t)))) * Math.exp(-16 * t) +
-            0.46 * noise * Math.exp(-62 * t)
-          : (low - previous) * Math.sin((Math.PI * t) / seconds) ** 2 + 0.13 * noise * Math.exp(-90 * t)
-    previous = low
-    data[i] = wave * Math.min(1, t * 1200, (seconds - t) * 200) * volume
-  }
-  const node = ctx.createBufferSource()
-  node.buffer = sample
-  node.playbackRate.value = pitch
-  node.connect(out)
-  node.start()
-}
-export function playSound(type: Sound, volume = 1, pitch = 1) {
-  const buffer = samples.get(type)
+let lastCard = -Infinity
+export async function playSound(type: Sound, volume = 1, pitch = 1) {
+  const buffer = await samples.get(type)
   if (levels.mute || !context || !effects || document.hidden) return
-  if (!buffer) return transient(context, effects, type, volume, pitch)
+  if (!buffer) return
+  if (type === 'card') {
+    const now = performance.now()
+    if (now - lastCard < 132) return
+    lastCard = now
+  }
   const source = context.createBufferSource(),
     gain = context.createGain()
   source.buffer = buffer

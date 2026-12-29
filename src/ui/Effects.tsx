@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef } from 'react'
-import { layout, art, type SceneId } from '../data/art.ts'
+import { layout, art, scene, type SceneId } from '../data/art.ts'
 import { heroes, type Id } from '../data/units.ts'
 import type { Shot } from './sequence.ts'
 import { Star, css } from './Ornaments.tsx'
@@ -44,12 +44,9 @@ export function Cinematic({ shot }: { shot: Shot }) {
   return (
     <div className={'cinematic ' + hero} style={css({ '--accent': heroes[hero].color })}>
       <div className="cut">
-        <img
-          className={art.hasPack ? '' : 'close-sprite'}
-          src={art.hasPack ? art.actors[hero].portrait : art.actors[hero].poses.idle.src}
-          alt=""
-        />
+        <img src={art.actors[hero].portrait} alt="" />
         <i />
+        <span className="edge-light" />
       </div>
       <div className="signature">
         <div>
@@ -64,11 +61,11 @@ export function Cinematic({ shot }: { shot: Shot }) {
   )
 }
 function center(id: Id) {
-  return { x: layout[id].x, y: id === 'roi' ? 317 : 407 }
+  return { x: layout[id].x, y: scene.ground - layout[id].height * 0.51 }
 }
 function draw(ctx: CanvasRenderingContext2D, s: Shot, t: number) {
   const { frame: f, style } = s
-  const src = center(f.source),
+  const src = f.kind === 'ultimate' ? { x: 704, y: scene.ground - 150 } : center(f.source),
     ult = f.kind === 'ultimate',
     knight = style === 'blade',
     royal = style === 'royal'
@@ -121,8 +118,8 @@ function draw(ctx: CanvasRenderingContext2D, s: Shot, t: number) {
   }
   const fade = 1 - strike ** 2
   if (ult) {
-    const x = f.source === 'varek' ? 590 : src.x,
-      y = 527
+    const x = src.x,
+      y = scene.ground - 10
     const spread = clamp(t * 4) * fade
     for (let i = 0; i < 5; i++) {
       const r = (185 + i * 29) * spread
@@ -135,8 +132,8 @@ function draw(ctx: CanvasRenderingContext2D, s: Shot, t: number) {
     if (f.source === 'varek') {
       for (let i = 0; i < 4; i++)
         arc(
-          464,
-          518,
+          555,
+          scene.ground - 10,
           390 * spread,
           280 * spread,
           (i - 1.5) * 0.11,
@@ -146,20 +143,20 @@ function draw(ctx: CanvasRenderingContext2D, s: Shot, t: number) {
           2,
           i % 2 ? '#ffc278' : color,
         )
-      glow(626, 518, 138, color, spread * 0.41)
+      glow(626, scene.ground - 10, 138, color, spread * 0.41)
     } else if (f.source === 'lilith') {
       const r = 96 * spread
-      glow(1090, 200, r * 1.65, color, spread)
+      glow(987, 202, r * 1.65, color, spread)
       ctx.globalCompositeOperation = 'source-over'
       ctx.fillStyle = '#160b29'
       ctx.globalAlpha = spread
       ctx.beginPath()
-      ctx.arc(1090, 200, r, 0, tau)
+      ctx.arc(987, 202, r, 0, tau)
       ctx.fill()
       ctx.globalCompositeOperation = 'lighter'
       for (let i = 0; i < 3; i++)
-        arc(1090, 200, r + i * 3, r + i * 3, 0, t * 6 + i, 6 + t * 6 + i, fade, 2, '#ff9348')
-      motes(1090, 200, 100, 255, strike)
+        arc(987, 202, r + i * 3, r + i * 3, 0, t * 6 + i, 6 + t * 6 + i, fade, 2, '#ff9348')
+      motes(987, 202, 100, 255, strike)
     } else if (f.source === 'soren') {
       for (let i = 0; i < 6; i++)
         arc(
@@ -180,9 +177,9 @@ function draw(ctx: CanvasRenderingContext2D, s: Shot, t: number) {
       }
     } else {
       for (let i = 0; i < 12; i++)
-        arc(394, 425, 191 * spread, 47 * spread, (i * Math.PI) / 12 + t * 0.5, 0, tau, 0.75 * fade, 2)
+        arc(680, 406, 191 * spread, 47 * spread, (i * Math.PI) / 12 + t * 0.5, 0, tau, 0.75 * fade, 2)
       for (let i = 0; i < 44; i++)
-        glow(60 + ((i * 77) % 696), 525 - ((t * 470 + i * 61) % 400), 8, color, spread)
+        glow(60 + ((i * 77) % 696), scene.ground - 10 - ((t * 470 + i * 61) % 400), 8, color, spread)
     }
   }
   const origin = { x: src.x + (royal ? -105 : 56), y: src.y - 38 }
@@ -192,7 +189,7 @@ function draw(ctx: CanvasRenderingContext2D, s: Shot, t: number) {
   }
   const targets = f.affected.length ? f.affected : [f.source]
   for (const id of targets) {
-    const { x, y } = center(id)
+    const { x, y } = ult && id === f.source ? src : center(id)
     if (flight > 0 && !strike && ['fire', 'wind', 'thorn', 'royal'].includes(style)) {
       const direction = royal ? -1 : 1
       for (let k = 16; k >= 0; k--) {
@@ -216,15 +213,24 @@ function draw(ctx: CanvasRenderingContext2D, s: Shot, t: number) {
     glow(x, y, 114 * strength, color, power * 0.56)
     motes(x, y, heavy ? 69 : 37, 174 * strength, p)
     if (style === 'ward') {
-      arc(x, 410, 96, 131, 0, 0, tau, fade, 2.4, '#ffce87')
+      arc(x, y, 96, 131, 0, 0, tau, fade, 2.4, '#ffce87')
       for (let i = 0; i < 4; i++)
-        arc(x, 410, 100, 130, Math.sin(t * 7 + i) * 0.7, t * 7 + i, t * 7 + i + 4, fade * 0.9, 1.5)
-      glow(x, 518, 97, '#ffcc6c', fade * 0.6)
+        arc(x, y, 100, 130, Math.sin(t * 7 + i) * 0.7, t * 7 + i, t * 7 + i + 4, fade * 0.9, 1.5)
+      glow(x, scene.ground - 10, 97, '#ffcc6c', fade * 0.6)
     } else if (style === 'heal' || style === 'aura') {
       for (let i = 0; i < 5; i++)
-        arc(x, 520 - ((i * 35 + p * 110) % 215), 80, 17, 0, t * 9 + i, t * 9 + i + 4, fade * 0.8)
+        arc(
+          x,
+          scene.ground - 10 - ((i * 35 + p * 110) % 215),
+          80,
+          17,
+          0,
+          t * 9 + i,
+          t * 9 + i + 4,
+          fade * 0.8,
+        )
       for (let i = 0; i < 14; i++)
-        glow(x + Math.sin(i * 42) * 65, 515 - ((i * 16 + p * 193) % 235), 9, color, fade)
+        glow(x + Math.sin(i * 42) * 65, scene.ground - 10 - ((i * 16 + p * 193) % 235), 9, color, fade)
     } else {
       for (let j = 0; j < 3; j++)
         arc(x, y, (90 + p * 96) * strength, (90 + p * 96) * strength, t * 7 + j * 2, 0, 1.53, power * 1.2, 3)

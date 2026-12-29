@@ -68,7 +68,17 @@ export function Intent({ b }: { b: Battle }) {
   const hits = Object.entries(move.direct) as [Hero, number][]
   return (
     <div tabIndex={0} className={'intent panel ' + (move.skipped ? 'broken' : '')}>
-      <Icon name={move.skipped ? 'shield' : 'sword'} />
+      <Icon
+        name={
+          move.skipped
+            ? 'shield'
+            : move.scope === 'single'
+              ? 'sword'
+              : move.scope === 'all'
+                ? 'boss'
+                : 'combat'
+        }
+      />
       <div>
         <strong>{move.name}</strong>
         <div className="attackLine">
@@ -176,7 +186,9 @@ export function Stage({
         const hit = frame?.affected.includes(id),
           source = shot?.frame.source === id && !['status', 'break', 'pass'].includes(shot.style)
         const guard =
-          hit && ((!!before && (before.hp > a.hp || before.shield !== a.shield)) || shot?.style === 'ward')
+          shot?.phase !== 'return' &&
+          hit &&
+          ((!!before && (before.hp > a.hp || before.shield !== a.shield)) || shot?.style === 'ward')
         const pose =
           !a.hp || guard
             ? 'guard'
@@ -210,6 +222,7 @@ export function Stage({
             ].join(' ')}
             style={css({
               left: pos.x,
+              '--focus': 704 - pos.x + 'px',
               '--x': sprite.left + 'px',
               '--bottom': sprite.bottom + 'px',
               '--sprite': sprite.height + 'px',

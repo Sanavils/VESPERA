@@ -296,7 +296,7 @@ img {
 /* Scène et barres */
 .unit {
   position: absolute;
-  bottom: 326px;
+  bottom: calc(864px - var(--ground));
   width: 154px;
   margin-left: -77px;
   height: var(--height);
@@ -306,7 +306,6 @@ img {
 .unit.boss {
   width: 530px;
   margin-left: -265px;
-  bottom: 341px;
   z-index: 1;
 }
 .figure,
@@ -389,14 +388,14 @@ img {
   filter: grayscale(1);
 }
 .bars {
-  top: calc(100% + 15px);
+  top: calc(100% + 9px);
   width: 130px;
   transform: translateX(-50%);
   text-align: center;
   pointer-events: auto;
 }
 .boss .bars {
-  top: calc(100% + 5px);
+  top: calc(100% - 13px);
   width: 430px;
 }
 .meter {
@@ -630,7 +629,8 @@ b.violet {
   color: #ffd084;
 }
 .spell {
-  background-size: 400% 400%;
+  background-size: cover;
+  background-position:center;
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }
@@ -644,9 +644,7 @@ b.violet {
   mask-image: linear-gradient(transparent, black 16%, black 92%, transparent);
   border-radius: 16px;
 }
-.card .spell {
-  background-size: 465% 400%;
-}
+
 .gem {
   position: absolute;
   top: 2px;
@@ -720,7 +718,7 @@ b.violet {
 }
 .card:is(.lift, .chosen, :focus-visible) {
   z-index: 5;
-  transform: translateY(-10px) scale(1.06);
+  transform: translateY(-5px) scale(1.045);
 }
 .card:is(.lift, .chosen, :focus-visible) .cardFace {
   transform: translateY(0);

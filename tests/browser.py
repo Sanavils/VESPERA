@@ -1,4 +1,7 @@
 """Contrôle du livrable hors ligne avec Chromium et Playwright Python."""
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from functools import partial
+from threading import Thread
 from pathlib import Path
 from shutil import which
 import json
@@ -6,25 +9,53 @@ import json
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
-url = "http://localhost/VESPERA.html"
+handler = partial(SimpleHTTPRequestHandler, directory=root / "dist")
 matches = json.loads((root / "tests/matches.json").read_text())
 errors = []
 
 
 def local(route):
     if route.request.url == url:
-        route.fulfill(path=root / "dist/VESPERA.html", content_type="text/html; charset=utf-8")
+        route.continue_()
     else:
         errors.append(route.request.url)
         route.abort()
 
 
-with sync_playwright() as pw:
+# Le serveur de test ne fournit que le fichier autonome, sans transfert Base64 via Playwright.
+with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
+    url = f"http://127.0.0.1:{server.server_port}/VESPERA.html"
+    Thread(target=server.serve_forever, daemon=True).start()
     browser = pw.chromium.launch(executable_path=which("chromium"))
     page = browser.new_page()
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.route("**/*", local)
+    page.add_init_script("""
+        window.samples = new Set()
+        const start = AudioBufferSourceNode.prototype.start
+        AudioBufferSourceNode.prototype.start = function(...args) {
+            samples.add(this.buffer)
+            return start.apply(this, args)
+        }
+        const play = HTMLMediaElement.prototype.play
+        HTMLMediaElement.prototype.play = function(...args) {
+            window.track = this
+            return play.apply(this, args)
+        }
+    """)
     page.goto(url, wait_until="networkidle")
+    page.context.set_offline(True)
+    for _ in range(2):
+        page.keyboard.press("1")
+        page.locator(".chosen").wait_for()
+        page.keyboard.press("Enter")
+        page.wait_for_selector("main.busy", state="attached")
+        page.wait_for_selector("main:not(.busy)", state="attached")
+    page.wait_for_function("window.track?.currentTime > 0 && !track.paused && samples.size === 3")
+    print("Musique et trois bruitages hors connexion OK", flush=True)
+    page.context.set_offline(False)
+    page.evaluate("localStorage.clear()")
+    page.reload(wait_until="networkidle")
     for width, height in [(1920, 1080), (2560, 1440), (3840, 2160), (1366, 768)]:
         page.set_viewport_size(dict(width=width, height=height))
         page.wait_for_timeout(450)
@@ -81,3 +112,4 @@ with sync_playwright() as pw:
     assert page.locator(".card").count() == 6
     assert not errors, errors
     browser.close()
+    server.shutdown()

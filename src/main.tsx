@@ -1,4 +1,3 @@
-import { PackImport } from './ui/PackImport.tsx'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/cinzel/latin-600.css'
@@ -11,7 +10,7 @@ import { present, type Shot } from './ui/sequence.ts'
 import { Cinematic, Effects, Atmosphere } from './ui/Effects.tsx'
 import { cards, ultimate, type Card } from './data/cards.ts'
 import { heroes, units, type Id } from './data/units.ts'
-import { art, prepareSprites } from './data/art.ts'
+import { art, scene, prepareSprites } from './data/art.ts'
 import { preview, resolve, start } from './engine/combat.ts'
 import { blocked, targets, timeline, type Battle } from './engine/state.ts'
 import { Hand, Detail, targetName } from './ui/Hand.tsx'
@@ -203,7 +202,6 @@ function App() {
         <input type="checkbox" checked={reduced} onChange={() => setReduced(!reduced)} /> Mouvements réduits
       </label>
       <Mixer />
-      <PackImport />
     </div>
   )
   const replay = (
@@ -259,15 +257,7 @@ function App() {
     >
       <div className="brand">
         <div className="logo">
-          {art.logo ? (
-            <img src={art.logo} alt="Vespera" draggable="false" />
-          ) : (
-            <>
-              <Star size={30} />
-              Vespera
-              <Star size={30} />
-            </>
-          )}
+          <img src={art.logo} alt="Vespera" draggable="false" />
         </div>
         <div className="counters">
           <button onClick={() => inspect('log')} title="Journal de combat">
@@ -305,9 +295,9 @@ function App() {
       </div>
       <Intent b={visible} />
       <div className="world">
-        <div className="camera">
-          <div className="landscape" style={{ backgroundImage: 'url(' + art.scenes[art.scene] + ')' }} />
-          <Atmosphere scene={art.scene} />
+        <div className="camera" style={css({ '--ground': scene.ground + 'px' })}>
+          <div className="landscape" style={{ backgroundImage: 'url(' + scene.backdrop + ')' }} />
+          <Atmosphere scene={scene.id} />
           <Stage
             b={visible}
             projected={forecast}

@@ -44,6 +44,11 @@ export function Detail({ b, c, aim, expand = false }: { b: Battle; c: Card; aim?
           )}
           {c.text}
         </div>
+        {!expand && !!normal?.hit && (
+          <div className="battle-values">
+            Critique {crit?.hit} · Rupture −{b.armor - normal.state.armor}
+          </div>
+        )}
         {!!normal?.echo && <div className="cyan">Vent · +{normal.echo} dégâts de brûlure</div>}
         {!!normal?.counter && <div>Contre-attaque · {normal.counter}</div>}
         {c.condition && (

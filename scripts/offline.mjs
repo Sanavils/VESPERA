@@ -1,6 +1,6 @@
 // Conserve une seule copie de chaque ressource, y compris les poses réutilisées.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { validatePack } from '../src/data/pack.ts'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { combatFiles } from '../src/data/pack.ts'
 const html = readFileSync('dist/index.html', 'utf8')
 function inline(file) {
   const ext = file.split('.').pop().toLowerCase()
@@ -19,15 +19,13 @@ const licences = ['react', 'react-dom', 'scheduler', '@fontsource/alegreya', '@f
   .map((name) => name + '\n' + readFileSync('node_modules/' + name + '/LICENSE', 'utf8'))
   .join('\n')
 const file = 'dist/vespera/manifest.json'
-let embedded = ''
-if (existsSync(file)) {
-  const manifest = JSON.parse(readFileSync(file, 'utf8'))
-  const { files } = validatePack(manifest)
-  const resources = {}
-  for (const path of new Set(files.values())) resources[path] = inline('/vespera/' + path)
-  const json = JSON.stringify({ manifest, resources }).replaceAll('<', '\\u003c')
-  embedded = '<script type="application/json" id="vespera-pack">' + json + '</script>'
-}
+
+const manifest = JSON.parse(readFileSync(file, 'utf8'))
+const files = combatFiles(manifest)
+const resources = {}
+for (const path of files) resources[path] = inline('/vespera/' + path)
+const json = JSON.stringify({ manifest, resources }).replaceAll('<', '\\u003c')
+const embedded = '<script type="application/json" id="vespera-pack">' + json + '</script>'
 const page = html
   .replace(
     /<link rel="stylesheet"[^>]+href="([^"]+)"[^>]*>/,
@@ -41,9 +39,7 @@ const page = html
     (_, path) =>
       embedded +
       '<script id="vespera-app" type="module">' +
-      readFileSync('dist' + path, 'utf8')
-        .replace(/\/art\/[\w-]+\.(?:png|webp)/g, embedded ? '' : inline)
-        .replaceAll('</script', '<\\/script') +
+      readFileSync('dist' + path, 'utf8').replaceAll('</script', '<\\/script') +
       '</script>',
   )
   .replace(

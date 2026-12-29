@@ -1,9 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs'
-const file = 'public/vespera/manifest.json'
-export default {
-  define: {
-    'import.meta.env.VESPERA_MANIFEST': existsSync(file)
-      ? JSON.stringify(JSON.parse(readFileSync(file, 'utf8')))
-      : 'null',
-  },
-}
+import { readFileSync } from 'node:fs'
+import { combatFiles } from './src/data/pack.ts'
+
+const manifest = JSON.parse(readFileSync('public/vespera/manifest.json', 'utf8'))
+combatFiles(manifest)
+export default { define: { 'import.meta.env.VESPERA_MANIFEST': JSON.stringify(manifest) } }
