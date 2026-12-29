@@ -1,13 +1,18 @@
+import { PackImport } from './ui/PackImport.tsx'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/cinzel/latin-600.css'
 import '@fontsource/alegreya/latin-500.css'
 import '@fontsource/alegreya/latin-700.css'
 import './ui/style.css'
+import './ui/motion.css'
+import { Mixer, useGameSound, playSound } from './ui/Audio.tsx'
+import { present, type Shot } from './ui/sequence.ts'
+import { Cinematic, Effects, Atmosphere } from './ui/Effects.tsx'
 import { cards, ultimate, type Card } from './data/cards.ts'
 import { heroes, units, type Id } from './data/units.ts'
-import { art } from './data/art.ts'
-import { preview, resolve, start, type Frame } from './engine/combat.ts'
+import { art, prepareSprites } from './data/art.ts'
+import { preview, resolve, start } from './engine/combat.ts'
 import { blocked, targets, timeline, type Battle } from './engine/state.ts'
 import { Hand, Detail, targetName } from './ui/Hand.tsx'
 import { Intent, Stage, UnitInfo } from './ui/Stage.tsx'
@@ -37,7 +42,12 @@ function time(ms: number) {
   return Math.floor(seconds / 60) + ' min ' + String(seconds % 60).padStart(2, '0') + ' s'
 }
 function App() {
+  useGameSound()
+
   const [loaded] = useState(initial)
+  useEffect(() => {
+    prepareSprites(Object.keys(loaded.b.actors) as Id[])
+  }, [loaded])
   const [b, setB] = useState(loaded.b),
     [speed, setSpeed] = useState(loaded.speed),
     [reduced, setReduced] = useState(loaded.reduced)
@@ -46,15 +56,16 @@ function App() {
     [hover, setHover] = useState<Card>(),
     [aim, setAim] = useState<Id>()
   const [dialog, open] = useState<Dialog>(),
-    [frame, setFrame] = useState<Frame>(),
-    [previous, setPrevious] = useState<Battle>()
+    [shot, setShot] = useState<Shot>()
+  const frame = shot?.frame
+  const landed = shot?.phase === 'impact' || shot?.phase === 'return'
   const locked = useRef(false),
     timer = useRef<number>(0),
     since = useRef(Date.now())
   const dragging = useRef<Card | undefined>(undefined)
   const [notice, setNotice] = useState('')
   const toast = useRef<number>(0)
-  const visible = frame?.state ?? b
+  const visible = shot ? (landed ? shot.frame.state : shot.before) : b
   const over = selected ?? hover
   const legal = selected ? targets(b, selected) : []
   const showing = over && !blocked(b, over) ? over : undefined
@@ -118,16 +129,13 @@ function App() {
     save(state)
     let before = b
     for (const f of frames) {
-      setPrevious(before)
-      setFrame(f)
-      const delay = f.kind === 'pass' ? 220 : f.kind === 'ultimate' ? 1080 : f.source === 'roi' ? 960 : 690
-      await new Promise((r) => setTimeout(r, (reduced ? Math.min(320, delay) : delay) / speed))
+      const card = action && f === frames[0] ? cards[action.cardId] : undefined
+      await present(f, before, card, speed, reduced, setShot)
       before = f.state
     }
     since.current = Date.now()
     setB(state)
-    setFrame(undefined)
-    setPrevious(undefined)
+    setShot(undefined)
     locked.current = false
   }
   function pick(c: Card) {
@@ -137,7 +145,10 @@ function App() {
       hint(heroes[c.owner].name + ' · ' + blocked(b, c))
       return
     }
-    if (selected?.id !== c.id) select(c)
+    if (selected?.id !== c.id) {
+      playSound('card', 0.45, 1.15)
+      select(c)
+    }
   }
   function choose(id: Id, c = selected) {
     if (!c || !targets(b, c).includes(id)) {
@@ -191,6 +202,8 @@ function App() {
       <label>
         <input type="checkbox" checked={reduced} onChange={() => setReduced(!reduced)} /> Mouvements réduits
       </label>
+      <Mixer />
+      <PackImport />
     </div>
   )
   const replay = (
@@ -203,10 +216,21 @@ function App() {
   const info = (id: Id) => inspect({ unit: id })
   return (
     <main
-      className={[reduced ? 'reduced' : '', frame ? 'busy ' + frame.kind : ''].join(' ')}
+      className={[
+        reduced ? 'reduced' : '',
+        shot
+          ? [
+              'busy',
+              shot.frame.kind === 'ultimate' ? 'finisher' : shot.frame.kind,
+              'fx-' + shot.style,
+              'phase-' + shot.phase,
+              shot.finishing ? 'finishing' : '',
+            ].join(' ')
+          : '',
+      ].join(' ')}
       style={css({
         transform: 'translate(-50%, -50%) scale(' + zoom + ')',
-        backgroundImage: 'url(' + art.backdrop + ')',
+        '--duration': (shot?.duration ?? 0) + 'ms',
         '--pace': 1 / speed,
         '--fx': frame && frame.source !== 'roi' ? heroes[frame.source].color : '#e4acff',
       })}
@@ -235,9 +259,15 @@ function App() {
     >
       <div className="brand">
         <div className="logo">
-          <Star size={30} />
-          Vespera
-          <Star size={30} />
+          {art.logo ? (
+            <img src={art.logo} alt="Vespera" draggable="false" />
+          ) : (
+            <>
+              <Star size={30} />
+              Vespera
+              <Star size={30} />
+            </>
+          )}
         </div>
         <div className="counters">
           <button onClick={() => inspect('log')} title="Journal de combat">
@@ -274,19 +304,29 @@ function App() {
         </button>
       </div>
       <Intent b={visible} />
-      <Stage
-        b={visible}
-        projected={forecast}
-        frame={frame}
-        previous={previous}
-        legal={legal}
-        aim={aim}
-        setAim={setAim}
-        selecting={!!selected}
-        choose={choose}
-        inspect={info}
-      />
+      <div className="world">
+        <div className="camera">
+          <div className="landscape" style={{ backgroundImage: 'url(' + art.scenes[art.scene] + ')' }} />
+          <Atmosphere scene={art.scene} />
+          <Stage
+            b={visible}
+            projected={forecast}
+            shot={shot}
+            frame={landed ? frame : undefined}
+            previous={shot?.before}
+            legal={legal}
+            aim={aim}
+            setAim={setAim}
+            selecting={!!selected}
+            choose={choose}
+            inspect={info}
+          />
+          <Effects shot={shot} reduced={reduced} />
+        </div>
+      </div>
+      {shot && <Cinematic shot={shot} />}
       <Hand
+        shot={shot}
         b={visible}
         selected={selected}
         hover={hover}
@@ -308,7 +348,7 @@ function App() {
           {targetName(b, selected)} · Annuler <kbd>Échap</kbd>
         </button>
       )}
-      {(frame || notice) && (
+      {((frame && frame.kind !== 'ultimate' && (landed || frame.kind === 'pass')) || notice) && (
         <div className="announcement panel" role="status">
           {frame?.title || notice}
         </div>

@@ -1,15 +1,17 @@
-# VESPERA · combat 0.1
+# VESPERA · combat, deuxième passe
 
-Le lot 1 est jouable du premier tour au bilan. Graine initiale 825, sauvegarde locale versionnée et relance au choix. Interface React et CSS, moteur TypeScript indépendant dans `src/engine`, données et manifeste dans `src/data`. Seules les références 01 et 02 ont été consultées. Aucune valeur de campagne.
+## État de la livraison
 
-## Lancer et vérifier
+Le moteur, les 40 cartes, les raccourcis et les sauvegardes du lot 1 sont inchangés. La scène React joue la préparation, l’action, l’impact et le retour. Les quatre ultimes ont une séquence dédiée inspirée de la référence 03. Les effets Canvas, la caméra, le mode mouvements réduits et les réglages sonores sont indépendants du calcul des tours.
 
-- Ouvrir `VESPERA.html` dans un navigateur PC. Pour développer avec Node 24, lancer `npm ci` puis `npm run dev`. La commande `npm run offline` vérifie le typage, compile et génère `dist/VESPERA.html`.
-- Clic ou 1 à 6, puis clic sur la cible. Glisser-déposer possible. Entrée valide une cible unique. U sélectionne l’ultime. Échap annule. Clic droit pour inspecter.
-- Les 17 tests de `npm test` passent. Chromium a enchaîné une victoire en 11 tours puis une défaite en 14 tours sans rechargement. Pioche, reprise, clavier, clic droit et glisser-déposer vérifiés. Captures à 1366 × 768 et 1920 × 1080, redimensionnement à 2560 × 1440 et 3840 × 2160. Test reproductible avec Chromium et Playwright Python via `python tests/browser.py` après compilation. Le navigateur Cloud bloque file://, le HTML a donc été testé via une réponse HTTP locale sans autre requête.
+**Intégration du pack à terminer.** Le transfert de Vespera-Assets-01.zip dépasse le plafond de 32 Mio. Le répertoire public/vespera, le manifeste et LIRE-MOI.md n’étaient pas présents dans le dépôt. Les visuels du lot 1 restent actifs avec trois bruitages synthétiques de secours, sans musique. Le logo, les icônes, les 20 poses, les portraits, les 32 illustrations, les trois décors et les quatre pistes du pack original restent à vérifier et à intégrer. La capture docs/combat.png montre ce rendu provisoire.
 
-## Choix et suite
+## Reprise
 
-- Les ultimes et la contre-attaque ne sont pas des cartes et ne retirent pas de rupture. Le poison, absent des attaques de ce lot, vaut provisoirement 30 par charge. Bourrasque ne peut pas propager de brûlure à un second ennemi dans ce duel.
-- Les portraits proviennent de 01. Le décor, les cinq sprites et les 16 illustrations partagées sont provisoires. Ressources définitives manquantes dans l’archive de travail du lot 1 : décor sans interface, portraits haute définition, animations dessinées des cinq combattants, couronne fissurée, illustrations individuelles des 32 modèles et des quatre ultimes, effets animés dédiés. Ressources remplaçables dans `public/art` et `src/data/art.ts`.
-- Prochain essai humain à privilégier : fréquence d’annulation du Décret, intérêt des barrières et lecture des réactions. La mise en scène spécifique des ultimes reste en deuxième passe.
+1. Récupérer le pack en plusieurs parties ou via un lien direct. Lire LIRE-MOI.md et vérifier la structure réelle de public/vespera/manifest.json, les chemins et les ancrages dans src/data/pack.ts et src/data/art.ts. Le combat cible le Bastion. Les ambiances forêt et marais sont prêtes pour les scènes suivantes.
+2. Avec Node 24, lancer `npm ci`, puis `npm run dev`. `npm run offline` produit dist/VESPERA.html. Si le manifeste est absent, Pause → Intégrer le pack permet de tenter de créer un HTML autonome local à partir du ZIP dans un navigateur récent. Ce lecteur a été validé sur un pack de contrôle uniquement.
+3. Vérifier les poses, la synchronisation, les volumes et la lisibilité avec les vrais médias puis refaire la capture. La progression reste hors périmètre.
+
+## Vérifications
+
+Les 17 tests de `npm test`, `npm run build`, `npm run offline` et `python tests/browser.py` passent. Chromium a vérifié la scène à 1366 × 768, 1920 × 1080, 2560 × 1440 et 3840 × 2160, le clavier, le glisser-déposer, les préférences audio et une victoire suivie d’une défaite sans rechargement. Les quatre cinématiques ont été déclenchées avec des jauges préparées pour le test. Le test d’import a utilisé des images de contrôle et des MP3 silencieux. Le HTML est servi en mémoire dans Chromium, qui bloque le protocole file:// dans cet environnement.

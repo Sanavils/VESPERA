@@ -55,8 +55,14 @@ with sync_playwright() as pw:
     page.wait_for_selector("main:not(.busy)", state="attached")
     assert page.locator(".card").count() == 4
     page.locator('[aria-label="Pause"]').click()
+    page.get_by_role("slider", name="Musique").fill("28")
+    page.get_by_role("checkbox", name="Muet").check()
+    page.reload(wait_until="networkidle")
+    page.locator('[aria-label="Pause"]').click()
+    assert page.get_by_role("slider", name="Musique").input_value() == "28"
+    assert page.get_by_role("checkbox", name="Muet").is_checked()
     page.locator(".settings button").last.click()
-    page.locator("input").check()
+    page.get_by_role("checkbox", name="Mouvements réduits").check()
     page.get_by_text("Rejouer · même graine").click()
     for game in matches:
         for step in game["steps"]:

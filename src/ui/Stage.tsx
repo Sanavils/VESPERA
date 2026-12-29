@@ -1,3 +1,4 @@
+import type { Shot } from './sequence.ts'
 import { art, layout } from '../data/art.ts'
 import { heroes, king, units, type Id, type Hero } from '../data/units.ts'
 import { intent, type Battle } from '../engine/state.ts'
@@ -140,6 +141,7 @@ type Props = {
   setAim: (id?: Id) => void
   choose: (id: Id) => void
   inspect: (id: Id) => void
+  shot?: Shot
   frame?: Frame
   previous?: Battle
 }
@@ -153,22 +155,11 @@ export function Stage({
   choose,
   inspect,
   frame,
+  shot,
   previous,
 }: Props) {
   return (
     <>
-      <div className="motes">
-        {Array.from({ length: 38 }, (_, i) => (
-          <i
-            key={i}
-            style={{
-              left: ((i * 83) % 100) + '%',
-              top: ((i * 47) % 70) + '%',
-              animationDelay: -i * 0.58 + 's',
-            }}
-          />
-        ))}
-      </div>
       {positions.map((id) => {
         const boss = id === 'roi',
           a = b.actors[id],
@@ -183,7 +174,20 @@ export function Stage({
           ? [a.hp - before.hp, a.shield - before.shield, Math.round(a.gauge - before.gauge)]
           : [0, 0, 0]
         const hit = frame?.affected.includes(id),
-          source = frame?.source === id
+          source = shot?.frame.source === id && !['status', 'break', 'pass'].includes(shot.style)
+        const guard =
+          hit && ((!!before && (before.hp > a.hp || before.shield !== a.shield)) || shot?.style === 'ward')
+        const pose =
+          !a.hp || guard
+            ? 'guard'
+            : !source || shot?.phase === 'return'
+              ? 'idle'
+              : shot?.phase === 'windup'
+                ? 'windup'
+                : shot?.style === 'ward'
+                  ? 'guard'
+                  : 'action'
+        const sprite = art.actors[id].poses[pose]
         const labels = statuses(b, id)
         const hp = p?.hp ?? a.hp
         return (
@@ -200,12 +204,15 @@ export function Stage({
               active ? 'active' : '',
               aim === id ? 'aim' : '',
               source ? 'acting' : '',
+              before?.hp && !a.hp ? 'dying' : '',
               hit ? 'impact' : '',
               selecting ? 'targeting' : '',
             ].join(' ')}
             style={css({
               left: pos.x,
-              '--x': pos.offset + 'px',
+              '--x': sprite.left + 'px',
+              '--bottom': sprite.bottom + 'px',
+              '--sprite': sprite.height + 'px',
               '--height': pos.height + 'px',
               '--delay': -positions.indexOf(id) * 0.6 + 's',
             })}
@@ -220,8 +227,8 @@ export function Stage({
             }}
           >
             <div className="floor">{active && <Star size={30} />}</div>
-            <div className="figure">
-              <img src={art.actors[id].body} alt="" draggable="false" />
+            <div className="figure" data-pose={pose}>
+              <img src={sprite.src} alt="" draggable="false" />
             </div>
             {boss && b.cracked && <div className="crack">ϟ</div>}
             {valid && (
@@ -271,14 +278,6 @@ export function Stage({
                     {projected.armor ? '−' + (b.armor - projected.armor) + ' rupture' : 'Rupture !'}
                   </b>
                 )}
-              </div>
-            )}
-            {hit && (
-              <div className="burst" key={frame?.title}>
-                <Star size={124} />
-                {Array.from({ length: 12 }, (_, i) => (
-                  <i key={i} style={css({ '--angle': i * 30 + 'deg' })} />
-                ))}
               </div>
             )}
             {frame && before && !!(changes[0] || changes[1] || (hit && changes[2])) && (

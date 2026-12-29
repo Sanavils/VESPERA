@@ -1,3 +1,4 @@
+import type { Card } from '../data/cards.ts'
 import type { CSSProperties } from 'react'
 import { art } from '../data/art.ts'
 import type { Id } from '../data/units.ts'
@@ -49,7 +50,12 @@ export function Edge({ wide = false }: { wide?: boolean }) {
 export function Portrait({ id }: { id: Id }) {
   return <img draggable="false" className="portrait" src={art.actors[id].portrait} alt="" />
 }
-export function Spell({ n }: { n: number }) {
+export function Spell({ card }: { card: Card }) {
+  const image =
+    art.cards[card.owner + '-' + card.slot] ??
+    (card.slot === 'U' && art.hasPack ? art.actors[card.owner].portrait : undefined)
+  if (image) return <div className="spell individual" style={{ backgroundImage: 'url(' + image + ')' }} />
+  const n = card.art
   return (
     <div
       className="spell"
@@ -86,6 +92,7 @@ export function Ring({ progress = 100 }: { progress?: number }) {
   )
 }
 export function Icon({ name }: { name: string }) {
+  if (art.icons[name]) return <img draggable="false" alt="" className="icon" src={art.icons[name]} />
   const paths: Record<string, string> = {
     sword: 'M5 26L12 19M5 15L17 27M9 19L23 4 29 3 28 9 13 23M4 25L6 27',
     shield: 'M16 3L28 7V14Q27 24 16 29Q5 24 4 14V7ZM16 4V28',
@@ -109,6 +116,66 @@ export function Icon({ name }: { name: string }) {
       strokeLinecap="round"
     >
       <path d={paths[name]} />
+    </svg>
+  )
+}
+
+export function Sigil({ id }: { id: Id }) {
+  const rays = Array.from({ length: 16 }, (_, i) => (
+    <path
+      key={i}
+      d={i % 2 ? 'M0 -47 L0 -35' : 'M0 -51 L2 -39 L0 -28 L-2 -39 Z'}
+      transform={'rotate(' + 22.5 * i + ')'}
+    />
+  ))
+  return (
+    <svg
+      className="sigil"
+      viewBox="-65 -65 130 130"
+      stroke="currentColor"
+      fill="none"
+      strokeWidth="1.5"
+      aria-hidden="true"
+    >
+      <g className="rays">
+        {rays}
+        <circle r="38" strokeDasharray="1 3" />
+      </g>
+      {id === 'lilith' ? (
+        <>
+          <circle r="26" fill="#130716" strokeWidth="3" />
+          <path d="M-23 2Q0 -28 23 2Q0 23 -23 2ZM0 -15Q10 1 0 15Q-10 1 0 -15Z" fill="#b01a3d" />
+          <path d="M0 -12Q6 1 0 13Q-6 1 0 -12Z" fill="#fff5c3" />
+        </>
+      ) : id === 'varek' ? (
+        <>
+          <path
+            fill="#260d44"
+            d="M-27 -17L-16 -5 -12 -23 -6 -11 0 -34 6 -11 12 -23 16 -5 27 -17 18 2 0 9 -18 2Z"
+          />
+          <path d="M-22 8L0 15 22 8M0 15V37M-16 10L0 35 16 10" strokeWidth="3" />
+        </>
+      ) : id === 'soren' ? (
+        <>
+          <circle r="26" />
+          <ellipse rx="12" ry="33" transform="rotate(-42)" />
+          <ellipse rx="12" ry="33" transform="rotate(58)" />
+          <path d="M0 -23 5 -4 21 0 5 4 0 23 -5 4 -21 0 -5 -4Z" fill="#d2fbff" />
+        </>
+      ) : (
+        <>
+          {[-65, -35, 0, 35, 65].map((angle) => (
+            <path
+              key={angle}
+              d="M0 15Q-19 -5 0 -30Q19 -5 0 15Z"
+              transform={'rotate(' + angle + ' 0 15)'}
+              fill="#154535"
+              fillOpacity=".75"
+            />
+          ))}
+          <path d="M-25 16Q0 13 0 31Q0 13 25 16M0 -17V18" />
+        </>
+      )}
     </svg>
   )
 }

@@ -1,8 +1,9 @@
+import type { Shot } from './sequence.ts'
 import { cards, ultimate, type Card } from '../data/cards.ts'
 import { heroes, units, type Id } from '../data/units.ts'
 import { blocked, targets, type Battle } from '../engine/state.ts'
 import { preview } from '../engine/combat.ts'
-import { Edge, Icon, Portrait, Ring, Spell, Star, css } from './Ornaments.tsx'
+import { Edge, Icon, Portrait, Ring, Spell, Star, css, Sigil } from './Ornaments.tsx'
 
 export function targetName(b: Battle, c: Card) {
   if (c.target === 'team') return c.exceptSelf ? 'Autres alliés' : 'Toute l’équipe'
@@ -25,7 +26,7 @@ export function Detail({ b, c, aim, expand = false }: { b: Battle; c: Card; aim?
       style={css({ '--accent': heroes[c.owner].color })}
     >
       <Edge wide />
-      <Spell n={c.art} />
+      <Spell card={c} />
       <div className="gem">{c.cost}</div>
       <div className="detailBody">
         <small>
@@ -106,6 +107,7 @@ export function Detail({ b, c, aim, expand = false }: { b: Battle; c: Card; aim?
   )
 }
 type HandProps = {
+  shot?: Shot
   b: Battle
   selected?: Card
   hover?: Card
@@ -117,7 +119,19 @@ type HandProps = {
   info: (id: Id) => void
   drag: (c: Card) => void
 }
-export function Hand({ b, selected, hover, disabled, onHover, pick, inspect, end, info, drag }: HandProps) {
+export function Hand({
+  shot,
+  b,
+  selected,
+  hover,
+  disabled,
+  onHover,
+  pick,
+  inspect,
+  end,
+  info,
+  drag,
+}: HandProps) {
   const active = b.actors[b.active],
     ult = ultimate(b.active),
     h = heroes[b.active]
@@ -186,6 +200,7 @@ export function Hand({ b, selected, hover, disabled, onHover, pick, inspect, end
               className={
                 'card ' +
                 (reason ? 'dim ' : '') +
+                (shot?.card?.id === id || shot?.style === 'pass' ? 'discarding ' : '') +
                 (selected?.id === id ? 'chosen ' : hover?.id === id ? 'lift ' : '')
               }
               style={css({
@@ -193,11 +208,12 @@ export function Hand({ b, selected, hover, disabled, onHover, pick, inspect, end
                 '--y': pos * pos * 2.45 + 'px',
                 '--accent': heroes[c.owner].color,
                 '--i': i,
+                '--from': -580 - pos * 142 + 'px',
               })}
             >
               <div className="cardFace">
                 <Edge />
-                <Spell n={c.art} />
+                <Spell card={c} />
                 <div className="gem">{c.cost}</div>
                 {reaction && !reason && (
                   <div className="react">
@@ -217,8 +233,8 @@ export function Hand({ b, selected, hover, disabled, onHover, pick, inspect, end
         aria-label={ult.name + ' · Ultime ' + active.ult + ' %'}
         {...events(ult)}
       >
-        <div className="orb">
-          <Spell n={ult.art} />
+        <div className="orb" style={css({ '--aura': h.color })}>
+          <Sigil id={b.active} />
         </div>
         <Ring progress={active.ult} />
         <div className="ultLabel">{active.ult === 100 ? 'Ultime' : active.ult + ' %'}</div>
