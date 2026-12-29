@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { art, plus, monsterArt, routeArt, supplemental } from '../data/art.ts'
+import { art, rune, plus, monsterArt, routeArt, supplemental } from '../data/art.ts'
 import { species, type Enemy } from '../data/enemies.ts'
 import { units } from '../data/units.ts'
 import { opponents, type Battle } from '../engine/state.ts'
-import { key, restore } from '../expedition/run.ts'
+import { isPlace, type Scene, type Oath, stones, type Stone } from '../sanctuary/oath.ts'
 import { css, Star } from './Ornaments.tsx'
 import { playSound, useMusic } from './Audio.tsx'
 
@@ -38,18 +38,15 @@ export function discover(b: Battle) {
     /* La découverte reste facultative si le stockage est bloqué. */
   }
 }
-export function homeRoute() {
-  if (location.hash === '#duel') return 'duel'
-  if (location.hash === '#bestiaire') return 'bestiaire'
-  if (location.hash === '#expedition') return 'expedition'
-  if (location.hash === '#accueil') return 'accueil'
-  try {
-    if (restore(localStorage.getItem(key))) return 'expedition'
-  } catch {}
-  return 'accueil'
+export function homeRoute(): Scene | 'duel' | 'expedition' | 'bestiaire' | 'souvenirs' {
+  const id = location.hash.slice(1)
+  if (isPlace(id)) return id
+  if (id === 'duel' || id === 'bestiaire' || id === 'souvenirs' || id === 'expedition' || id === 'sanctuaire')
+    return id
+  return 'accueil' as const
 }
 const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
-export function Archive({ home }: { home: boolean }) {
+export function Archive({ memories, p }: { memories: boolean; p: Oath }) {
   const [zone, filterZone] = useState(''),
     [rank, filterRank] = useState(''),
     [query, search] = useState(''),
@@ -57,11 +54,18 @@ export function Archive({ home }: { home: boolean }) {
   const [seen] = useState(known)
   const fit = () => Math.min(innerWidth / 1536, innerHeight / 864)
   const [zoom, set] = useState(fit)
-  useMusic('archives')
+  useMusic('archives', p)
   useEffect(() => {
     const resize = () => set(fit())
     window.addEventListener('resize', resize)
-    return () => window.removeEventListener('resize', resize)
+    const back = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') location.hash = 'archives'
+    }
+    window.addEventListener('keydown', back)
+    return () => {
+      window.removeEventListener('resize', resize)
+      window.removeEventListener('keydown', back)
+    }
   }, [])
   const list = entries.filter((id) => {
     const data = catalogue[id]
@@ -85,117 +89,124 @@ export function Archive({ home }: { home: boolean }) {
         '--art': 'url(' + routeArt() + ')',
       })}
     >
-      {home ? (
-        <div className="gate">
-          <img src={art.logo} alt="Vespera" />
-          <p>Les terres profanées</p>
-          <div className="x-actions">
-            <button className="primary" onClick={() => nav('expedition')}>
-              Expédition
-            </button>
-            <button className="secondary" onClick={() => nav('duel')}>
-              Duel
-            </button>
-            <button className="secondary" onClick={() => nav('bestiaire')}>
-              Bestiaire
-            </button>
-          </div>
+      <header>
+        <button className="secondary" onClick={() => nav('archives')}>
+          ‹ Archives
+        </button>
+        <div className="x-title">
+          <Star />
+          <button aria-pressed={!memories} onClick={() => nav('bestiaire')}>
+            Bestiaire
+          </button>
+          <button aria-pressed={memories} onClick={() => nav('souvenirs')}>
+            Souvenirs
+          </button>
+          <Star />
         </div>
-      ) : (
-        <>
-          <header>
-            <button className="secondary" onClick={() => nav('accueil')}>
-              ‹ Accueil
-            </button>
-            <div className="x-title">
-              <Star />
-              Bestiaire
-              <Star />
-            </div>
-            <button className="secondary" onClick={() => nav('expedition')}>
-              Expédition ›
-            </button>
-          </header>
-          <div className="library">
-            <section className="panel">
-              <div className="filters">
-                <input
-                  aria-label="Recherche"
-                  placeholder="Rechercher…"
-                  value={query}
-                  onChange={(e) => search(e.target.value)}
-                />
-                <select aria-label="Zone" value={zone} onChange={(e) => filterZone(e.target.value)}>
-                  <option value="">Tous les lieux</option>
-                  {['Sylve', 'Marais', 'Bastion'].map((z) => (
-                    <option key={z}>{z}</option>
-                  ))}
-                </select>
-                <select aria-label="Rang" value={rank} onChange={(e) => filterRank(e.target.value)}>
-                  <option value="">Tous les rangs</option>
-                  {['Ordinaire', 'Élite', 'Boss'].map((z) => (
-                    <option key={z}>{z}</option>
-                  ))}
-                </select>
-              </div>
-              <p>
-                {seen.length} / {entries.length} adversaires découverts
-              </p>
-              <div className="entries">
-                {list.map((x) => (
-                  <button
-                    key={x}
-                    className={x === id ? 'active-entry' : ''}
-                    disabled={!seen.includes(x)}
-                    onClick={() => {
-                      select(x)
-                      playSound('page')
-                    }}
-                  >
-                    {seen.includes(x) ? (
-                      <>
-                        {portrait(x)}
-                        {units[x].name}
-                      </>
-                    ) : (
-                      <>◇　Inconnu · {catalogue[x].zone}</>
-                    )}
-                  </button>
-                ))}
-              </div>
-            </section>
-            <section className="panel page">
-              {sheet && id ? (
+        <button className="secondary" onClick={() => nav('expedition')}>
+          Expédition ›
+        </button>
+      </header>
+      {memories ? (
+        <section className="memory-library">
+          {(Object.keys(stones) as Stone[]).map((id) => (
+            <article className="panel" key={id}>
+              {p.memories.includes(id) ? (
                 <>
-                  {portrait(id)}
-                  <small>
-                    {sheet.zone}　·　{sheet.rank}
-                  </small>
-                  <h2>{units[id].name}</h2>
-                  <p>
-                    {units[id].max} PV　·　{units[id].def} DEF　·　{units[id].speed} VIT
-                  </p>
-                  <h3>Intentions</h3>
-                  {units[id].moves.map((m, i) => (
-                    <p key={i}>{describe(id, m)}</p>
-                  ))}
-                  <h3>Faiblesse · {units[id].weaknesses.join(' et ')}</h3>
-                  <p>{sheet.counter}</p>
+                  <img src={rune(id)} alt="" />
+                  <h2>{stones[id][0]}</h2>
+                  <p>{stones[id][1]}</p>
                 </>
               ) : (
                 <>
-                  <Star size={72} />
-                  <h2>Les noms effacés</h2>
-                  <p>
-                    {list.length
-                      ? 'Rencontrez un adversaire pour révéler sa fiche.'
-                      : 'Aucune fiche correspondante.'}
-                  </p>
+                  <Star size={84} />
+                  <h2>Souvenir voilé</h2>
+                  <p>Gravez une offrande à la Forge et révélez le souvenir au Grand portail.</p>
                 </>
               )}
-            </section>
-          </div>
-        </>
+            </article>
+          ))}
+        </section>
+      ) : (
+        <div className="library">
+          <section className="panel">
+            <div className="filters">
+              <input
+                aria-label="Recherche"
+                placeholder="Rechercher…"
+                value={query}
+                onChange={(e) => search(e.target.value)}
+              />
+              <select aria-label="Zone" value={zone} onChange={(e) => filterZone(e.target.value)}>
+                <option value="">Tous les lieux</option>
+                {['Sylve', 'Marais', 'Bastion'].map((z) => (
+                  <option key={z}>{z}</option>
+                ))}
+              </select>
+              <select aria-label="Rang" value={rank} onChange={(e) => filterRank(e.target.value)}>
+                <option value="">Tous les rangs</option>
+                {['Ordinaire', 'Élite', 'Boss'].map((z) => (
+                  <option key={z}>{z}</option>
+                ))}
+              </select>
+            </div>
+            <p>
+              {seen.length} / {entries.length} adversaires découverts
+            </p>
+            <div className="entries">
+              {list.map((x) => (
+                <button
+                  key={x}
+                  className={x === id ? 'active-entry' : ''}
+                  disabled={!seen.includes(x)}
+                  onClick={() => {
+                    select(x)
+                    playSound('page')
+                  }}
+                >
+                  {seen.includes(x) ? (
+                    <>
+                      {portrait(x)}
+                      {units[x].name}
+                    </>
+                  ) : (
+                    <>◇　Inconnu · {catalogue[x].zone}</>
+                  )}
+                </button>
+              ))}
+            </div>
+          </section>
+          <section className="panel page">
+            {sheet && id ? (
+              <>
+                {portrait(id)}
+                <small>
+                  {sheet.zone}　·　{sheet.rank}
+                </small>
+                <h2>{units[id].name}</h2>
+                <p>
+                  {units[id].max} PV　·　{units[id].def} DEF　·　{units[id].speed} VIT
+                </p>
+                <h3>Intentions</h3>
+                {units[id].moves.map((m, i) => (
+                  <p key={i}>{describe(id, m)}</p>
+                ))}
+                <h3>Faiblesse · {units[id].weaknesses.join(' et ')}</h3>
+                <p>{sheet.counter}</p>
+              </>
+            ) : (
+              <>
+                <Star size={72} />
+                <h2>Les noms effacés</h2>
+                <p>
+                  {list.length
+                    ? 'Rencontrez un adversaire pour révéler sa fiche.'
+                    : 'Aucune fiche correspondante.'}
+                </p>
+              </>
+            )}
+          </section>
+        </div>
       )}
     </main>
   )

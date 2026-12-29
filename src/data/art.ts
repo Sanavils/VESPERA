@@ -11,6 +11,7 @@ import {
   routeFile,
   fallbackFile,
   type Plus,
+  type HubManifest,
   type Manifest,
   type Pose,
 } from './pack.ts'
@@ -22,12 +23,13 @@ const embedded = document.getElementById('vespera-pack')
 const offline: Embedded | undefined = embedded ? JSON.parse(embedded.textContent!) : undefined
 embedded?.remove()
 const pack: Manifest = import.meta.env.VESPERA_MANIFEST
+export const hub: HubManifest = import.meta.env.VESPERA_HUB
 export const plus: Plus = import.meta.env.VESPERA_PLUS
 export const supplemental = (a: { file: string }) => asset('vespera-plus/' + a.file)
 const url = (path: string) => asset('vespera-base/' + path)
 const cache = new Map<string, string>()
 // En mode autonome, seuls les médias demandés sont décodés, une seule fois.
-function asset(file: string) {
+export function asset(file: string) {
   if (!offline) return new URL(import.meta.env.BASE_URL + file, document.baseURI).href
   const cached = cache.get(file)
   if (cached) return cached

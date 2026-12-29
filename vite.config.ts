@@ -1,12 +1,15 @@
 import { readFileSync, statSync } from 'node:fs'
-import { gameFiles } from './src/data/pack.ts'
+import { allFiles } from './src/data/pack.ts'
 const manifest = JSON.parse(readFileSync('public/vespera-base/manifest.json', 'utf8'))
 const plus = JSON.parse(readFileSync('public/vespera-plus/manifest.json', 'utf8'))
-for (const path of gameFiles(manifest, plus)) if (!statSync('public/' + path).size) throw new Error(path)
+const hub = JSON.parse(readFileSync('public/vespera-hub/manifest.json', 'utf8'))
+for (const path of [...allFiles(manifest, plus, hub), hub.license])
+  if (!statSync('public/' + path).size) throw new Error(path)
 export default {
   base: './',
   define: {
     'import.meta.env.VESPERA_MANIFEST': JSON.stringify(manifest),
+    'import.meta.env.VESPERA_HUB': JSON.stringify(hub),
     'import.meta.env.VESPERA_PLUS': JSON.stringify(plus),
   },
 }

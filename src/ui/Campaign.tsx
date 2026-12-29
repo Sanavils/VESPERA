@@ -620,7 +620,9 @@ export function Campaign({ combat }: { combat: CombatView }) {
       style={css({ transform: 'translate(-50%, -50%) scale(' + zoom + ')', '--art': 'url(' + scene + ')' })}
     >
       <header>
-        <img src={art.logo} alt="Vespera" />
+        <button className="secondary" onClick={() => (location.hash = 'sanctuaire')}>
+          ‹ Sanctuaire
+        </button>
         {title(heading)}
         <nav className="x-nav">
           <button className="secondary" onClick={() => (location.hash = 'bestiaire')}>

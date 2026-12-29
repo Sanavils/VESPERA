@@ -55,3 +55,18 @@ export function gameFiles(base: Manifest, plus: Plus) {
     throw Error('Chemin manquant ou dupliqué')
   return paths
 }
+
+export type HubManifest = typeof import('../../public/vespera-hub/manifest.json')
+export function hubFiles(hub: HubManifest) {
+  return [
+    hub.font,
+    ...Object.values(hub.scenes).map((x) => x.file),
+    ...Object.values(hub.audio).map((x) => x.file),
+    ...hub.portraits,
+    ...hub.objects,
+    hub.logo,
+  ]
+}
+export function allFiles(pack: Manifest, plus: Plus, hub: HubManifest) {
+  return [...new Set([...gameFiles(pack, plus), ...hubFiles(hub)])]
+}

@@ -1,22 +1,44 @@
-import { useEffect, useState } from 'react'
-import { art, plus, supplemental } from '../data/art.ts'
+import { useEffect, useState, useLayoutEffect } from 'react'
+import { art, plus, supplemental, asset, hub } from '../data/art.ts'
 
 type Channels = { master: number; music: number; effects: number; mute: boolean }
-type Track = 'archives' | 'sylve' | 'marais' | 'bastion'
-export type Sound = 'card' | 'hit' | 'shield' | Exclude<keyof typeof plus.sounds, Track>
+type Track = 'aurore' | 'place' | 'archives' | 'sylve' | 'marais' | 'bastion'
+export type Sound =
+  | 'etoile'
+  | 'enclume'
+  | 'seuil'
+  | 'card'
+  | 'hit'
+  | 'shield'
+  | Exclude<keyof typeof plus.sounds, Track>
 let track: Track = 'archives'
-const trackSrc = () => (track === 'bastion' ? art.audio.music : supplemental(plus.sounds[track]))
-export function useMusic(name: Track) {
-  useEffect(() => {
-    if (track === name) return
-    track = name
-    if (music) {
-      music.pause()
-      music.src = trackSrc()
-      update()
-      resume()
+type LocalMix = { music: number; fx: number; mute: boolean }
+let local: LocalMix | undefined
+const mix = () =>
+  local ? { master: levels.master, music: local.music, effects: local.fx, mute: local.mute } : levels
+const trackSrc = () =>
+  track === 'bastion'
+    ? art.audio.music
+    : track === 'aurore' || track === 'place'
+      ? asset(hub.audio[track].file)
+      : supplemental(plus.sounds[track])
+export function useMusic(name: Track, settings?: LocalMix) {
+  useLayoutEffect(() => {
+    local = settings
+    if (track !== name) {
+      track = name
+      if (music) {
+        music.pause()
+        music.src = trackSrc()
+      }
     }
-  }, [name])
+    update()
+    if (mix().mute) music?.pause()
+    else resume()
+  }, [name, settings?.music, settings?.fx, settings?.mute])
+}
+export function audioDefaults() {
+  return { music: levels.music, fx: levels.effects, mute: levels.mute }
 }
 const key = 'vespera:audio:1'
 const defaults: Channels = { master: 65, music: 42, effects: 80, mute: false }
@@ -40,13 +62,14 @@ let context: AudioContext | undefined
 let effects: GainNode | undefined
 const samples = new Map<Sound, Promise<AudioBuffer | undefined>>()
 function update() {
+  const levels = mix()
   const volume = levels.mute ? 0 : levels.master / 100
   if (music) music.volume = (volume * levels.music) / 100
   if (effects && context)
     effects.gain.setTargetAtTime((volume * levels.effects) / 100, context.currentTime, 0.012)
 }
 function resume() {
-  if (document.hidden || levels.mute) return
+  if (document.hidden || mix().mute) return
   if (music?.paused) void music.play().catch(() => {})
   if (context?.state === 'suspended') void context.resume().catch(() => {})
 }
@@ -107,14 +130,20 @@ export async function playSound(type: Sound, volume = 1, pitch = 1) {
     const ctx = context
     samples.set(
       type,
-      fetch(supplemental(plus.sounds[type]))
+      fetch(
+        type === 'etoile' || type === 'enclume' || type === 'seuil'
+          ? asset(hub.audio[type].file)
+          : supplemental(plus.sounds[type]),
+      )
         .then((r) => r.arrayBuffer())
         .then((raw) => ctx.decodeAudioData(raw))
         .catch(() => undefined),
     )
   }
+  const scope = track
   const buffer = await samples.get(type)
-  if (levels.mute || !context || !effects || document.hidden) return
+  if (scope !== track) return
+  if (mix().mute || !context || !effects || document.hidden) return
   if (!buffer) return
   if (type === 'card') {
     const now = performance.now()

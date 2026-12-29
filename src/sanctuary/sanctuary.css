@@ -1,0 +1,819 @@
+#vespera {
+  color-scheme: dark;
+  --or: #f1ce8e;
+  --fin: #906c49;
+  --fond: #110d18;
+  --titre: Serment, Georgia, serif;
+}
+#vespera * {
+  box-sizing: border-box;
+}
+#vespera {
+  width: min(100vw, 177.778dvh);
+  aspect-ratio: 16/9;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff4db;
+  font:
+    15px/1.5 'Segoe UI',
+    system-ui,
+    sans-serif;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #100b19;
+  isolation: isolate;
+}
+#vespera #decor,
+#vespera #vue,
+#vespera #lueurs {
+  position: absolute;
+  inset: 0;
+}
+#vespera #decor {
+  background-position: center;
+  background-size: cover;
+  filter: saturate(0.95);
+}
+#vespera #decor.entree {
+  animation: hub-ouvrir 0.55s ease-out;
+}
+#vespera #decor:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#0b061395, transparent 16%, transparent 77%, #100919bf),
+    radial-gradient(ellipse, #0d051100 47%, #08061152);
+}
+#vespera[data-scene='accueil'] #decor:after {
+  background:
+    linear-gradient(90deg, #0e041776, #10041233 29%, transparent 48%),
+    linear-gradient(transparent 84%, #10091c90);
+}
+#vespera #lueurs {
+  pointer-events: none;
+  overflow: hidden;
+}
+#vespera #lueurs i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  box-shadow: 0 0 7px 2px #ff8e52;
+  background: #ffe4bd;
+  animation: hub-vol 10s infinite ease-in-out;
+  opacity: 0;
+}
+#vespera #lueurs b {
+  position: absolute;
+  left: 68.9%;
+  top: 12%;
+  width: 17%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, transparent 22%, #ffa57266 27%, transparent 64%);
+  mix-blend-mode: screen;
+  animation: hub-halo 5s infinite alternate;
+}
+#vespera[data-scene='sanctuaire'] #lueurs b {
+  left: 53%;
+  top: 33%;
+  width: 19%;
+  background: radial-gradient(#f7c7ff77, #c487ff44, transparent 68%);
+}
+@keyframes hub-ouvrir {
+  from {
+    filter: brightness(0.35);
+  }
+}
+@keyframes hub-halo {
+  from {
+    opacity: 0.13;
+  }
+  to {
+    opacity: 0.62;
+  }
+}
+@keyframes hub-vol {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.88;
+  }
+  85% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(3cqw, -10cqw);
+  }
+}
+#vespera button,
+#vespera a {
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: none;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color 0.16s,
+    background 0.16s,
+    box-shadow 0.16s;
+}
+#vespera button:focus-visible,
+#vespera a:focus-visible,
+#vespera input:focus-visible {
+  outline: 2px solid #fff2be;
+  outline-offset: 3px;
+}
+#vespera button:hover,
+#vespera a:hover {
+  color: #ffdc91;
+}
+#vespera button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#vespera .titre,
+#vespera h1,
+#vespera h2,
+#vespera h3,
+#vespera .action,
+#vespera .lieu,
+#vespera .retour,
+#vespera .titreLieu {
+  font: 700 clamp(16px, 1.43cqw, 26px) / 1.14 var(--titre);
+  margin: 0;
+}
+#vespera small,
+#vespera .surtitre {
+  display: block;
+  color: var(--or);
+  font: 600 clamp(10px, 0.72cqw, 14px) / 1.55 system-ui;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+#vespera #vue {
+  font-size: clamp(13px, 1.03cqw, 19px);
+}
+#vespera .accueil {
+  width: 29%;
+  position: absolute;
+  left: 2.1%;
+  top: 50%;
+  transform: translateY(-51%);
+  text-align: center;
+  text-shadow: 0 2px 6px #000;
+}
+#vespera .accueil img {
+  width: 100%;
+  display: block;
+  filter: drop-shadow(0 3px 7px #150013);
+}
+#vespera .accueil .surtitre {
+  letter-spacing: 0.38em;
+  margin: 0.4cqw 0 3cqw;
+  color: #e5c494;
+}
+#vespera .accueil button {
+  position: relative;
+  display: block;
+  font: 700 clamp(18px, 1.9cqw, 38px) / 1.25 var(--titre);
+  width: 80%;
+  margin: 0.3cqw auto;
+  padding: 0.38cqw 0;
+  text-shadow: 0 1px 5px #09020a;
+  letter-spacing: 0.018em;
+}
+#vespera .accueil button:first-of-type,
+#vespera .accueil button:hover {
+  background: linear-gradient(90deg, transparent, #95603150, transparent);
+  color: #ffe0a2;
+}
+#vespera .accueil button:first-of-type:before,
+#vespera .accueil button:first-of-type:after {
+  content: '✦';
+  position: absolute;
+  left: 8%;
+  font: normal 1.45cqw/1.6 sans-serif;
+  color: #fff4b0;
+  text-shadow: 0 0 13px #fa7c28;
+}
+#vespera .accueil button:first-of-type:after {
+  left: auto;
+  right: 8%;
+}
+#vespera .filet {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #cf995f, transparent);
+  margin: 1cqw auto;
+  width: 76%;
+  position: relative;
+}
+#vespera .filet:after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: #c59b67;
+  border: 2px solid #201120;
+  transform: translate(-50%, -50%) rotate(45deg);
+  width: 0.35cqw;
+  height: 0.35cqw;
+}
+#vespera .coin {
+  position: absolute;
+  bottom: 2.3%;
+  left: 3.4%;
+  font-size: clamp(10px, 0.8cqw, 14px);
+  color: #d9c6bd;
+  letter-spacing: 0.15em;
+}
+#vespera .outils {
+  display: flex;
+  gap: 0.45cqw;
+  position: absolute;
+  right: 2%;
+  top: 3%;
+  align-items: center;
+}
+#vespera .outil,
+#vespera .retour,
+#vespera .lieu,
+#vespera .action {
+  background: #130e1ff5;
+  border: 1px solid var(--fin);
+  box-shadow:
+    0 0 0 2px #100a18bc,
+    inset 0 0 0 2px #30202a,
+    0 3px 9px #0e0511b3;
+}
+#vespera .outil {
+  display: grid;
+  place-items: center;
+  width: clamp(32px, 2.8cqw, 49px);
+  aspect-ratio: 1;
+  background: #130e1ff5;
+  color: var(--or);
+  border: 1px solid var(--fin);
+  border-radius: 4px;
+}
+#vespera .outil svg {
+  width: 65%;
+  height: 65%;
+}
+#vespera .retour,
+#vespera .titreLieu {
+  position: absolute;
+  top: 3%;
+  left: 2%;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0.5cqw 1cqw;
+}
+#vespera .retour b {
+  color: var(--or);
+  font: 18px Georgia;
+}
+#vespera .outil:hover,
+#vespera .retour:hover,
+#vespera .action:hover,
+#vespera .lieu:hover,
+#vespera .choix:hover,
+#vespera .lieu:focus-visible {
+  background: #371d33;
+  border-color: #ffe8b5;
+  box-shadow: 0 0 18px #ffa34b5e;
+}
+#vespera .lieu {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  padding: 0.36cqw 1.05cqw 0.38cqw 0.65cqw;
+  display: flex;
+  align-items: center;
+  gap: 0.55cqw;
+  border-radius: 4px;
+  white-space: nowrap;
+  font-size: clamp(15px, 1.34cqw, 24px);
+}
+#vespera .lieu svg {
+  width: 1.55cqw;
+  height: 1.55cqw;
+  color: var(--or);
+  min-width: 16px;
+  min-height: 16px;
+}
+#vespera .lieu:after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  position: absolute;
+  bottom: -6px;
+  left: calc(50% - 4px);
+  border: 1px solid var(--or);
+  background: #221022;
+  transform: rotate(45deg);
+}
+#vespera .lieu.suivant {
+  color: #ffd988;
+  border-color: #ffca6a;
+  box-shadow:
+    0 0 13px #ffae67a8,
+    inset 0 0 12px #b5733640;
+}
+#vespera .lieu.suivant:before {
+  content: '✦';
+  position: absolute;
+  bottom: 104%;
+  left: calc(50% - 8px);
+  color: #fff8bc;
+  text-shadow: 0 0 9px #ff8e00;
+  font: 24px/1 Georgia;
+  animation: hub-halo 1.25s infinite alternate;
+}
+#vespera .quete {
+  display: flex;
+  gap: 1cqw;
+  align-items: center;
+  position: absolute;
+  left: 2%;
+  bottom: 3.3%;
+  text-align: left;
+  background: linear-gradient(90deg, #100d19fa, #130b1ce8);
+  padding: 0.73cqw 1.2cqw;
+  border: 1px solid #a87e54;
+  box-shadow: 0 4px 20px #08071090;
+  border-left: 3px solid #f3cc85;
+}
+#vespera .quete img {
+  width: 2.8cqw;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+#vespera .quete small {
+  margin-bottom: 2px;
+}
+#vespera .quete strong {
+  font-weight: 500;
+}
+#vespera .carnet {
+  position: absolute;
+  bottom: 3.3%;
+  right: 2%;
+}
+#vespera .panneau {
+  position: absolute;
+  left: 3%;
+  top: 50%;
+  transform: translateY(-50%);
+  background: linear-gradient(117deg, #110c19fa, #170d20f2 72%, #21142bee);
+  border: 1px solid #c09864;
+  box-shadow:
+    0 0 0 4px #0e0815bb,
+    0 10px 38px #09051180,
+    inset 0 0 0 4px #201526;
+  padding: 1.85cqw 2.2cqw;
+  max-height: 77%;
+  width: max(33cqw, 360px);
+  max-width: 49%;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #b8885a #201625;
+}
+#vespera[data-scene='marche'] .panneau,
+#vespera[data-scene='archives'] .panneau {
+  left: auto;
+  right: 3%;
+}
+#vespera h1,
+#vespera h2 {
+  font-size: clamp(26px, 2.75cqw, 52px);
+  margin: 0.23em 0;
+  line-height: 1.03;
+  letter-spacing: -0.02em;
+}
+#vespera h3 {
+  margin: 0.5em 0;
+  color: #ffdea6;
+}
+#vespera p {
+  margin: 0.7em 0;
+  color: #ebdee1;
+  line-height: 1.55;
+}
+#vespera blockquote {
+  margin: 1em 0 1.25em;
+  border-left: 1px solid #946747;
+  padding-left: 1em;
+  font: 700 clamp(17px, 1.43cqw, 28px) / 1.25 var(--titre);
+  color: #e6c8a9;
+}
+#vespera .action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.54em 0.96em;
+  background: #211627;
+  color: #f8e9d4;
+  font-size: clamp(16px, 1.32cqw, 24px);
+  margin: 0.35em 0.45em 0.2em 0;
+  border-radius: 2px;
+}
+#vespera .principal {
+  background: linear-gradient(#ffe4a3, #c79961);
+  color: #221321;
+  border-color: #ffe1a0;
+  box-shadow:
+    inset 0 0 0 2px #a57945,
+    0 1px 9px #0008;
+}
+#vespera .principal:hover {
+  background: #ffdf9a;
+  color: #170b16;
+}
+#vespera .rangee {
+  display: flex;
+  gap: 0.6cqw;
+  margin: 1.15em 0;
+  flex-wrap: wrap;
+}
+#vespera .choix {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  align-items: center;
+  padding: 5px;
+  border: 1px solid #665069;
+  background: #1a1021;
+  font-size: 0.95em;
+}
+#vespera .choix img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  max-width: 5.5cqw;
+}
+#vespera .choix span {
+  padding: 4px 1px;
+}
+#vespera .choix.ok {
+  color: #ffda8b;
+  border-color: #f4c884;
+  background: #3a2327;
+}
+#vespera .choix em {
+  font-size: 2em;
+  color: var(--or);
+  font-style: normal;
+}
+#vespera .chiffres {
+  color: #edce95;
+  border-block: 1px solid #5b4143;
+  padding: 0.55em 0;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+#vespera .icone {
+  width: 5.6cqw;
+  min-width: 48px;
+  display: block;
+  margin: 0.9em 0;
+  border: 1px solid #775533;
+}
+#vespera .note {
+  font-size: 0.9em;
+  color: #c5b2c7;
+}
+#vespera .indice {
+  color: #f3d09b;
+}
+#vespera .rang {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 10px 0;
+}
+#vespera .rang:before {
+  content: '◇';
+  color: var(--or);
+}
+#vespera .rang.fait:before {
+  content: '◆';
+}
+#vespera dialog {
+  color: inherit;
+  background: #150f1e;
+  border: 1px solid #a88256;
+  box-shadow:
+    0 0 0 4px #130e1bc9,
+    0 12px 60px #08060b;
+  max-height: 89dvh;
+  width: min(470px, 92vw);
+  padding: 30px;
+  scrollbar-width: thin;
+}
+#vespera dialog::backdrop {
+  background: #090611b8;
+  backdrop-filter: blur(4px);
+}
+#vespera dialog h2 {
+  font-size: 34px;
+}
+#vespera dialog .action {
+  font-size: 18px;
+}
+#vespera dialog label {
+  display: flex;
+  justify-content: space-between;
+  margin: 16px 0;
+  gap: 12px;
+}
+#vespera input {
+  accent-color: var(--or);
+}
+#vespera .fermer {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  font-size: 24px;
+  color: var(--or);
+}
+#vespera dialog .rang {
+  font-size: 14px;
+}
+#vespera #alerte {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  left: 50%;
+  bottom: 4%;
+  transform: translateX(-50%);
+  max-width: 82%;
+  background: #140c1efa;
+  padding: 9px 16px;
+  border: 1px solid var(--fin);
+  text-align: center;
+}
+#vespera #alerte:empty {
+  display: none;
+}
+#vespera.repos *,
+#vespera.repos *:before {
+  animation: none !important;
+  transition: none !important;
+}
+#vespera.repos #lueurs {
+  display: none;
+}
+@media (max-width: 850px) {
+  #vespera .panneau {
+    max-width: 60%;
+    padding: 14px;
+  }
+  #vespera .outils {
+    gap: 6px;
+  }
+  #vespera .accueil button {
+    font-size: 16px;
+  }
+  #vespera .accueil .surtitre {
+    letter-spacing: 0.1em;
+  }
+  #vespera .lieu {
+    font-size: 13px;
+  }
+  #vespera .quete {
+    max-width: 70%;
+  }
+  #vespera .carnet {
+    font-size: 13px;
+  }
+  #vespera .choix {
+    font-size: 12px;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #vespera {
+    width: 100%;
+    height: 100dvh;
+  }
+  #vespera #decor {
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
+  #vespera[data-scene='accueil'] #decor {
+    background-position: 66% center;
+  }
+  #vespera .accueil {
+    width: 88%;
+    left: 6%;
+    padding: 6%;
+    top: 56%;
+    background: #120c1cdf;
+  }
+  #vespera .accueil img {
+    width: 75%;
+  }
+  #vespera .accueil img {
+    margin: auto;
+  }
+  #vespera .accueil button {
+    font-size: 22px;
+  }
+  #vespera .panneau {
+    width: 90%;
+    max-width: 90%;
+    padding: 22px;
+  }
+  #vespera .choix img,
+  #vespera .icone {
+    max-width: 60px;
+    width: 100%;
+  }
+  #vespera[data-scene='sanctuaire'] #decor {
+    background-size: 100% auto;
+    background-position: 50% 24%;
+  }
+  #vespera .carte {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px;
+    position: absolute;
+    left: 5%;
+    right: 5%;
+    bottom: 21%;
+  }
+  #vespera .lieu {
+    position: relative;
+    left: auto !important;
+    top: auto !important;
+    transform: none;
+    padding: 10px;
+    font-size: 16px;
+    justify-content: center;
+  }
+  #vespera .lieu:after,
+  #vespera .lieu.suivant:before {
+    display: none;
+  }
+  #vespera .quete {
+    bottom: 4%;
+    font-size: 12px;
+    max-width: 68%;
+    padding: 10px;
+  }
+  #vespera .quete img {
+    display: none;
+  }
+  #vespera .carnet {
+    bottom: 5%;
+  }
+  #vespera .retour {
+    font-size: 15px;
+    padding: 8px;
+  }
+  #vespera .outils {
+    top: 3%;
+  }
+  #vespera .coin {
+    font-size: 10px;
+  }
+  #vespera .titreLieu {
+    max-width: 62%;
+  }
+}
+#vespera img {
+  image-rendering: auto;
+}
+#vespera dialog {
+  overflow: auto;
+  transform: none;
+  margin: auto;
+}
+#vespera .raccourcis {
+  position: absolute;
+  bottom: 3.3%;
+  right: 2%;
+  display: flex;
+  align-items: center;
+  padding: 0.5em 0;
+  background: #100b19dc;
+  border-block: 1px solid #a87e54;
+  color: #f9ddad;
+  font: 700 clamp(16px, 1.3cqw, 26px) var(--titre);
+}
+#vespera .raccourcis button {
+  padding: 0 1em;
+}
+#vespera .raccourcis button + button {
+  border-left: 1px solid #896648;
+}
+#vespera .raccourcis button:hover {
+  color: white;
+  text-shadow: 0 0 8px #f1ce8e;
+}
+#vespera .choix:hover {
+  border-color: var(--or);
+}
+#vespera .choix img {
+  image-rendering: pixelated;
+}
+#vespera .carnet {
+  margin: 0;
+}
+#vespera #alerte {
+  bottom: 14%;
+  font-size: 14px;
+}
+#vespera .panneau h1 {
+  font-size: clamp(26px, 2.52cqw, 48px);
+}
+#vespera .fermer {
+  width: 32px;
+}
+#vespera .rang.fait {
+  color: #e2c59b;
+}
+#vespera .action.principal:hover {
+  background: #ffdf9a;
+  color: #170b16;
+}
+#vespera .action.principal {
+  text-shadow: none;
+}
+#vespera input[type='range'] {
+  margin-left: auto;
+}
+#vespera output {
+  width: 4em;
+  text-align: right;
+}
+.archive .x-title button {
+  font: 600 29px Cinzel;
+  padding: 4px 10px;
+  color: #cab6ae;
+  border-bottom: 1px solid transparent;
+}
+.archive .x-title button[aria-pressed='true'],
+.archive .x-title button:hover {
+  color: var(--gold);
+  border-color: currentColor;
+}
+.archive .memory-library {
+  position: absolute;
+  inset: 180px 100px;
+  display: flex;
+  gap: 26px;
+}
+.archive .memory-library article {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 35px;
+  font-size: 24px;
+  line-height: 1.45;
+}
+.archive .memory-library img {
+  width: 110px;
+}
+.archive .memory-library h2 {
+  color: var(--gold);
+  font: 600 25px Cinzel;
+  margin: 30px 0 4px;
+}
+.modal .to-hub {
+  margin: 16px auto 0;
+  color: var(--gold);
+  font-size: 20px;
+}
+.modal .to-hub:hover {
+  color: white;
+}
+
+#vespera .town-name {
+  position: absolute;
+  top: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.5cqw 4cqw;
+  background: linear-gradient(90deg, transparent, #110b19c9 20% 80%, transparent);
+  color: #ffe3b2;
+  text-shadow: 0 2px 6px #09020a;
+  font-size: clamp(20px, 1.8cqw, 34px);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+@media (max-width: 850px) {
+  #vespera .town-name {
+    display: none;
+  }
+}

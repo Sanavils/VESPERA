@@ -1,3 +1,5 @@
+import { Sanctuary } from './sanctuary/Sanctuary.tsx'
+import { useOath } from './sanctuary/save.ts'
 import { Archive, discover, homeRoute } from './ui/Archive.tsx'
 import { Campaign, Objectives, Collection } from './ui/Campaign.tsx'
 import { duelSave, lossOf, route, kinds, victoryGold, type Run } from './expedition/run.ts'
@@ -9,6 +11,7 @@ import '@fontsource/alegreya/latin-700.css'
 import './ui/style.css'
 import './ui/motion.css'
 import './ui/expedition.css'
+import './sanctuary/sanctuary.css'
 import { Mixer, useMusic, useGameSound, playSound } from './ui/Audio.tsx'
 import { present, type Shot } from './ui/sequence.ts'
 import { Cinematic, Effects, Atmosphere } from './ui/Effects.tsx'
@@ -462,6 +465,9 @@ function Combat({
                 <p>Utilisez le Feu et le Vent pour briser le Roi avant son Décret.</p>
               )}
               {replay}
+              <button className="to-hub" onClick={() => (location.hash = 'sanctuaire')}>
+                ‹ Retour au sanctuaire
+              </button>
             </>
           ) : dialog === 'confirm' ? (
             <>
@@ -486,6 +492,9 @@ function Combat({
                 <button onClick={() => open('help')}>Guide du combat</button>
               </div>
               {replay}
+              <button className="to-hub" onClick={() => (location.hash = 'sanctuaire')}>
+                ‹ Retour au sanctuaire
+              </button>
             </>
           ) : dialog === 'help' ? (
             <>
@@ -556,12 +565,15 @@ function Combat({
 function App() {
   useGameSound()
   const [route, change] = useState(homeRoute)
+  const oath = useOath()
   useEffect(() => {
     const update = () => change(homeRoute())
     window.addEventListener('hashchange', update)
     return () => window.removeEventListener('hashchange', update)
   }, [])
-  if (route === 'accueil' || route === 'bestiaire') return <Archive home={route === 'accueil'} />
+  if (route === 'bestiaire' || route === 'souvenirs')
+    return <Archive memories={route === 'souvenirs'} p={oath.p} />
+  if (route !== 'duel' && route !== 'expedition') return <Sanctuary scene={route} state={oath} />
   return route === 'duel' ? (
     <Combat
       back={() => {

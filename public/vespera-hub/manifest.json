@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "scenes": {
+    "accueil": {
+      "name": "Le premier serment",
+      "file": "vespera-hub/scenes/accueil.webp"
+    },
+    "sanctuaire": {
+      "name": "Sanctuaire des Cendres",
+      "file": "vespera-hub/scenes/sanctuaire.webp"
+    },
+    "archives": {
+      "name": "Les Archives",
+      "file": "vespera-hub/scenes/archives.webp"
+    },
+    "taverne": {
+      "name": "La Taverne",
+      "file": "vespera-hub/scenes/taverne.webp"
+    },
+    "forge": {
+      "name": "La Forge",
+      "file": "vespera-hub/scenes/forge.webp"
+    },
+    "astres": {
+      "name": "L’Observatoire",
+      "file": "vespera-hub/scenes/astres.webp"
+    },
+    "marche": {
+      "name": "Le Marché",
+      "file": "vespera-hub/scenes/marche.webp"
+    },
+    "portail": {
+      "name": "Le Grand portail",
+      "file": "vespera-hub/scenes/portail.webp"
+    }
+  },
+  "audio": {
+    "aurore": {
+      "name": "L’aube oubliée",
+      "file": "vespera-hub/audio/aurore.mp3",
+      "kind": "Musique"
+    },
+    "place": {
+      "name": "La place des Cendres",
+      "file": "vespera-hub/audio/place.mp3",
+      "kind": "Musique"
+    },
+    "etoile": {
+      "name": "Signe céleste",
+      "file": "vespera-hub/audio/etoile.mp3",
+      "kind": "Bruit"
+    },
+    "enclume": {
+      "name": "Enclume",
+      "file": "vespera-hub/audio/enclume.mp3",
+      "kind": "Bruit"
+    },
+    "seuil": {
+      "name": "Franchir le seuil",
+      "file": "vespera-hub/audio/seuil.mp3",
+      "kind": "Bruit"
+    },
+    "piece": {
+      "name": "Pièce",
+      "file": "vespera-plus/audio/piece.mp3",
+      "kind": "Bruit"
+    },
+    "page": {
+      "name": "Page",
+      "file": "vespera-plus/audio/page.mp3",
+      "kind": "Bruit"
+    }
+  },
+  "portraits": [
+    "vespera-base/portraits/varek.webp",
+    "vespera-base/portraits/lilith.webp",
+    "vespera-base/portraits/soren.webp",
+    "vespera-base/portraits/elowen.webp"
+  ],
+  "objects": [
+    "vespera-base/icons/amulette.webp",
+    "vespera-base/icons/anneau.webp",
+    "vespera-base/icons/astrolabe.webp",
+    "vespera-base/icons/cendres.webp",
+    "vespera-base/icons/cristal.webp"
+  ],
+  "logo": "vespera-base/vespera.webp",
+  "font": "vespera-hub/fonts/cormorant.ttf",
+  "license": "vespera-hub/fonts/OFL.txt"
+}
