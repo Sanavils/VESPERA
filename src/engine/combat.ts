@@ -321,6 +321,8 @@ function apply(b: Battle, c: Card, target: Id, roll: Roll) {
       }
       if (c.bleed && enemy.hp) enemy.bleed = addStacks(enemy.bleed, c.bleed)
       if (c.seed && enemy.hp) enemy.seed = 2
+      // Seul le bonus explicite d’un ultime s’applique, sans bonus de faiblesse ou de relique.
+      if (ult && enemy.hp && c.extraBreak) fracture(b, id, c.extraBreak)
       if (!ult && enemy.hp)
         fracture(
           b,
@@ -336,7 +338,7 @@ function apply(b: Battle, c: Card, target: Id, roll: Roll) {
   }
   if (c.revenge && hostile(target)) counter = vengeance(b, roll, target)
   if (c.delay)
-    for (const id of hostile(target) ? [target] : foes(b)) {
+    for (const id of c.area || !hostile(target) ? foes(b) : [target]) {
       const enemy = b.actors[id]
       if (!enemy?.hp) continue
       enemy.gauge = Math.max(0, enemy.gauge - c.delay)

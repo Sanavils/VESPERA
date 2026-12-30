@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   collectionKey,
   confirmStarter,
@@ -8,6 +8,7 @@ import {
   initialCollection,
   parseCollection,
   pullStandard,
+  profileGifts,
   rollStarter,
   savePreset,
   setFormation,
@@ -65,33 +66,41 @@ export function useCollection() {
   const ref = useRef(snap)
   const pendingAction = useRef(false)
 
+  useEffect(() => {
+    const changed = (event: StorageEvent) => {
+      if ((event.key === collectionKey || event.key === null) && event.newValue !== ref.current.raw) {
+        ref.current = {
+          ...ref.current,
+          warning: 'Collection modifiée dans un autre onglet. Recharge la page.',
+        }
+        setSnap(ref.current)
+      }
+    }
+    window.addEventListener('storage', changed)
+    return () => window.removeEventListener('storage', changed)
+  }, [])
+
   const commit = useCallback((transform: (s: CollectionState) => CollectionState) => {
     if (pendingAction.current) return ref.current.state
     pendingAction.current = true
     try {
       const { state, raw, warning } = ref.current
+      if (warning) return state
       const next = transform(state)
       if (next === state) return state
-      let nextRaw = raw
-      let nextWarning = warning
-      if (!warning) {
-        try {
-          const currentDisk = localStorage.getItem(collectionKey)
-          if (currentDisk !== raw) {
-            nextWarning = 'Collection modifiée dans un autre onglet. Recharge la page.'
-          } else {
-            const json = JSON.stringify(next)
-            localStorage.setItem(collectionKey, json)
-            nextRaw = json
-            nextWarning = ''
-          }
-        } catch {
-          nextWarning = 'Écriture impossible.'
+      try {
+        if (localStorage.getItem(collectionKey) !== raw) {
+          ref.current = { state, raw, warning: 'Collection modifiée dans un autre onglet. Recharge la page.' }
+        } else {
+          const json = JSON.stringify(next)
+          localStorage.setItem(collectionKey, json)
+          ref.current = { state: next, raw: json, warning: '' }
         }
+      } catch {
+        ref.current = { state, raw, warning: 'Écriture impossible.' }
       }
-      ref.current = { state: next, raw: nextRaw, warning: nextWarning }
       setSnap(ref.current)
-      return next
+      return ref.current.state
     } finally {
       pendingAction.current = false
     }
@@ -100,20 +109,21 @@ export function useCollection() {
   return {
     c: snap.state,
     warning: snap.warning,
+    collectGifts: (hasMemory: boolean) => commit((s) => profileGifts(s, hasMemory)),
     reload: () => {
       const fresh = loadCollection()
       ref.current = fresh
       setSnap(fresh)
     },
     starter: () => commit((s) => rollStarter(s, profileRand)),
-    confirm: () => commit((s) => confirmStarter(s)),
+    confirm: () => commit((s) => profileGifts(confirmStarter(s), false)),
     pull: (n: 1 | 10) => commit((s) => pullStandard(s, n, profileRand)),
     exchange: () => commit((s) => exchangeShardsForSeal(s)),
     setSlots: (slots: Slots) => commit((s) => setFormation(s, slots)),
     savePreset: (index: 0 | 1 | 2, slots: Slots, name?: string) =>
       commit((s) => savePreset(s, index, slots, name)),
     claimSeals: (rewardKey: string, amount: number) =>
-      commit((s) => grantSeals(s, rewardKey, amount)),
+      commit((s) => grantSeals(s, rewardKey, amount)).claimed.includes(rewardKey),
   }
 }
 

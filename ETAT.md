@@ -1,6 +1,6 @@
 # VESPERA · lots 03A, 03B et 03C
 
-Branche locale `main`. L’accueil animé ouvre le Sanctuaire des Cendres. Les accès directs `#duel`, `#expedition`, `#bestiaire` et `#souvenirs` restent disponibles. Le premier serment (lot 03A) est intégralement préservé.
+Branche locale `correctif-03bc`, issue de `main` au commit `9d5b82d`. L’accueil animé ouvre le Sanctuaire des Cendres. Les accès directs `#duel`, `#expedition`, `#bestiaire` et `#souvenirs` restent disponibles. Le premier serment (lot 03A) est intégralement préservé.
 
 ## Lots 03B et 03C intégrés
 
@@ -14,13 +14,23 @@ Branche locale `main`. L’accueil animé ouvre le Sanctuaire des Cendres. Les a
 
 - `vespera.collection.v1` : collection, ressources (`seals`, `shards`), garanties (`pity5`, `pity6`), tirage en attente, historique (100), formations (`slots`, 3 `presets`), récompenses réclamées (`claimed`). Détection automatique des profils historiques sans se fier aux seuls réglages audio. Validation stricte à la lecture sans écraser une sauvegarde illisible.
 - `vespera.sanctuaire.v1`, `vespera:expedition:2`, `vespera:combat:1`, `vespera:bestiaire:1` et `vespera:audio:1` restent isolées et compatibles.
-- Économie de prototype sans paiement réel : 1 sceau par élite vaincue (étape 7) et 2 par victoire sur le Roi (étape 10), attribués une seule fois par tentative.
+- Le JSON du Sanctuaire ne contient que le Serment, les souvenirs et les réglages. La collection et les parties restent dans leur stockage local. Les données illisibles sont conservées. En cas de conflit entre onglets, recharger l’onglet signalé avant de poursuivre.
+
+## Correctif 03BC
+
+- Les 12 ultimes ont un portrait, une illustration distincte, des rayons et un son dédié. Kael retire 35 de rupture au Roi, Morrigan retarde tous les ennemis vivants de 2 100 et Nyx sa seule cible de 2 800. Les autres ultimes ne déclenchent pas de rupture ordinaire.
+- La confirmation du premier ×10 gratuit donne 5 sceaux une seule fois, y compris aux anciens profils. Les trois relances et les garanties à 30 et 80 restent disponibles. Les doublons sont calculés dans l’ordre réel. Le Marché échange 100 fragments contre 1 sceau.
+- Le premier souvenir donne 2 sceaux une seule fois. Les trois récits illustrés restent aux Archives après avoir rejoué le prologue. L’élite à l’étape 7 donne 3 sceaux puis 2. Le Roi à l’étape 10 en donne 8 puis 3. Chaque nouvelle tentative porte un identifiant indépendant de la graine. Le bilan ne comptabilise que les sceaux gagnés en expédition depuis le correctif.
+- Les 12 MP3 et 3 WebP de `public/vespera-fix/` sont vérifiés par Vite et inclus dans l’export via `allFiles` de `src/data/pack.ts`.
 
 ## Vérifications
 
-- `node verifier.cjs` (sur l’archive fusionnée) : 201 médias, 495 groupes, 4 000 séries initiales, 100 000 tirages et seuils 30/80 validés.
-- `npm test` : 64 tests passants (dont les 495 compositions, les 8 nouveaux passifs, les synergies, les invocations 30/80, les migrations et une victoire complète Phase I avec 4 nouveaux héros).
-- `npm run build` (`tsc --noEmit && vite build`) et `npm run offline` : OK (`dist/VESPERA.html`, 30 Mo, 377 ressources embarquées dont 155 de `vespera-bc/`).
-- Limite de session : vérification visuelle live dans Chrome/Playwright non exécutée ici (débogage distant Chrome désactivé et Playwright absent de cet environnement Python). À tester manuellement sur PC en 1366 × 768 et 1920 × 1080.
+Avec Node 24, `npm test` valide 88 tests, dont `tests/correctif.test.ts`. `npm run build` et `npm run offline` produisent le jeu web et `dist/VESPERA.html` (392 ressources des packs). Sous Windows PowerShell, utiliser `npm.cmd` si `npm.ps1` est bloqué.
+
+Chromium et Playwright sur profils jetables, en 1366 × 768 et 1920 × 1080. Scripts Python dans `tests/` à exécuter après l’export.
+
+- `invocations.py`, `rewards.py`, `ultimates.py` vérifient la reprise du tirage, les soldes, les trois récits, les anciennes primes, les conflits, les 12 cinématiques et le son.
+- `sanctuary.py`, `navigation.py`, `expedition_browser.py` et `browser.py` couvrent les parcours existants. La phase I complète valide les soldes 5 → 7 → 10 → 18, dont 11 sceaux au bilan.
+- Le navigateur Cloud bloque les adresses `file://`. L’export autonome est chargé seul sur une adresse locale puis testé réseau coupé.
 
 Les équipements du lot 03D ne sont pas commencés.

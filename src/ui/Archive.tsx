@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { art, rune, plus, monsterArt, routeArt, supplemental } from '../data/art.ts'
+import { art, asset, hub, rune, plus, monsterArt, routeArt, supplemental } from '../data/art.ts'
 import { species, type Enemy } from '../data/enemies.ts'
 import { units } from '../data/units.ts'
 import { opponents, type Battle } from '../engine/state.ts'
@@ -30,7 +30,9 @@ export function known() {
 }
 export function discover(b: Battle) {
   try {
-    const list = new Set(known())
+    const previous = JSON.parse(localStorage.getItem(guideKey) ?? '[]')
+    if (!Array.isArray(previous) || !previous.every((x) => typeof x === 'string')) return
+    const list = new Set(previous)
     const count = list.size
     for (const id of opponents(b)) list.add(id === 'roi' ? id : species(id))
     if (list.size > count) localStorage.setItem(guideKey, JSON.stringify([...list]))
@@ -86,7 +88,7 @@ export function Archive({ memories, p }: { memories: boolean; p: Oath }) {
       className="campaign archive"
       style={css({
         transform: 'translate(-50%, -50%) scale(' + zoom + ')',
-        '--art': 'url(' + routeArt() + ')',
+        '--art': 'url(' + (memories ? asset(hub.scenes.archives.file) : routeArt()) + ')',
       })}
     >
       <header>
@@ -109,23 +111,48 @@ export function Archive({ memories, p }: { memories: boolean; p: Oath }) {
       </header>
       {memories ? (
         <section className="memory-library">
+          <div className="memory-intro">
+            <h1>
+              Les souvenirs du serment <span>· {p.memories.length} / 3</span>
+            </h1>
+            <p>
+              Ces scènes restent dans tes Archives. Seuls les sceaux servent à invoquer. Le premier souvenir
+              rapporte 2 sceaux une seule fois.
+            </p>
+          </div>
           {(Object.keys(stones) as Stone[]).map((id) => (
             <article className="panel" key={id}>
               {p.memories.includes(id) ? (
                 <>
-                  <img src={rune(id)} alt="" />
+                  <img className="memory-art" src={asset('vespera-fix/souvenirs/' + id + '.webp')} alt="" />
                   <h2>{stones[id][0]}</h2>
                   <p>{stones[id][1]}</p>
                 </>
               ) : (
                 <>
-                  <Star size={84} />
-                  <h2>Souvenir voilé</h2>
-                  <p>Gravez une offrande à la Forge et révélez le souvenir au Grand portail.</p>
+                  <img className="memory-object" src={rune(id)} alt="" />
+                  <h2>{stones[id][0]}</h2>
+                  <small>{p.stone === id ? 'Offrande choisie' : 'Souvenir à révéler'}</small>
+                  <p>
+                    {p.sealed && p.stone !== id
+                      ? 'Ton sceau porte une autre offrande. Rejoue le prologue pour choisir celle-ci au Marché.'
+                      : p.stone === id
+                        ? 'Achève le serment et révèle cette scène au Grand portail.'
+                        : 'Choisis cette offrande au Marché, puis grave-la à la Forge.'}
+                  </p>
                 </>
               )}
             </article>
           ))}
+          <div className="memory-trail">
+            <p>
+              Registre des Archives　›　Guide de la Taverne　›　Marché　›　Forge　›　Voûte des
+              astres　›　Grand portail
+            </p>
+            <button className="secondary" onClick={() => nav(p.complete ? 'accueil' : 'sanctuaire')}>
+              {p.complete ? 'Accueil · Rejouer le prologue' : 'Poursuivre au sanctuaire'}
+            </button>
+          </div>
         </section>
       ) : (
         <div className="library">

@@ -2,7 +2,7 @@ import { heroes, hostile } from '../data/units.ts'
 import type { Card } from '../data/cards.ts'
 import type { Frame } from '../engine/combat.ts'
 import type { Battle } from '../engine/state.ts'
-import { playSound } from './Audio.tsx'
+import { playSound, prepareSound } from './Audio.tsx'
 
 export type Phase = 'windup' | 'action' | 'impact' | 'return'
 export type Shot = {
@@ -67,6 +67,7 @@ export async function present(
   const duration = (reduced ? Math.min(ult ? 720 : 320, ms) : ms + (finishing ? 400 : 0)) / speed
   const started = performance.now()
   const shot = { frame: f, before, card, duration, style, finishing, started }
+  if (ult && card) prepareSound(`ult-${card.owner}`)
   if (card || style === 'pass') playSound('card', style === 'pass' ? 0.65 : 1, ult ? 0.8 : 1)
   const wait = (fraction: number) =>
     new Promise<void>((r) => setTimeout(r, Math.max(0, started + duration * fraction - performance.now())))
@@ -78,7 +79,8 @@ export async function present(
   }
   show({ ...shot, phase: 'impact' })
   if (f.state.result === 'Défaite') playSound('defaite')
-  if (style === 'break' || f.state.stats.breaks > before.stats.breaks) playSound('rupture')
+  if (ult && card) playSound(`ult-${card.owner}`, 0.8, Math.min(1.3, speed))
+  else if (style === 'break' || f.state.stats.breaks > before.stats.breaks) playSound('rupture')
   else if (style === 'fire' && f.state.mission) playSound('braise')
   else if (style === 'wind') playSound('rafale')
   else if (style === 'heal') playSound('soin')
@@ -88,7 +90,7 @@ export async function present(
   else if (style === 'ward' || style === 'aura') playSound('shield', style === 'ward' ? 1 : 0.58, 1)
   else if (style !== 'pass')
     playSound('hit', style === 'status' ? 0.45 : 1, ult || style === 'royal' ? 0.8 : 1)
-  if (f.affected.some((id) => before.actors[id].shield > f.state.actors[id].shield)) playSound('shield', 0.72)
+  if (f.affected.some((id) => before.actors[id].shield > f.state.actors[id].shield)) playSound('shield', ult ? 0.32 : 0.72)
   await wait(0.72)
   show({ ...shot, phase: 'return' })
   await wait(1)

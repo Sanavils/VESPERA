@@ -1,3 +1,4 @@
+import { useSaveGuard } from '../profile/guard.ts'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   freeRoll,
@@ -25,7 +26,7 @@ import { heroes, units } from '../data/units.ts'
 import { rarities, relics, type Relic, type Rune } from '../data/relics.ts'
 import { foes, teamOfBattle, type Battle } from '../engine/state.ts'
 import { claimExpeditionSeals, readCollectionState, type CollectionStore } from '../profile/store.ts'
-import { validTeam } from '../profile/rules.ts'
+import { validTeam, winPayout } from '../profile/rules.ts'
 import { Mixer, playSound, useMusic } from './Audio.tsx'
 import { Star, css } from './Ornaments.tsx'
 
@@ -52,6 +53,13 @@ const title = (name: string) => (
   </div>
 )
 type Go = (d: Decision) => void
+// La graine détermine les rencontres. Le nouvel identifiant distingue les tentatives.
+function freshRun(...args: Parameters<typeof createRun>): Run {
+  const rewardId =
+    'r' +
+    Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, '0')).join('')
+  return { ...createRun(...args), rewardId, sealsWon: 0 }
+}
 function read() {
   try {
     const saved = restore(localStorage.getItem(key))
@@ -60,7 +68,7 @@ function read() {
     /* stockage facultatif */
   }
   const col = readCollectionState()
-  return createRun(seed(), validTeam(col.slots, col.owned) ? col.slots : undefined)
+  return freshRun(seed(), validTeam(col.slots, col.owned) ? col.slots : undefined)
 }
 export function Objectives({ b, run: r, onOpen }: { b: Battle; run: Run; onOpen: () => void }) {
   const p = b.progress
@@ -85,11 +93,7 @@ export function Objectives({ b, run: r, onOpen }: { b: Battle; run: Run; onOpen:
     break: p.broken
       ? 'Rupture réussie'
       : 'Briser ' + units[lead].name + ' · ' + b.actors[lead]?.armor + ' restants',
-    intact:
-      'Aucune perte · ' +
-      activeTeam.filter((id) => b.actors[id]?.hp).length +
-      '/' +
-      activeTeam.length,
+    intact: 'Aucune perte · ' + activeTeam.filter((id) => b.actors[id]?.hp).length + '/' + activeTeam.length,
     waves: 'Vague ' + (p.wave + 1) + ' / ' + b.mission!.waves.length,
     curse: 'Malédiction · 2 énergies de base',
   }
@@ -520,7 +524,8 @@ function Summary({ r, restart }: { r: Run; restart: () => void }) {
           </p>
         ))}
         <small>
-          Graine {r.seed} · {r.hp ? 'Phase II verrouillée' : 'Fin de la tentative'}
+          Sceaux gagnés · {r.sealsWon ?? 0}　·　Graine {r.seed} ·{' '}
+          {r.hp ? 'Phase II verrouillée' : 'Fin de la tentative'}
         </small>
         <button className="primary" onClick={restart}>
           Nouvelle expédition
@@ -530,7 +535,14 @@ function Summary({ r, restart }: { r: Run; restart: () => void }) {
   )
 }
 
-type CombatView = (r: Run, persist: (b: Battle) => void, finish: () => void, abandon: () => void) => ReactNode
+type CombatView = (
+  r: Run,
+  persist: (b: Battle) => void,
+  finish: () => void,
+  abandon: () => void,
+  warning: string,
+  seals: number,
+) => ReactNode
 export function Campaign({ combat, collection }: { combat: CombatView; collection?: CollectionStore }) {
   const [r, set] = useState(read)
   useMusic(r.b?.mission?.scene ?? 'archives')
@@ -539,7 +551,8 @@ export function Campaign({ combat, collection }: { combat: CombatView; collectio
     from = useRef(r.step)
   const [zoom, resize] = useState(scale)
   const [menu, show] = useState<'bag' | 'options' | 'new' | 'confirm'>()
-  const [error, warn] = useState(false)
+  const guard = useSaveGuard(key, restore)
+  const error = guard.warning || collection?.warning || ''
   const [input, edit] = useState('')
   const save = (value: Run, reset = false) => {
     const now = Date.now()
@@ -549,26 +562,12 @@ export function Campaign({ combat, collection }: { combat: CombatView; collectio
     }
     since.current = now
     store.current = next
-    try {
-      localStorage.setItem(key, JSON.stringify(next))
-    } catch {
-      warn(true)
-    }
+    guard.write(next)
     return next
   }
   useEffect(() => {
     const fit = () => resize(scale())
     const flush = () => {
-      try {
-        const previous = restore(localStorage.getItem(key))
-        if (
-          previous &&
-          (previous.seed !== store.current.seed ||
-            previous.step !== store.current.step ||
-            previous.screen !== store.current.screen)
-        )
-          return
-      } catch {}
       if (store.current.screen !== 'end') save(store.current)
     }
     const visibility = () => {
@@ -601,16 +600,13 @@ export function Campaign({ combat, collection }: { combat: CombatView; collectio
     const next = decide(last, d)
     if (next === last) return
     if (d.type === 'finish' && last.screen === 'battle' && last.b?.result === 'Victoire') {
-      const rewardKey =
-        last.step === 6
-          ? `exp:${last.seed}:elite`
-          : last.step === 9
-            ? `exp:${last.seed}:boss`
-            : ''
-      const amount = last.step === 6 ? 1 : last.step === 9 ? 2 : 0
-      if (rewardKey && amount > 0) {
-        if (collection) collection.claimSeals(rewardKey, amount)
-        else claimExpeditionSeals(rewardKey, amount)
+      const payout = winPayout(collection?.c ?? readCollectionState(), last)
+      if (payout) {
+        const { key, amount } = payout
+        if (!guard.unchanged()) return
+        const paid = collection ? collection.claimSeals(key, amount) : claimExpeditionSeals(key, amount)
+        if (!paid) return
+        next.sealsWon = (last.sealsWon ?? 0) + amount
       }
     }
     if (next.step !== last.step) from.current = last.step
@@ -628,8 +624,14 @@ export function Campaign({ combat, collection }: { combat: CombatView; collectio
           },
           () => go({ type: 'finish' }),
           () => go({ type: 'abandon' }),
+          error,
+          winPayout(collection?.c ?? readCollectionState(), r)?.amount ?? 0,
         )}
-        {error && <div className="x-error">Sauvegarde indisponible</div>}
+        {error && (
+          <div role="alert" className="x-error">
+            {error}
+          </div>
+        )}
       </>
     )
   const heading = {
@@ -669,7 +671,11 @@ export function Campaign({ combat, collection }: { combat: CombatView; collectio
         <Offers key={r.screen + r.step + ':' + r.picks} r={r} go={go} />
       )}
       <Status r={r} open={() => show('bag')} />
-      {error && <div className="x-error">Sauvegarde indisponible</div>}
+      {error && (
+        <div role="alert" className="x-error">
+          {error}
+        </div>
+      )}
       {menu && (
         <div className="x-shade" onClick={() => show(undefined)}>
           <section role="dialog" className="panel x-menu" onClick={(e) => e.stopPropagation()}>
@@ -724,7 +730,7 @@ export function Campaign({ combat, collection }: { combat: CombatView; collectio
                       const col = collection?.c ?? readCollectionState()
                       set(
                         save(
-                          createRun(
+                          freshRun(
                             input ? +input : seed(),
                             validTeam(col.slots, col.owned) ? col.slots : undefined,
                           ),

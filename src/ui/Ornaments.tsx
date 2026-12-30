@@ -110,18 +110,8 @@ export function Icon({ name }: { name: string }) {
 }
 
 export function Sigil({ id }: { id: Id }) {
-  const newSigil = isHero(id) && !['lilith', 'varek', 'soren', 'elowen'].includes(id) ? sigilSrc(heroes[id].job) : undefined
-  if (newSigil) {
-    return (
-      <img
-        className="sigil"
-        src={newSigil}
-        alt=""
-        aria-hidden="true"
-        style={{ width: '64%', height: '64%', objectFit: 'contain' }}
-      />
-    )
-  }
+  const newSigil =
+    isHero(id) && !['lilith', 'varek', 'soren', 'elowen'].includes(id) ? sigilSrc(heroes[id].job) : undefined
   const rays = Array.from({ length: 16 }, (_, i) => (
     <path
       key={i}
@@ -142,7 +132,9 @@ export function Sigil({ id }: { id: Id }) {
         {rays}
         <circle r="38" strokeDasharray="1 3" />
       </g>
-      {id === 'lilith' ? (
+      {newSigil ? (
+        <image href={newSigil} x="-27" y="-27" width="54" height="54" />
+      ) : id === 'lilith' ? (
         <>
           <circle r="26" fill="#130716" strokeWidth="3" />
           <path d="M-23 2Q0 -28 23 2Q0 23 -23 2ZM0 -15Q10 1 0 15Q-10 1 0 -15Z" fill="#b01a3d" />

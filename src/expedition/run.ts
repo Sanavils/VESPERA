@@ -44,6 +44,8 @@ export interface Run {
   freeUsed?: boolean
   anchorUsed?: boolean
   seed: number
+  rewardId?: string
+  sealsWon?: number
   step: number
   hp: number
   gold: number
@@ -142,6 +144,8 @@ export function restore(raw: string | null): Run | undefined {
       r?.version !== 2 ||
       r.phase !== 1 ||
       !Number.isInteger(r.seed) ||
+      (r.rewardId !== undefined && (typeof r.rewardId !== 'string' || !/^r[0-9a-f]{24}$/.test(r.rewardId))) ||
+      (r.sealsWon !== undefined && (!Number.isSafeInteger(r.sealsWon) || r.sealsWon < 0)) ||
       !Number.isInteger(r.step) ||
       r.step < 0 ||
       r.step > 10 ||

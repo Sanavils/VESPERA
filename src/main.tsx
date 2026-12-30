@@ -1,3 +1,4 @@
+import { useSaveGuard } from './profile/guard.ts'
 import { Sanctuary } from './sanctuary/Sanctuary.tsx'
 import { useOath } from './sanctuary/save.ts'
 import { useCollection } from './profile/store.ts'
@@ -19,7 +20,7 @@ import { present, type Shot } from './ui/sequence.ts'
 import { Cinematic, Effects, Atmosphere } from './ui/Effects.tsx'
 import { cards, ultimate, type Card } from './data/cards.ts'
 import { heroes, hostile, units, type Id } from './data/units.ts'
-import { art, battleScene, prepareSprites } from './data/art.ts'
+import { art, asset, hub, battleScene, prepareSprites } from './data/art.ts'
 import { preview, resolve, start } from './engine/combat.ts'
 import { cardFor, blocked, targets, timeline, type Battle } from './engine/state.ts'
 import { Hand, Detail, targetName } from './ui/Hand.tsx'
@@ -62,13 +63,18 @@ function Combat({
   finish,
   abandon,
   back,
+  warning,
+  seals = 0,
 }: {
   run?: Run
   persist?: (b: Battle) => void
   finish?: () => void
   abandon?: () => void
   back?: () => void
+  warning?: string
+  seals?: number
 }) {
+  const guard = useSaveGuard(saveKey, duelSave, !run)
   const [loaded] = useState(() => {
     const saved = initial()
     if (run)
@@ -121,11 +127,7 @@ function Combat({
       } catch {}
       return
     }
-    try {
-      localStorage.setItem(saveKey, JSON.stringify({ version: 1, b: state, speed, reduced }))
-    } catch {
-      /* stockage facultatif */
-    }
+    guard.write({ version: 1, b: state, speed, reduced })
   }
   useEffect(() => {
     function resize() {
@@ -262,9 +264,9 @@ function Combat({
     run && kind ? (
       b.result ? (
         <div className="choices">
-          <button onClick={finish}>
+          <button disabled={!!warning && seals > 0 && b.result === 'Victoire'} onClick={finish}>
             {b.result === 'Victoire'
-              ? 'Continuer · +' + victoryGold(run) + ' or'
+              ? 'Continuer · +' + victoryGold(run) + ' or' + (seals ? ' · +' + seals + ' sceaux' : '')
               : 'Continuer · −' + lossOf(run) + ' PV'}
           </button>
         </div>
@@ -404,6 +406,11 @@ function Combat({
           select(c)
         }}
       />
+      {guard.warning && (
+        <div className="x-error" role="alert">
+          {guard.warning}
+        </div>
+      )}
       {over && !frame && !dialog && <Detail b={b} c={over} aim={aim} />}
       {selected && (
         <button className="prompt panel" onClick={cancel}>
@@ -453,6 +460,7 @@ function Combat({
                 ))}
               </div>
               <p>{b.log[0]}</p>
+              {(warning || guard.warning) && <p role="alert">{warning || guard.warning}</p>}
               {b.progress?.failed && <p>{b.progress.failed}</p>}
               {run && b.result === 'Défaite' && (
                 <p>
@@ -570,6 +578,9 @@ function App() {
   const oath = useOath()
   const collection = useCollection()
   useEffect(() => {
+    if (!collection.warning) collection.collectGifts(!oath.warning && oath.p.memories.length > 0)
+  }, [collection.c, collection.warning, oath.warning, oath.p.memories.length])
+  useEffect(() => {
     const update = () => change(homeRoute())
     window.addEventListener('hashchange', update)
     return () => window.removeEventListener('hashchange', update)
@@ -587,10 +598,27 @@ function App() {
   ) : (
     <Campaign
       collection={collection}
-      combat={(run, persist, finish, abandon) => (
-        <Combat abandon={abandon} run={run} persist={persist} finish={finish} />
+      combat={(run, persist, finish, abandon, warning, seals) => (
+        <Combat
+          warning={warning}
+          seals={seals}
+          abandon={abandon}
+          run={run}
+          persist={persist}
+          finish={finish}
+        />
       )}
     />
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)
+createRoot(document.getElementById('root')!).render(
+  <>
+    {' '}
+    <style>
+      {'@font-face{font-family:Serment;src:url("' +
+        asset(hub.font) +
+        '") format("truetype");font-weight:700;font-display:swap}'}
+    </style>
+    <App />
+  </>,
+)

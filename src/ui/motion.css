@@ -830,3 +830,31 @@
   margin-top: 8px;
   color: #e3c2ff;
 }
+
+.cinematic .fix-power {
+  position: absolute;
+  width: 23%;
+  height: 50%;
+  right: 4%;
+  top: 21%;
+  object-fit: contain;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse closest-side, #000 48%, transparent);
+  mix-blend-mode: screen;
+  animation: power-reveal var(--duration) both;
+}
+@keyframes power-reveal {
+  0%, 28% { opacity: 0; transform: scale(0.82); }
+  45%, 60% { opacity: 0.85; }
+  85%, 100% { opacity: 0; transform: scale(1.15); }
+}
+.reduced .cinematic .fix-power { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cinematic .fix-power { animation: none; opacity: 0.6; }
+}
+.cinematic.supportive .fix-power {
+  right: 43%;
+  top: 0%;
+  width: 22%;
+  height: 30%;
+}

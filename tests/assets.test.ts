@@ -81,3 +81,11 @@ test('Les médias autonomes existent (base, plus, bc) et les poses correspondent
       checkSprite(readFileSync(new URL(a.file, bcRoot)), a, a.file)
     }
 })
+
+test('Douze signatures sonores et trois scènes de mémoire incluses dans le jeu autonome', async () => {
+  const {fixFiles} = await import('../src/data/pack.ts')
+  const {stones} = await import('../src/sanctuary/oath.ts')
+  const expected = [...heroIds.map(h=>'vespera-fix/audio/'+h+'.mp3'),...Object.keys(stones).map(id=>'vespera-fix/souvenirs/'+id+'.webp')]
+  assert.deepEqual([...fixFiles].sort(),expected.sort())
+  for(const path of fixFiles)assert.ok(statSync(new URL('../'+path,root)).size>0)
+})

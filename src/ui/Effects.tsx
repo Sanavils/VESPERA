@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef } from 'react'
 import { locationOf, art, battleScene, type SceneId } from '../data/art.ts'
-import { hostile, heroes, isVeteran, type Id } from '../data/units.ts'
+import { hostile, heroes, type Id } from '../data/units.ts'
 import type { Shot } from './sequence.ts'
 import { Star, css } from './Ornaments.tsx'
 
@@ -41,9 +41,13 @@ export const Atmosphere = memo(function Atmosphere({ scene }: { scene: SceneId }
 export function Cinematic({ shot }: { shot: Shot }) {
   const hero = shot.card?.owner
   if (!hero || shot.frame.kind !== 'ultimate') return null
-  const cutArt = isVeteran(hero) ? art.actors[hero].portrait : art.ultimate(hero)
+  const cutArt = art.actors[hero].portrait
   return (
-    <div className={'cinematic ' + hero} style={css({ '--accent': heroes[hero].color })}>
+    <div
+      className={'cinematic ' + hero + (shot.card?.target === 'enemy' ? '' : ' supportive')}
+      style={css({ '--accent': heroes[hero].color })}
+    >
+      <img className="fix-power" alt="" src={art.ultimate(hero)} />
       <div className="cut">
         <img src={cutArt} alt="" />
         <i />
@@ -178,11 +182,69 @@ function draw(ctx: CanvasRenderingContext2D, s: Shot, t: number) {
         const a = (i * tau) / 12
         glow(765 + 202 * spread * Math.cos(a), 300 + 202 * spread * Math.sin(a), 14, '#ffe391', fade)
       }
-    } else {
+    } else if (f.source === 'elowen') {
       for (let i = 0; i < 12; i++)
         arc(680, 406, 191 * spread, 47 * spread, (i * Math.PI) / 12 + t * 0.5, 0, tau, 0.75 * fade, 2)
       for (let i = 0; i < 44; i++)
         glow(60 + ((i * 77) % 696), scene.ground - 10 - ((t * 470 + i * 61) % 400), 8, color, spread)
+    } else if (!hostile(f.source)) {
+      const h = f.source
+      const victims = f.affected.filter(hostile)
+      const cx = victims.length ? victims.reduce((sum, id) => sum + center(id).x, 0) / victims.length : 652
+      const cy = scene.ground - 135
+      ctx.save()
+      ctx.translate(cx, cy)
+      ctx.scale(Math.max(0.01, spread), Math.max(0.01, spread))
+      if (h === 'kael') {
+        for (let i = -1; i <= 1; i++) {
+          arc(42 * i, 0, 24, 202, 0.72, t * 2 - 2, t * 2 + 0.75, fade, 9)
+          glow(42 * i - 126 * Math.sin(t * 3), 140 * Math.cos(t * 3), 42, color, fade)
+        }
+      } else if (h === 'nyx') {
+        for (const dir of [-1, 1])
+          for (let i = 0; i < 4; i++)
+            arc(0, i * 6, 235, 13, dir * 0.65, 3 * t, 3 * t + 3.2, fade / (i + 1), 4)
+      } else if (h === 'garenne') {
+        ctx.globalAlpha = fade
+        ctx.strokeStyle = color
+        ctx.lineWidth = 3
+        for (let i = -3; i <= 3; i++) {
+          const top = -170 + Math.abs(i) * 28
+          ctx.strokeRect(i * 68 - 30, top, 60, 120 - top)
+          glow(i * 68, top, 26, color, fade)
+        }
+      } else if (h === 'solenne') {
+        glow(0, -82, 125, '#ffefac', fade)
+        for (const dir of [-1, 1])
+          for (let i = 0; i < 8; i++)
+            arc(dir * 113, -45 + i * 16, 145 - i * 7, 26, -dir * (0.25 + 0.6 * t), 0, tau, fade, 2)
+      } else if (h === 'esther') {
+        for (const dir of [-1, 1]) {
+          arc(dir * 150, 100, 150, 210, 0, dir < 0 ? -1.6 : Math.PI, dir < 0 ? 0 : 4.75, fade, 6)
+          for (let i = 1; i < 10; i++) {
+            const a = i * 0.16
+            glow(dir * 150 * (1 - Math.cos(a)), 100 - 210 * Math.sin(a), 10 + i, color, fade)
+          }
+        }
+        motes(0, -95, 50, 185, t)
+      } else if (h === 'carmilla') {
+        arc(0, -56, 90, 90, -0.8, 0, Math.PI * 1.28, fade, 16)
+        for (let i = -6; i <= 6; i++) glow(27 * i, -65 + ((t * 320 + (i + 6) * 67) % 200), 13, color, fade)
+      } else if (h === 'abel') {
+        for (const dir of [-1, 1])
+          for (let i = 0; i < 14; i++) {
+            const a = (i * tau) / 14 + dir * t * 3
+            arc(76 * dir, 0, 74, 74, a, 0, 0.32, fade, 9)
+            arc(76 * dir, 0, 61, 61, a, 0, 0.45, fade, 2)
+          }
+      } else if (h === 'morrigan') {
+        for (let i = -2; i <= 2; i++) {
+          const y = Math.abs(i) * 37 - 96
+          arc(i * 94, y, 44, 24 * Math.abs(Math.sin(t * 5 + i)), i * 0.3, 0, tau, fade, 3)
+          glow(i * 94, y, 17, color, fade)
+        }
+      }
+      ctx.restore()
     }
   }
   const origin = { x: src.x + (royal ? -105 : 56), y: src.y - 38 }

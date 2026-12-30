@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { audioDefaults } from '../ui/Audio.tsx'
 import { change, fresh, oathKey, parseOath, type Action, type Oath } from './oath.ts'
 function load() {
@@ -18,6 +18,19 @@ function load() {
 export function useOath() {
   const [snapshot, set] = useState(load)
   const current = useRef(snapshot)
+  useEffect(() => {
+    const changed = (e: StorageEvent) => {
+      if ((e.key === oathKey || e.key === null) && e.newValue !== current.current.raw) {
+        current.current = {
+          ...current.current,
+          warning: 'Sauvegarde modifiée ailleurs. Recharge pour la retrouver.',
+        }
+        set(current.current)
+      }
+    }
+    window.addEventListener('storage', changed)
+    return () => window.removeEventListener('storage', changed)
+  }, [])
   const save = useCallback((p: Oath, confirm = false) => {
     let { raw, warning } = current.current
     if (!warning || confirm) {

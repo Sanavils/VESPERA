@@ -110,8 +110,8 @@
     transform: translate(3cqw, -10cqw);
   }
 }
-#vespera button,
-#vespera a {
+:where(#vespera) button,
+:where(#vespera) a {
   color: inherit;
   font: inherit;
   background: transparent;
@@ -765,30 +765,41 @@
   color: var(--gold);
   border-color: currentColor;
 }
+.archive .x-title button{font:700 33px Serment}
 .archive .memory-library {
-  position: absolute;
-  inset: 180px 100px;
-  display: flex;
-  gap: 26px;
+  position:absolute;
+  inset:107px 94px 30px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  grid-template-rows:auto 1fr auto;
+  gap:20px;
 }
+.archive .memory-library article,
+.archive .memory-intro,
+.archive .memory-trail {
+  text-align:center;
+  color:#f6e8d8;
+  background:linear-gradient(130deg,#100b1bfa,#241328eb);
+  border:1px solid #bb935f;
+  box-shadow:inset 0 0 0 4px #160c1ce6,0 6px 22px #08050b94;
+}
+.archive .memory-intro,.archive .memory-trail {grid-column:1/-1;padding:13px 22px}
+.archive .memory-intro h1,.archive .memory-library h2 {font:700 34px/1.1 Serment;color:#ffe1a3;margin:0}
+.archive .memory-intro span{font-size:26px}
+.archive .memory-library p {font:500 22px/1.35 Alegreya;margin:7px 0}
 .archive .memory-library article {
-  flex: 1;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  text-align: center;
-  padding: 35px;
-  font-size: 24px;
-  line-height: 1.45;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:22px;
 }
-.archive .memory-library img {
-  width: 110px;
-}
-.archive .memory-library h2 {
-  color: var(--gold);
-  font: 600 25px Cinzel;
-  margin: 30px 0 4px;
-}
+.archive .memory-library .memory-object{width:102px;height:102px;margin-bottom:20px;box-shadow:0 0 22px #dda06835;border:1px solid #9a734a}
+.archive .memory-library .memory-art{width:100%;height:192px;object-fit:cover;border:1px solid #bc965e;margin-bottom:20px}
+.archive .memory-library article small {color:#ebc185;font-size:18px;margin:12px 0 0}
+.archive .memory-trail{display:flex;align-items:center;justify-content:space-between}
+.archive .memory-trail p{font-size:20px}
+.archive .memory-trail button{font:700 21px Serment}
 .modal .to-hub {
   margin: 16px auto 0;
   color: var(--gold);

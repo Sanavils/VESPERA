@@ -109,7 +109,8 @@ function Dialog({ panel, show, state }: { panel: Panel; show: (v?: Panel) => voi
             <div className="filet" />
             <small>Sauvegarde du sanctuaire</small>
             <p className="note">
-              Serment, souvenirs et préférences. L’expédition et le duel ont leurs propres sauvegardes.
+              Cet export contient le Serment, les souvenirs et les préférences. La collection, les
+              invocations, l’expédition et le duel sont enregistrés séparément dans ce navigateur.
             </p>
             {warning && <p className="indice">{warning} Partie temporaire.</p>}
             <button className="action" onClick={() => download(p)}>
@@ -158,7 +159,9 @@ function Dialog({ panel, show, state }: { panel: Panel; show: (v?: Panel) => voi
                 Serment · {step(panel)}/6　Souvenirs · {panel.memories.length}/3
               </p>
             )}
-            <p className="note">Le duel, le bestiaire et l’expédition restent intacts.</p>
+            <p className="note">
+              Le duel, le bestiaire, la collection, les invocations et l’expédition restent intacts.
+            </p>
             <button className="action" onClick={() => show()}>
               Annuler
             </button>
@@ -233,7 +236,15 @@ function MapView({ p }: { p: Oath }) {
     </>
   )
 }
-export function Sanctuary({ scene, state, collection }: { scene: Scene; state: Save; collection: CollectionStore }) {
+export function Sanctuary({
+  scene,
+  state,
+  collection,
+}: {
+  scene: Scene
+  state: Save
+  collection: CollectionStore
+}) {
   const { p, warning, act } = state
   const home = scene === 'accueil'
   const town = scene === 'sanctuaire'
@@ -243,7 +254,7 @@ export function Sanctuary({ scene, state, collection }: { scene: Scene; state: S
     playSound('page')
     show('journal')
   }
-  useMusic(home ? 'aurore' : 'place', p)
+  useMusic(home ? 'aurore' : scene === 'astres' ? undefined : 'place', p)
   useEffect(() => {
     show(undefined)
     warn('')
@@ -253,6 +264,15 @@ export function Sanctuary({ scene, state, collection }: { scene: Scene; state: S
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return
+      const skip = document.querySelector<HTMLButtonElement>('.vc-skip')
+      if (skip) {
+        if (e.key === 'Escape') skip.click()
+        if (e.key === 'Tab') {
+          e.preventDefault()
+          skip.focus()
+        }
+        return
+      }
       if (!home && e.key.toLowerCase() === 'j') {
         if (panel === 'journal') show(undefined)
         else if (!panel) journal()
@@ -267,11 +287,6 @@ export function Sanctuary({ scene, state, collection }: { scene: Scene; state: S
   }, [panel, home, town])
   return (
     <div id="vespera" data-scene={scene} className={p.reduce ? 'repos' : ''}>
-      <style>
-        {'@font-face{font-family:Serment;src:url("' +
-          asset(hub.font) +
-          '") format("truetype");font-weight:700;font-display:swap}'}
-      </style>
       <div
         id="decor"
         key={scene}
@@ -304,7 +319,7 @@ export function Sanctuary({ scene, state, collection }: { scene: Scene; state: S
                 <button onClick={() => go('sanctuaire')}>Jouer sans sauvegarder</button>
               )}
               <button onClick={() => (p.started || warning ? show('restart') : go('sanctuaire'))}>
-                Nouvelle partie
+                {p.started ? 'Rejouer le prologue' : 'Nouvelle partie'}
               </button>
               <button onClick={() => show('settings')}>Paramètres</button>
               <button onClick={() => show('credits')}>Crédits</button>
@@ -323,7 +338,11 @@ export function Sanctuary({ scene, state, collection }: { scene: Scene; state: S
               {town ? 'Menu principal' : 'Sanctuaire'}
             </button>
             {town && <h1 className="town-name">{hub.scenes.sanctuaire.name}</h1>}
-            {town ? <MapView p={p} /> : <Room key={scene} place={scene} p={p} act={act} journal={journal} collection={collection} />}
+            {town ? (
+              <MapView p={p} />
+            ) : (
+              <Room key={scene} place={scene} p={p} act={act} journal={journal} collection={collection} />
+            )}
             <button className="action carnet" onClick={journal}>
               Journal　[J]
             </button>
@@ -358,9 +377,9 @@ export function Sanctuary({ scene, state, collection }: { scene: Scene; state: S
             </button>
           )}
         </div>
-        {(warning || error) && (
+        {(warning || collection.warning || error) && (
           <div id="alerte" role="status">
-            {warning ? warning + ' Partie temporaire.' : error}
+            {warning ? warning + ' Partie temporaire.' : collection.warning || error}
           </div>
         )}
       </div>

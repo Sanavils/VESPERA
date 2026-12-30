@@ -113,6 +113,10 @@ export function bcFiles(bc: BcManifest) {
     throw Error('Chemin BC manquant ou dupliqué')
   return paths
 }
+export const fixFiles = [
+  ...[...actors.filter(id => id !== 'roi'), ...newHeroes].map(id=>'vespera-fix/audio/'+id+'.mp3'),
+  ...['cendres','cristal','anneau'].map(id=>'vespera-fix/souvenirs/'+id+'.webp'),
+]
 export function allFiles(pack: Manifest, plus: Plus, hub: HubManifest, bc?: BcManifest) {
-  return [...new Set([...gameFiles(pack, plus), ...hubFiles(hub), ...(bc ? bcFiles(bc) : [])])]
+  return [...new Set([...gameFiles(pack, plus), ...hubFiles(hub), ...(bc ? [...bcFiles(bc), ...fixFiles] : [])])]
 }

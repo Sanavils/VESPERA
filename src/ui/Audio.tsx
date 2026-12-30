@@ -1,10 +1,20 @@
+import type { Hero } from '../data/units.ts'
 import { useEffect, useState, useLayoutEffect } from 'react'
 import { art, bc, bcAsset, plus, supplemental, asset, hub } from '../data/art.ts'
 
 type Channels = { master: number; music: number; effects: number; mute: boolean }
 type Track = 'aurore' | 'place' | 'archives' | 'sylve' | 'marais' | 'bastion' | 'cour' | 'invocation'
-export type BcSound = 'selection' | 'placer' | 'ouverture' | 'rare' | 'epique' | 'legendaire' | 'mythique' | 'doublon'
+export type BcSound =
+  | 'selection'
+  | 'placer'
+  | 'ouverture'
+  | 'rare'
+  | 'epique'
+  | 'legendaire'
+  | 'mythique'
+  | 'doublon'
 export type Sound =
+  | `ult-${Hero}`
   | 'etoile'
   | 'enclume'
   | 'seuil'
@@ -18,7 +28,16 @@ type LocalMix = { music: number; fx: number; mute: boolean }
 let local: LocalMix | undefined
 const mix = () =>
   local ? { master: levels.master, music: local.music, effects: local.fx, mute: local.mute } : levels
-const bcSoundKeys = new Set<string>(['selection', 'placer', 'ouverture', 'rare', 'epique', 'legendaire', 'mythique', 'doublon'])
+const bcSoundKeys = new Set<string>([
+  'selection',
+  'placer',
+  'ouverture',
+  'rare',
+  'epique',
+  'legendaire',
+  'mythique',
+  'doublon',
+])
 const trackSrc = () =>
   track === 'bastion'
     ? art.audio.music
@@ -27,8 +46,9 @@ const trackSrc = () =>
       : track === 'aurore' || track === 'place'
         ? asset(hub.audio[track].file)
         : supplemental(plus.sounds[track])
-export function useMusic(name: Track, settings?: LocalMix) {
+export function useMusic(name: Track | undefined, settings?: LocalMix) {
   useLayoutEffect(() => {
+    if (!name) return
     local = settings
     if (track !== name) {
       track = name
@@ -130,23 +150,29 @@ export function useGameSound() {
   }, [])
 }
 let lastCard = -Infinity
-export async function playSound(type: Sound, volume = 1, pitch = 1) {
+export function prepareSound(type: Sound) {
   if (context && !samples.has(type) && type !== 'card' && type !== 'hit' && type !== 'shield') {
     const ctx = context
     samples.set(
       type,
       fetch(
-        type === 'etoile' || type === 'enclume' || type === 'seuil'
-          ? asset(hub.audio[type].file)
-          : bcSoundKeys.has(type)
-            ? bcAsset(bc.audio[type as BcSound].file)
-            : supplemental(plus.sounds[type as Exclude<keyof typeof plus.sounds, Track>]),
+        type.startsWith('ult-')
+          ? asset('vespera-fix/audio/' + type.slice(4) + '.mp3')
+          : type === 'etoile' || type === 'enclume' || type === 'seuil'
+            ? asset(hub.audio[type].file)
+            : bcSoundKeys.has(type)
+              ? bcAsset(bc.audio[type as BcSound].file)
+              : supplemental(plus.sounds[type as Exclude<keyof typeof plus.sounds, Track>]),
       )
         .then((r) => r.arrayBuffer())
         .then((raw) => ctx.decodeAudioData(raw))
         .catch(() => undefined),
     )
   }
+}
+export async function playSound(type: Sound, volume = 1, pitch = 1) {
+  if (mix().mute || document.hidden) return
+  prepareSound(type)
   const scope = track
   const buffer = await samples.get(type)
   if (scope !== track) return

@@ -38,7 +38,7 @@
 /* Panneau plein cadre (Taverne Formation / Observatoire Invocation) */
 .vc-board {
   position: absolute;
-  inset: 7.5% 2% 6.5% 2%;
+  inset: 10% 2% 10%;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -54,21 +54,18 @@
   color: #f6eada;
 }
 .vc-observatory {
-  background-size: cover;
-  background-position: center;
+  padding:0;
+  background:none;
+  box-shadow:none;
+  border:none;
+  gap:1.6cqw;
 }
-.vc-observatory::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(160deg, #0b0716cc, #130b24a8 55%, #0a0613e0);
-  pointer-events: none;
+.vc-observatory .vc-board-head,.vc-observatory .vc-banner-info,.vc-observatory .vc-obs-side {
+  background:linear-gradient(135deg,#100b19fa,#201123f2);
+  border:1px solid #b68b53;
+  box-shadow:0 0 0 3px #100a18bc,inset 0 0 0 4px #25162d,0 10px 24px #08050b99;
 }
-.vc-observatory > * {
-  position: relative;
-  z-index: 1;
-}
-
+.vc-observatory .vc-board-head {padding:.72cqw 1.2cqw}
 .vc-board-head {
   display: flex;
   align-items: center;
@@ -414,7 +411,7 @@
   min-height: 0;
   overflow: auto;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+  grid-template-columns: repeat(4, minmax(0,1fr));
   gap: 6px;
   align-content: start;
   padding-right: 2px;
@@ -432,8 +429,9 @@
 }
 .vc-hero-card img {
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 1.18;
   object-fit: cover;
+  object-position: center 26%;
   display: block;
 }
 .vc-hero-card.r4 { border-color: #9e75e8; }
@@ -499,7 +497,7 @@
   overflow: auto;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
 }
 .vc-sheet-top {
   display: flex;
@@ -595,12 +593,13 @@
 }
 .vc-mini-card {
   position: relative;
+  min-width:0;
   border: 1px solid #5c4453;
   background: #170e22;
   padding: 0;
   overflow: hidden;
   border-radius: 2px;
-  aspect-ratio: 3/4;
+  aspect-ratio: 1;
 }
 .vc-mini-card img {
   width: 100%;
@@ -707,24 +706,49 @@
 
 /* Observatoire — Invocations */
 .vc-obs-body {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  gap: 12px;
-  overflow: hidden;
+  flex:1;
+  min-height:0;
+  display:flex;
+  gap:2cqw;
+  align-items:center;
 }
 .vc-banner {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 14px 18px;
-  background: #110b1dd8;
-  border: 1px solid #a88255;
-  overflow: auto;
+  flex:1;
+  min-width:0;
+  max-height:100%;
+  display:flex;
+  gap:2cqw;
+  align-items:center;
 }
+.vc-banner-info {
+  flex:none;
+  box-sizing:border-box;
+  width:39cqw;
+  max-height:35cqw;
+  overflow:auto;
+  padding:1.45cqw 1.6cqw;
+  scrollbar-width:thin;
+}
+.vc-banner-info p {font-size:clamp(14px,1.08cqw,20px)}
+.vc-sources {
+  display:grid;
+  gap:.25em;
+  font-size:clamp(13px,.96cqw,17px);
+  margin:1.1em 0;
+  color:#e7d6cf;
+}
+.vc-sources small{margin-bottom:.4em}
+.vc-sources div{display:flex;justify-content:space-between}
+.vc-sources b{font-weight:500;color:#efd093}
+.vc-banner .vc-pity-row{font-size:clamp(12px,.93cqw,16px);padding:.8em 0;gap:1em}
+.vc-banner .vc-pity-row span{flex:auto}
+.vc-banner-actions .vc-btn {flex:1;justify-content:center;white-space:nowrap}
+#vespera .vc-links .vc-btn{padding:5px 8px}
+.vc-banner .vc-results-grid {flex:1;max-height:34cqw;overflow:auto;align-content:center;padding:1cqw;background:#100b19ed;border:1px solid #a87e54}
+.vc-results-grid:has(>:only-child){max-width:16cqw;grid-template-columns:1fr;margin:auto}
+.vc-results-grid:has(>:only-child) .vc-pull-portrait{width:11cqw;height:11cqw}
+.vc-observatory .vc-obs-side{width:35cqw;height:32cqw;padding:1.5cqw;overflow:auto}
+.vc-observatory .vc-obs-side .vc-muted{font-size:clamp(13px,1cqw,18px)!important}
 .vc-tag {
   display: inline-block;
   font-size: 10px;
@@ -792,8 +816,8 @@
 }
 .vc-pull-portrait {
   position: relative;
-  width: 68px;
-  height: 68px;
+  width: 5.3cqw;
+  height: 5.3cqw;
   object-fit: cover;
   border: 1px solid #c69a60;
   border-radius: 2px;
@@ -997,3 +1021,58 @@
 #vespera.repos .vc-fx-flash {
   animation: none !important;
 }
+
+#vespera :is(.action, .vc-btn, .vc-chip) {
+  font: 700 clamp(14px, 1.05cqw, 17px)/1.2 var(--titre);
+  min-height: 32px;
+  border-radius: 2px;
+  padding: 6px 12px;
+}
+#vespera .vc-chip { font-size: 13px; padding: 4px 9px; min-height: 28px; }
+#vespera :is(.action.principal, .vc-btn.primary):enabled {
+  background: linear-gradient(#ffe4a3, #c79961);
+  color: #221321;
+  border-color: #ffe1a0;
+  box-shadow: inset 0 0 0 2px #a57945, 0 1px 9px #0008;
+}
+#vespera :is(.action.principal, .vc-btn.primary):enabled:hover { background: #ffdf9a; }
+#vespera :is(.action, .vc-btn, .vc-chip):focus-visible {
+  outline: 2px solid #ffe4a3;
+  outline-offset: 3px;
+}
+#vespera .vc-btn:disabled { opacity: 0.52; cursor: not-allowed; }
+.vc-banner-info p[role="status"] { color: #ffe2a2; font-weight: 700; }
+.vc-pity-row progress { display: block; width: 100%; height: 7px; accent-color: #e9bd7a; }
+
+#vespera .vc-tabs button{font:700 clamp(15px,1.14cqw,21px)/1.2 var(--titre);padding:.36em .74em}
+#vespera .vc-tabs button:hover{color:#ffe09f;background:#361d34}
+#vespera .vc-panel-head small{letter-spacing:.05em}
+#vespera .vc-btn.primary{width:auto;min-width:0;height:auto;letter-spacing:normal}
+#vespera .vc-chip{font-size:clamp(14px,1.04cqw,18px)}
+#vespera .vc-slot-remove{line-height:1}
+#vespera .vc-board .vc-hero-card img,#vespera .vc-board .vc-pull-portrait{image-rendering:pixelated}
+#vespera .vc-board button:focus-visible{outline-offset:-3px}
+#vespera .vc-chip:focus-visible{outline-offset:1px}
+#vespera .vc-pill{font-size:clamp(12px,.92cqw,16px)}
+#vespera .vc-pill b{font:700 1.22em var(--titre)}
+#vespera .vc-obs-body .vc-tag {color:#efd393}
+#vespera .vc-btn{font-size:clamp(16px,1.18cqw,21px)}
+#vespera .vc-links .vc-btn{font-size:clamp(14px,1.04cqw,19px)}
+#vespera .vc-hero-card {line-height:1.2}
+@container (min-width:1600px) {
+  #vespera .vc-board-grid {gap:16px}
+  #vespera .vc-panel {padding:14px}
+  #vespera .vc-board-grid :is(.vc-lore,.vc-hero-meta,.vc-hint,.vc-syn,.vc-muted,.vc-sheet p,.vc-hero-meta strong) {font-size:14px!important}
+  #vespera .vc-slot {height:106px}
+  #vespera .vc-panel-head h3{font-size:20px!important}
+  #vespera .vc-pull-card strong {font-size:18px}
+  #vespera .vc-pull-card :is(.vc-dup-badge,.vc-new-badge,small){font-size:13px!important}
+}
+
+@container (max-width: 1500px) {
+  #vespera .vc-mini-card { aspect-ratio: 1.16; }
+}
+#vespera .vc-obs-body .vc-btn:disabled {background:#171120;color:#ccbca6}
+#vespera .vc-board .vc-hero-stars{font-size:clamp(10px,.72cqw,14px)}
+#vespera .vc-board .vc-hero-flag{font-size:clamp(9px,.68cqw,13px)}
+#vespera .vc-panel-head small{font-size:clamp(10px,.7cqw,14px)}

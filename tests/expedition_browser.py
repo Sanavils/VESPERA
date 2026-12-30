@@ -22,9 +22,28 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     p.set_default_timeout(6000)
     p.on("pageerror", lambda e: errors.append(str(e)) or print(str(e)[:200],flush=True))
     p.on("request", lambda r: errors.append(r.url[:120]) if r.url.startswith("http") and r.url != url else None)
+    # Profil du lot 02. La formation historique sert de référence au simulateur.
+    p.add_init_script("""if (!localStorage.getItem('vespera:bestiaire:1'))localStorage.setItem('vespera:bestiaire:1','["roi"]')""")
     p.goto(url, wait_until='networkidle',timeout=30000)
     p.evaluate("localStorage.setItem('vespera:options',JSON.stringify({speed:3,reduced:true}))")
-    p.get_by_role('button',name='Expédition',exact=True).click()
+    def click(label):
+        p.get_by_text(label,exact=True).click()
+
+    def seals():
+        return p.evaluate("JSON.parse(localStorage['vespera.collection.v1']).seals")
+
+    click('Nouvelle partie')
+    click('Observatoire')
+    click('Lancer l’invocation gratuite ×10')
+    click('Passer l’animation')
+    click('Confirmer · +5 sceaux')
+    assert seals()==5
+    p.keyboard.press('Escape')
+    for label in ['Archives','Copier dans le journal','Taverne ›','Choisir Varek','Marché ›',
+                  'Prendre l’offrande','Forge ›','Graver le sceau','Observatoire ›','Lune','Couronne',
+                  'Soleil','Grand portail ›','Révéler le souvenir','Lancer l’expédition']:
+        click(label)
+    assert seals()==7
     p.locator('header nav button').last.click()
     p.get_by_text("Nouvelle expédition").click()
     p.locator('input[type=number]').fill("2")
@@ -40,6 +59,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
         p.reload(wait_until='networkidle',timeout=30000)
         assert save() == old
 
+    reward_id=save()['rewardId']
     for n, d in enumerate(plan['steps']):
         assert not errors, errors
         if 'play' in d:
@@ -67,13 +87,22 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
         elif d['type']=='choose':
             p.locator('.x-choice').nth(d['index']).click()
         else:
+            step=save()['step']
             p.locator('dialog .choices button').click()
+            if step==6:
+                assert seals()==10 and save()['sealsWon']==3
+                reload()
+                assert seals()==10
     assert p.locator('h1').inner_text()=='Victoire'
     reload()
     assert 'Victoire' in p.locator('h1').inner_text()
     expected = plan['r']
     del expected['elapsed']
+    expected.update(rewardId=reward_id,sealsWon=11)
     assert save()==expected,save()
+    assert seals()==18, seals()
+    assert 'Sceaux gagnés · 11' in p.locator('.x-summary small').text_content()
+    assert p.locator('.x-summary aside').evaluate('el=>el.getBoundingClientRect().bottom<=innerHeight+1')
     assert not errors,errors
     print('Expédition, sauvegarde et bilan OK',flush=True)
     browser.close()

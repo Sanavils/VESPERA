@@ -59,7 +59,9 @@ function hasSavedRun() {
   }
 }
 export function Room({ place, p, act, journal, collection }: RoomProps) {
-  const [hero, choose] = useState<keyof typeof guides>((p.hero && p.hero in guides ? p.hero : 'varek') as keyof typeof guides)
+  const [hero, choose] = useState<keyof typeof guides>(
+    (p.hero && p.hero in guides ? p.hero : 'varek') as keyof typeof guides,
+  )
   const [stone, pick] = useState<Stone>(p.stone || 'cendres')
   const [feedback, tell] = useState('')
   const unit = heroes[hero]
@@ -184,7 +186,7 @@ export function Room({ place, p, act, journal, collection }: RoomProps) {
     return (
       <ObservatoryView
         collection={collection}
-        reduced={p.reduce}
+        prefs={p}
         defaultTab={p.sealed && p.runes.length < 3 ? 'puzzle' : 'invocation'}
         puzzleContent={
           <>
@@ -234,11 +236,12 @@ export function Room({ place, p, act, journal, collection }: RoomProps) {
           <div className="vc-market-exchange">
             <small>Échange astral</small>
             <p className="note">
-              Sceaux : <b>{collection.c.seals}</b> · Fragments : <b>{collection.c.shards}</b> / {shardsPerSeal}
+              Sceaux : <b>{collection.c.seals}</b> · Fragments : <b>{collection.c.shards}</b> /{' '}
+              {shardsPerSeal}
             </p>
             <button
               className="action"
-              disabled={collection.c.shards < shardsPerSeal}
+              disabled={!!collection.warning || collection.c.shards < shardsPerSeal}
               onClick={() => {
                 collection.exchange()
                 playSound('piece')
@@ -361,6 +364,9 @@ export function Room({ place, p, act, journal, collection }: RoomProps) {
             ) : p.runes.length === 3 ? (
               <>
                 <p>Une cinquième empreinte se dessine entre les vôtres. Le sceau brûle dans ta main.</p>
+                {!p.memories.length && !collection.c.claimed.includes('once:memory') && (
+                  <p className="indice">Premier souvenir · +2 sceaux d’invocation</p>
+                )}
                 <button
                   className="action principal"
                   onClick={() => {
@@ -384,7 +390,7 @@ export function Room({ place, p, act, journal, collection }: RoomProps) {
             {needsStarter ? (
               <>
                 <p className="note">
-                  Pour un profil neuf, confirme d’abord ta première invocation gratuite à l’Observatoire.
+                  À l’Observatoire, ouvre l’onglet Invocations puis confirme ta série de 10 tirages gratuits.
                 </p>
                 <button className="action principal" onClick={() => go('astres')}>
                   Observatoire · Invocation gratuite ›
@@ -402,9 +408,7 @@ export function Room({ place, p, act, journal, collection }: RoomProps) {
                 {portalLabel()}
               </button>
             )}
-            <p className="note">
-              Duel d’entraînement · Les quatre Éveillés historiques contre le Roi.
-            </p>
+            <p className="note">Duel d’entraînement · Les quatre Éveillés historiques contre le Roi.</p>
             <button className="action" onClick={() => go('duel')}>
               Duel
             </button>

@@ -236,8 +236,43 @@ export function grantSeals(state: CollectionState, rewardKey: string, amount: nu
   const s = cloneState(state)
   s.seals += amount
   s.claimed.push(rewardKey)
-  if (s.claimed.length > 200) s.claimed.splice(0, s.claimed.length - 200)
+  // Reconnaître les victoires des anciens profils avant toute rotation du journal.
+  for (const kind of ['elite', 'boss']) {
+    if (!s.claimed.includes('once:' + kind) &&
+        s.claimed.some((key) => key.startsWith('exp:') && key.endsWith(':' + kind)))
+      s.claimed.push('once:' + kind)
+  }
+  // Les récompenses de profil ne doivent jamais expirer avec l’historique des combats.
+  while (s.claimed.length > 200) {
+    const index = s.claimed.findIndex((k) => !k.startsWith('once:'))
+    if (index < 0) break
+    s.claimed.splice(index, 1)
+  }
   return s
+}
+
+export function profileGifts(s: CollectionState, memory: boolean) {
+  const next = s.starterDone ? grantSeals(s, 'once:welcome', 5) : s
+  return memory ? grantSeals(next, 'once:memory', 2) : next
+}
+
+export function winPayout(s: CollectionState, run: { seed: number; rewardId?: string; step: number }) {
+  const type = run.step === 6 ? 'elite' : run.step === 9 ? 'boss' : null
+  if (!type) return
+  const key = 'exp:' + (run.rewardId ?? run.seed) + ':' + type
+  if (s.claimed.includes(key)) return
+  const first = !s.claimed.includes('once:' + type) &&
+    !s.claimed.some((id) => id.startsWith('exp:') && id.endsWith(':' + type))
+  return { key, amount: type === 'elite' ? (first ? 3 : 2) : (first ? 8 : 3) }
+}
+
+export function previewStarter(s: CollectionState) {
+  const seen = new Set(s.owned)
+  return (s.pending ?? []).map((id) => {
+    const isNew = !seen.has(id)
+    seen.add(id)
+    return { id, isNew, gain: isNew ? 0 : duplicateShards[heroes[id].stars - 3] }
+  })
 }
 
 export function validSlotsShape(slots: unknown): slots is Slots {
