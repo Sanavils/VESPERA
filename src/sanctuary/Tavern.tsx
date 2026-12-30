@@ -1,3 +1,4 @@
+import { useForge } from '../forge/store.ts'
 import { useMemo, useState, type ReactNode } from 'react'
 import { art } from '../data/art.ts'
 import { deckFor, ultimate, values, type Card } from '../data/cards.ts'
@@ -28,11 +29,12 @@ export function TavernView({
   defaultTab?: 'guide' | 'formation'
   onBack?: () => void
 }) {
+  const forge = useForge()
   const { c, setSlots, savePreset, warning } = collection
   const [tab, setTab] = useState<'guide' | 'formation'>(defaultTab)
   const [working, setWorking] = useState<Slots>(() => [...c.slots] as Slots)
   const [presetIdx, setPresetIdx] = useState<0 | 1 | 2>(0)
-  const [selectedHero, setSelectedHero] = useState<Hero>(() => c.owned[0] ?? 'kael')
+  const [selectedHero, setSelectedHero] = useState<Hero>(() => forge.focus ?? c.owned[0] ?? 'kael')
   const [activeSlot, setActiveSlot] = useState<number | null>(null)
   const [pickedHero, setPickedHero] = useState<Hero | null>(null)
   const [roleFilter, setRoleFilter] = useState<string>('')
@@ -491,6 +493,12 @@ export function TavernView({
             <button aria-pressed={subTab === 'deck'} onClick={() => setSubTab('deck')}>
               Deck ({deckList.length}/40)
             </button>
+            {c.owned.includes(selectedHero) && (
+              <button onClick={() => {
+                forge.select(selectedHero)
+                location.hash = 'forge'
+              }}>Forge ›</button>
+            )}
           </div>
 
           {subTab === 'sheet' ? (

@@ -22,4 +22,5 @@ export interface Mission {
   ranks: Ranks
   relics: Relic[]
   slots?: Slots
+  gear?: import('../forge/forge.ts').Loadout
 }

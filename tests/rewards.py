@@ -48,6 +48,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as
     p.wait_for_function('k=>JSON.parse(localStorage.getItem(k)).seals===8',arg=collection)
     p.reload()
     assert read(collection)['seals']==8
+    forge='vespera.forge.v1'
     for kind,ref,result,total,earned in [
         ('elite',None,'Victoire',8,0),
         ('boss',None,'Victoire',8,0),
@@ -65,11 +66,56 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as
         r['b']['result']=result
         put(run,r)
         scene('expedition')
-        p.locator('dialog .choices button').click()
+        button=p.locator('dialog .choices button')
+        button.wait_for()
+        before=read(forge)
+        active=read(run)
+        assert 'gear' not in active
+        assert active['rewardId'].startswith('r')
+        if not ref:
+            p.reload()
+            button.wait_for()
+            assert read(run)['rewardId']==active['rewardId']
+        button.click()
         p.wait_for_function("key=>JSON.parse(localStorage.getItem(key)).screen!=='battle'",arg=run)
         assert read(collection)['seals']==total,(kind,ref,read(collection)['seals'])
         assert read(run).get('sealsWon',0)==earned
+        token=active['rewardId']+'-'+str(active['step'])
+        delta=0 if token in before['paid'] or result=='Défaite' else (20 if kind=='elite' else 40)
+        assert read(forge)['embers']==before['embers']+delta
+        assert read(forge)['paid'].count(token)==int(result=='Victoire')
     print('Anciens gains, défaite, relecture et tentatives distinctes OK',flush=True)
+    # Une tentative remplacée pendant l'écran de victoire ne peut plus être payée.
+    scene('accueil')
+    p.locator('.accueil').wait_for()
+    current=dict(data['elite'],rewardId='r'+'d'*24)
+    put(run,current)
+    scene('expedition')
+    button.wait_for()
+    before=read(forge)
+    put(run,dict(current,rewardId='r'+'e'*24))
+    button.click()
+    p.get_by_role('alert').first.wait_for()
+    assert read(forge)==before and read(collection)['seals']==18
+    # Interruption après paiement, avant la sauvegarde de la nouvelle étape.
+    p.reload()
+    button.wait_for()
+    p.evaluate('''k=>{
+      const write=Storage.prototype.setItem
+      Storage.prototype.setItem=function(key,value){
+        if(key===k && JSON.parse(value).screen!=='battle')throw Error('interruption')
+        return write.call(this,key,value)
+      }
+    }''', run)
+    button.click()
+    p.get_by_role('alert').first.wait_for()
+    assert read(forge)['embers']==before['embers']+20 and read(collection)['seals']==20
+    assert read(run)['screen']=='battle'
+    p.reload()
+    button.click()
+    assert read(forge)['embers']==before['embers']+20 and read(collection)['seals']==20
+    assert read(run)['embersWon']==20 and read(run)['sealsWon']==2
+    print('Tentative obsolète et reprise après interruption OK',flush=True)
     for k,h in [(run,'expedition'),('vespera:combat:1','duel')]:
         scene('accueil')
         p.locator('.accueil').wait_for()

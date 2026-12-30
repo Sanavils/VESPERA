@@ -1,5 +1,14 @@
 import type { Shot } from './sequence.ts'
-import { art, heroSprite, locationOf, monsterSprite, monsterArt, isMob, plus, supplemental } from '../data/art.ts'
+import {
+  art,
+  heroSprite,
+  locationOf,
+  monsterSprite,
+  monsterArt,
+  isMob,
+  plus,
+  supplemental,
+} from '../data/art.ts'
 import { heroes, hostile, king, units, type Id, type Hero } from '../data/units.ts'
 import { opponents, armorOf, intent, slotsOfBattle, teamOfBattle, type Battle } from '../engine/state.ts'
 import type { Frame } from '../engine/combat.ts'
@@ -65,7 +74,13 @@ export function UnitInfo({ b, id }: { b: Battle; id: Id }) {
         {a.hp} / {units[id].max} PV · Barrière {a.shield}
       </p>
       <p>
-        {!hostile(id) ? 'ATQ ' + heroes[id].atk + ' · ' : ''}DEF {a.def ?? units[id].def} · VIT {a.speed}
+        {!hostile(id) && (
+          <>
+            ATQ {heroes[id].atk}
+            {a.atkRate ? ' (+' + Math.round(a.atkRate * 100) + ' %)' : ''} ·{' '}
+          </>
+        )}
+        DEF {a.def ?? units[id].def} · VIT {a.speed}
       </p>
       <div>Jauge {Math.floor(a.gauge)} / 10 000</div>
       {hostile(id) ? (
@@ -81,6 +96,7 @@ export function UnitInfo({ b, id }: { b: Battle; id: Id }) {
       ) : (
         <>
           <p>Ultime {a.ult} / 100</p>
+          {!!b.mission?.gear?.[id]?.heal && <div>Soins par carte +{b.mission.gear[id].heal} %</div>}
           <strong>{heroes[id].passive}</strong>
           <div>{heroes[id].detail}</div>
         </>

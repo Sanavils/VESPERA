@@ -108,6 +108,14 @@ export function useCollection() {
 
   return {
     c: snap.state,
+    unchanged() {
+      try {
+        if (!ref.current.warning && ref.current.raw === localStorage.getItem(collectionKey)) return true
+      } catch { /* Stockage inaccessible */ }
+      ref.current = { ...ref.current, warning: 'Collection indisponible ou modifiée. Recharge la page.' }
+      setSnap(ref.current)
+      return false
+    },
     warning: snap.warning,
     collectGifts: (hasMemory: boolean) => commit((s) => profileGifts(s, hasMemory)),
     reload: () => {

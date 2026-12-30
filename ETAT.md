@@ -1,6 +1,13 @@
-# VESPERA · lots 03A, 03B et 03C
+# VESPERA · lots 03A à 03D
 
-Branche locale `correctif-03bc`, issue de `main` au commit `9d5b82d`. L’accueil animé ouvre le Sanctuaire des Cendres. Les accès directs `#duel`, `#expedition`, `#bestiaire` et `#souvenirs` restent disponibles. Le premier serment (lot 03A) est intégralement préservé.
+Le correctif 03BC (`8ee1878`) a été repris depuis la branche locale sur la base de `9d5b82d`, sans réappliquer le patch. L’accueil animé ouvre le Sanctuaire des Cendres. Les accès directs `#duel`, `#expedition`, `#bestiaire` et `#souvenirs` restent disponibles. Le premier serment (lot 03A) est intégralement préservé.
+
+## Lot 03D · Forge et équipements
+
+- Le Sanctuaire ouvre la gravure du Serment lorsque l’offrande est prête. L’onglet Équipements et la fiche de la Taverne donnent accès à la Forge. Les douze Éveillés possédés peuvent porter une arme, une armure et un talisman. L’inventaire contient douze plans et quatre emblèmes décoratifs, avec filtres, comparaison, transfert confirmé, étincelles et son d’enclume.
+- Les quatre panoplies Brasier du roi, Rempart de givre, Lys des absents et Œil de l’éclipse cumulent leurs bonus à deux et trois pièces. Les bonus de l’équipe sont figés au départ, validés à la reprise et appliqués après les synergies et reliques au début de chaque combat. Le Lys agit sur les soins des cartes du lanceur. Aucun bonus rétroactif sur les anciennes tentatives ni sur le duel.
+- `vespera.forge.v1` enregistre les braises, les rangs I à V, les porteurs et les 256 derniers paiements. Chaque profil valide commence avec 120 braises. Les victoires rapportent 10, 20 ou 40 braises selon la rencontre, soit 110 pour une phase I entièrement victorieuse. L’identifiant de tentative et l’étape sont enregistrés avant le paiement. Les anciens identifiants de sceaux restent reconnus.
+- Les données illisibles sont conservées et les actions concernées sont bloquées en cas de conflit. L’export du Serment exclut aussi la Forge. Les taux d’invocation sont inchangés. La phase II reste verrouillée.
 
 ## Lots 03B et 03C intégrés
 
@@ -25,12 +32,11 @@ Branche locale `correctif-03bc`, issue de `main` au commit `9d5b82d`. L’accuei
 
 ## Vérifications
 
-Avec Node 24, `npm test` valide 88 tests, dont `tests/correctif.test.ts`. `npm run build` et `npm run offline` produisent le jeu web et `dist/VESPERA.html` (392 ressources des packs). Sous Windows PowerShell, utiliser `npm.cmd` si `npm.ps1` est bloqué.
+Avec Node 24, `npm test` valide 104 tests, dont `tests/correctif.test.ts`, `tests/forge.test.ts` et `tests/gear-combat.test.ts`. `npm run build` et `npm run offline` produisent le jeu web et `dist/VESPERA.html` (408 ressources dont les 16 WebP de la Forge). Sous Windows PowerShell, utiliser `npm.cmd` si `npm.ps1` est bloqué.
 
 Chromium et Playwright sur profils jetables, en 1366 × 768 et 1920 × 1080. Scripts Python dans `tests/` à exécuter après l’export.
 
+- `forge_browser.py` couvre les deux versions, les deux résolutions, le clavier, les doubles clics, les transferts, le raccourci de la Taverne et les bonus en combat. `rewards.py` simule une tentative obsolète et une interruption entre le paiement et la sauvegarde de l’étape.
 - `invocations.py`, `rewards.py`, `ultimates.py` vérifient la reprise du tirage, les soldes, les trois récits, les anciennes primes, les conflits, les 12 cinématiques et le son.
-- `sanctuary.py`, `navigation.py`, `expedition_browser.py` et `browser.py` couvrent les parcours existants. La phase I complète valide les soldes 5 → 7 → 10 → 18, dont 11 sceaux au bilan.
+- `sanctuary.py`, `navigation.py`, `expedition_browser.py` et `browser.py` couvrent les parcours existants. La phase I complète valide les soldes 5 → 7 → 10 → 18, dont 11 sceaux et 110 braises au bilan.
 - Le navigateur Cloud bloque les adresses `file://`. L’export autonome est chargé seul sur une adresse locale puis testé réseau coupé.
-
-Les équipements du lot 03D ne sont pas commencés.

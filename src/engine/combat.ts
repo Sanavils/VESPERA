@@ -229,7 +229,10 @@ function support(b: Battle, c: Card, id: Hero) {
   if (c.heal || c.healRate) {
     const sap = !b.sap && b.actors.elowen?.hp > 0 && a.hp < max * 0.4
     if (sap) b.sap = true
-    let baseHeal = Math.round((c.heal ?? max * c.healRate!) * (sap ? 1.3 : 1) * (has(b, 'ancienLys') ? 1.25 : 1))
+    const multiplier = 1 + (b.mission?.gear?.[c.owner]?.heal ?? 0) / 100
+    let baseHeal = Math.round(
+      (c.heal ?? max * c.healRate!) * (sap ? 1.3 : 1) * (has(b, 'ancienLys') ? 1.25 : 1) * multiplier,
+    )
     // Carmilla · Dîme vermeille : son premier soin monocible consomme 1 saignement ennemi pour +110 PV si le soin est utile.
     if (
       c.owner === 'carmilla' &&

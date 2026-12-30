@@ -256,10 +256,10 @@ export function profileGifts(s: CollectionState, memory: boolean) {
   return memory ? grantSeals(next, 'once:memory', 2) : next
 }
 
-export function winPayout(s: CollectionState, run: { seed: number; rewardId?: string; step: number }) {
+export function winPayout(s: CollectionState, run: { seed: number; rewardId?: string; legacySeals?: boolean; step: number }) {
   const type = run.step === 6 ? 'elite' : run.step === 9 ? 'boss' : null
   if (!type) return
-  const key = 'exp:' + (run.rewardId ?? run.seed) + ':' + type
+  const key = 'exp:' + (run.legacySeals ? run.seed : run.rewardId ?? run.seed) + ':' + type
   if (s.claimed.includes(key)) return
   const first = !s.claimed.includes('once:' + type) &&
     !s.claimed.some((id) => id.startsWith('exp:') && id.endsWith(':' + type))

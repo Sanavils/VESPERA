@@ -1,4 +1,13 @@
-import { defaultSlots, isHero, team as defaultTeam, teamOf, units, type Hero, type Slots } from '../data/units.ts'
+import {
+  defaultSlots,
+  isHero,
+  team as defaultTeam,
+  teamOf,
+  units,
+  type Hero,
+  type Slots,
+} from '../data/units.ts'
+import { snapshot, validSnapshot, income, type Gear, type Loadout } from '../forge/forge.ts'
 import { start } from '../engine/combat.ts'
 import type { Battle } from '../engine/state.ts'
 import { cards, modelsToRaiseFor, modelId, type Ranks } from '../data/cards.ts'
@@ -46,6 +55,10 @@ export interface Run {
   seed: number
   rewardId?: string
   sealsWon?: number
+  legacySeals?: boolean
+  pendingSeals?: number
+  gear?: Loadout
+  embersWon?: number
   step: number
   hp: number
   gold: number
@@ -62,12 +75,17 @@ export interface Run {
   stats: { won: number; failed: number; kills: number; damage: number; heals: number; attempts: number }
 }
 export const key = 'vespera:expedition:2'
-export function createRun(seed: number, slots: Slots = defaultSlots): Run {
+export function embersFor(r: Run) {
+  const kind = route[r.step]
+  return kind === 'recit' || kind === 'tresor' ? 0 : (income[kind] ?? 0)
+}
+export function createRun(seed: number, slots: Slots = defaultSlots, gear?: Gear): Run {
   const frozen: Slots = validTeam(slots) ? ([...slots] as Slots) : ([...defaultSlots] as Slots)
   return {
     version: 2,
     phase: 1,
     team: teamOf(frozen),
+    ...(gear && { gear: snapshot(gear, teamOf(frozen)), embersWon: 0 }),
     slots: frozen,
     seed: seed >>> 0,
     step: 0,
@@ -169,6 +187,20 @@ export function restore(raw: string | null): Run | undefined {
       !r.team.every((id) => typeof id === 'string' && isHero(id))
     )
       return
+    if (r.gear !== undefined && !validSnapshot(r.gear, r.team)) return
+    if (
+      r.embersWon !== undefined &&
+      (!Number.isSafeInteger(r.embersWon) || r.embersWon < 0 || r.embersWon > 110)
+    )
+      return
+    if (
+      r.pendingSeals !== undefined &&
+      (r.screen !== 'battle' ||
+        r.b?.result !== 'Victoire' ||
+        !(r.step === 6 ? [2, 3] : r.step === 9 ? [3, 8] : []).includes(r.pendingSeals))
+    )
+      return
+    if (r.legacySeals !== undefined && typeof r.legacySeals !== 'boolean') return
     if (r.slots !== undefined && !validTeam(r.slots, r.team)) return
     if (
       !r.relics.every((x) => Object.hasOwn(relics, x)) ||
@@ -177,7 +209,8 @@ export function restore(raw: string | null): Run | undefined {
       return
     if (
       r.screen === 'battle' &&
-      (!r.b?.mission ||
+      (!embersFor(r) ||
+        !r.b?.mission ||
         !validBattle(r.b, r.team) ||
         !r.b.progress ||
         !Object.keys(r.b.actors).some((id) => !r.team.includes(id as Hero)))
@@ -193,6 +226,11 @@ export function restore(raw: string | null): Run | undefined {
     }
     // Compatibilité ascendante : les sauvegardes antérieures sans `slots` reprennent la formation historique.
     if (!r.slots) r.slots = slotsFromRun(r)
+    if (r.b?.mission) {
+      // La copie de la tentative fait autorité, y compris pour les anciens combats sans bonus.
+      if (r.gear) r.b.mission.gear = r.gear
+      else delete r.b.mission.gear
+    }
     if (r.b && !r.b.slots) r.b.slots = [...r.slots] as Slots
     if (r.b && !r.b.team) r.b.team = [...r.team]
     if (r.b && !r.b.synergies) r.b.synergies = []
@@ -364,7 +402,9 @@ export function decide(run: Run, d: Decision): Run {
     } else if (kind === 'recit') r.screen = 'event'
     else {
       r.screen = 'battle'
-      r.b = start(hash(r.seed + 997 * r.step + r.stats.attempts), encounter(r))
+      const mission = encounter(r)
+      if (r.gear) mission.gear = r.gear
+      r.b = start(hash(r.seed + 997 * r.step + r.stats.attempts), mission)
     }
   } else if (d.type === 'roll' && r.screen === 'relic' && !r.rerolled && (freeRoll(r) || r.gold >= 50)) {
     if (freeRoll(r)) r.freeUsed = true

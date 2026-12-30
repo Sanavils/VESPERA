@@ -61,6 +61,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     for width, height in [(1920, 1080), (2560, 1440), (3840, 2160), (1366, 768)]:
         page.set_viewport_size(dict(width=width, height=height))
         page.wait_for_timeout(450)
+        page.wait_for_function("""() => Math.abs(document.querySelector('main').getBoundingClientRect().width - Math.min(innerWidth, innerHeight*16/9)) < 1""")
         assert page.locator(".card").count() == 6
         assert page.evaluate("Array.from(document.images).every(i=>i.naturalWidth>0)")
         for item in page.locator(".unit,.card,.end,.ultimate,.tools,.brand,.timeline").all():

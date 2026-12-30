@@ -110,7 +110,7 @@ function Dialog({ panel, show, state }: { panel: Panel; show: (v?: Panel) => voi
             <small>Sauvegarde du sanctuaire</small>
             <p className="note">
               Cet export contient le Serment, les souvenirs et les préférences. La collection, les
-              invocations, l’expédition et le duel sont enregistrés séparément dans ce navigateur.
+              invocations, les équipements, les braises, l’expédition et le duel sont enregistrés séparément dans ce navigateur.
             </p>
             {warning && <p className="indice">{warning} Partie temporaire.</p>}
             <button className="action" onClick={() => download(p)}>
@@ -264,6 +264,7 @@ export function Sanctuary({
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return
+      if (document.querySelector('.forge-confirm[open]')) return
       const skip = document.querySelector<HTMLButtonElement>('.vc-skip')
       if (skip) {
         if (e.key === 'Escape') skip.click()

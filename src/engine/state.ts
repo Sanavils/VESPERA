@@ -179,6 +179,18 @@ export function initial(seed: number, mission?: Mission, slotsInput?: Slots): Ba
       }
     }
   }
+  if (mission?.gear) {
+    for (const id of activeTeam) {
+      const bonus = mission.gear[id]
+      const a = b.actors[id]
+      a.atkRate += bonus.atk / 100
+      a.speed += bonus.speed
+      a.ult = Math.min(100, a.ult + bonus.ult)
+      const gain = Math.max(0, Math.min(bonus.shield, Math.floor(heroes[id].max / 2) - a.shield))
+      a.shield += gain
+      b.stats.shields += gain
+    }
+  }
   shuffle(b, b.pile)
   return b
 }

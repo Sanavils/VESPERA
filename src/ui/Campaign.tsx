@@ -1,6 +1,9 @@
+import { useForge } from '../forge/store.ts'
+import type { Gear } from '../forge/forge.ts'
 import { useSaveGuard } from '../profile/guard.ts'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
+  embersFor,
   freeRoll,
   lossOf,
   victoryGold,
@@ -54,21 +57,31 @@ const title = (name: string) => (
 )
 type Go = (d: Decision) => void
 // La graine détermine les rencontres. Le nouvel identifiant distingue les tentatives.
-function freshRun(...args: Parameters<typeof createRun>): Run {
-  const rewardId =
+function attemptId() {
+  return (
     'r' +
     Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, '0')).join('')
-  return { ...createRun(...args), rewardId, sealsWon: 0 }
+  )
 }
-function read() {
+function freshRun(...args: Parameters<typeof createRun>): Run {
+  return { ...createRun(...args), rewardId: attemptId(), sealsWon: 0 }
+}
+function read(gear?: Gear) {
   try {
     const saved = restore(localStorage.getItem(key))
-    if (saved) return saved
+    if (saved) {
+      // Ne pas rattacher la tenue actuelle à une tentative antérieure à la Forge.
+      if (!saved.rewardId) {
+        saved.rewardId = attemptId()
+        saved.legacySeals = true
+      }
+      return saved
+    }
   } catch {
     /* stockage facultatif */
   }
   const col = readCollectionState()
-  return freshRun(seed(), validTeam(col.slots, col.owned) ? col.slots : undefined)
+  return freshRun(seed(), validTeam(col.slots, col.owned) ? col.slots : undefined, gear)
 }
 export function Objectives({ b, run: r, onOpen }: { b: Battle; run: Run; onOpen: () => void }) {
   const p = b.progress
@@ -524,7 +537,7 @@ function Summary({ r, restart }: { r: Run; restart: () => void }) {
           </p>
         ))}
         <small>
-          Sceaux gagnés · {r.sealsWon ?? 0}　·　Graine {r.seed} ·{' '}
+          Sceaux gagnés · {r.sealsWon ?? 0} · Braises · {r.embersWon ?? 0} · Graine {r.seed} ·{' '}
           {r.hp ? 'Phase II verrouillée' : 'Fin de la tentative'}
         </small>
         <button className="primary" onClick={restart}>
@@ -544,7 +557,8 @@ type CombatView = (
   seals: number,
 ) => ReactNode
 export function Campaign({ combat, collection }: { combat: CombatView; collection?: CollectionStore }) {
-  const [r, set] = useState(read)
+  const forge = useForge()
+  const [r, set] = useState(() => read(forge.gear))
   useMusic(r.b?.mission?.scene ?? 'archives')
   const store = useRef(r),
     since = useRef(Date.now()),
@@ -552,7 +566,7 @@ export function Campaign({ combat, collection }: { combat: CombatView; collectio
   const [zoom, resize] = useState(scale)
   const [menu, show] = useState<'bag' | 'options' | 'new' | 'confirm'>()
   const guard = useSaveGuard(key, restore)
-  const error = guard.warning || collection?.warning || ''
+  const error = guard.warning || collection?.warning || forge.warning
   const [input, edit] = useState('')
   const save = (value: Run, reset = false) => {
     const now = Date.now()
@@ -561,8 +575,8 @@ export function Campaign({ combat, collection }: { combat: CombatView; collectio
       elapsed: reset ? 0 : store.current.elapsed + (document.hidden ? 0 : Math.max(0, now - since.current)),
     }
     since.current = now
+    if (!guard.write(next) && store.current.b?.result === 'Victoire') return store.current
     store.current = next
-    guard.write(next)
     return next
   }
   useEffect(() => {
@@ -600,14 +614,23 @@ export function Campaign({ combat, collection }: { combat: CombatView; collectio
     const next = decide(last, d)
     if (next === last) return
     if (d.type === 'finish' && last.screen === 'battle' && last.b?.result === 'Victoire') {
+      const kind = route[last.step]
+      if (error || !last.rewardId || kind === 'recit' || kind === 'tresor' || !guard.unchanged()) return
       const payout = winPayout(collection?.c ?? readCollectionState(), last)
+      // Journaliser la victoire et son identifiant avant toute écriture dans les deux autres clés.
+      const pendingSeals = last.pendingSeals ?? payout?.amount
+      if (!guard.write({ ...last, pendingSeals })) return
+      store.current = { ...last, pendingSeals }
+      if (!forge.pay(last.rewardId, last.step, kind)) return
+      next.embersWon = (last.embersWon ?? 0) + embersFor(last)
       if (payout) {
         const { key, amount } = payout
         if (!guard.unchanged()) return
         const paid = collection ? collection.claimSeals(key, amount) : claimExpeditionSeals(key, amount)
         if (!paid) return
-        next.sealsWon = (last.sealsWon ?? 0) + amount
       }
+      delete next.pendingSeals
+      if (pendingSeals) next.sealsWon = (last.sealsWon ?? 0) + pendingSeals
     }
     if (next.step !== last.step) from.current = last.step
     if (d.type === 'enter') from.current = last.step
@@ -733,6 +756,7 @@ export function Campaign({ combat, collection }: { combat: CombatView; collectio
                           freshRun(
                             input ? +input : seed(),
                             validTeam(col.slots, col.owned) ? col.slots : undefined,
+                            forge.gear,
                           ),
                           true,
                         ),

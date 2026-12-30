@@ -1,3 +1,4 @@
+import { Forge } from '../forge/Forge.tsx'
 import { useState } from 'react'
 import { heroes } from '../data/units.ts'
 import { art, rune } from '../data/art.ts'
@@ -419,7 +420,7 @@ export function Room({ place, p, act, journal, collection }: RoomProps) {
         return null
     }
   }
-  return (
+  const panel = (
     <section className="panneau">
       <small>
         {buildings[place][0]}　/　{headings[place][0]}
@@ -428,4 +429,7 @@ export function Room({ place, p, act, journal, collection }: RoomProps) {
       {content()}
     </section>
   )
+  return place === 'forge' ? (
+    <Forge owned={collection.c.owned} quest={panel} pending={!!(p.read && p.stone && !p.sealed)} />
+  ) : panel
 }

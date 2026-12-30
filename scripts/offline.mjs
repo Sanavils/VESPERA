@@ -53,6 +53,6 @@ const page = html
   )
   .replace(
     /<\/body>\s*<\/html>\s*$/i,
-    () => '<script type="text/plain" id="licences">' + licences + '</script></body></html>',
+    () => '<script type="text/plain" id="licences">' + licences.replace(/[ \t]+$/gm, '') + '</script></body></html>',
   )
 writeFileSync('dist/VESPERA.html', page)

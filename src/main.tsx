@@ -1,10 +1,11 @@
+import { ForgeContext, useForgeStore } from './forge/store.ts'
 import { useSaveGuard } from './profile/guard.ts'
 import { Sanctuary } from './sanctuary/Sanctuary.tsx'
 import { useOath } from './sanctuary/save.ts'
 import { useCollection } from './profile/store.ts'
 import { Archive, discover, homeRoute } from './ui/Archive.tsx'
 import { Campaign, Objectives, Collection } from './ui/Campaign.tsx'
-import { duelSave, lossOf, route, kinds, victoryGold, type Run } from './expedition/run.ts'
+import { duelSave, embersFor, lossOf, route, kinds, victoryGold, type Run } from './expedition/run.ts'
 import { useLayoutEffect, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/cinzel/latin-600.css'
@@ -15,6 +16,7 @@ import './ui/motion.css'
 import './ui/expedition.css'
 import './sanctuary/sanctuary.css'
 import './sanctuary/tavern-observatory.css'
+import './forge/forge.css'
 import { Mixer, useMusic, useGameSound, playSound } from './ui/Audio.tsx'
 import { present, type Shot } from './ui/sequence.ts'
 import { Cinematic, Effects, Atmosphere } from './ui/Effects.tsx'
@@ -264,9 +266,14 @@ function Combat({
     run && kind ? (
       b.result ? (
         <div className="choices">
-          <button disabled={!!warning && seals > 0 && b.result === 'Victoire'} onClick={finish}>
+          <button disabled={!!warning && b.result === 'Victoire'} onClick={finish}>
             {b.result === 'Victoire'
-              ? 'Continuer · +' + victoryGold(run) + ' or' + (seals ? ' · +' + seals + ' sceaux' : '')
+              ? 'Continuer · +' +
+                victoryGold(run) +
+                ' or · +' +
+                embersFor(run) +
+                ' braises' +
+                (seals ? ' · +' + seals + ' sceaux' : '')
               : 'Continuer · −' + lossOf(run) + ' PV'}
           </button>
         </div>
@@ -577,6 +584,7 @@ function App() {
   const [route, change] = useState(homeRoute)
   const oath = useOath()
   const collection = useCollection()
+  const forge = useForgeStore(collection, !oath.warning)
   useEffect(() => {
     if (!collection.warning) collection.collectGifts(!oath.warning && oath.p.memories.length > 0)
   }, [collection.c, collection.warning, oath.warning, oath.p.memories.length])
@@ -587,28 +595,34 @@ function App() {
   }, [])
   if (route === 'bestiaire' || route === 'souvenirs')
     return <Archive memories={route === 'souvenirs'} p={oath.p} />
-  if (route !== 'duel' && route !== 'expedition')
-    return <Sanctuary scene={route} state={oath} collection={collection} />
-  return route === 'duel' ? (
-    <Combat
-      back={() => {
-        location.hash = 'expedition'
-      }}
-    />
-  ) : (
-    <Campaign
-      collection={collection}
-      combat={(run, persist, finish, abandon, warning, seals) => (
-        <Combat
-          warning={warning}
-          seals={seals}
-          abandon={abandon}
-          run={run}
-          persist={persist}
-          finish={finish}
+  if (route === 'duel')
+    return (
+      <Combat
+        back={() => {
+          location.hash = 'expedition'
+        }}
+      />
+    )
+  return (
+    <ForgeContext.Provider value={forge}>
+      {route !== 'expedition' ? (
+        <Sanctuary scene={route} state={oath} collection={collection} />
+      ) : (
+        <Campaign
+          collection={collection}
+          combat={(run, persist, finish, abandon, warning, seals) => (
+            <Combat
+              warning={warning}
+              seals={seals}
+              abandon={abandon}
+              run={run}
+              persist={persist}
+              finish={finish}
+            />
+          )}
         />
       )}
-    />
+    </ForgeContext.Provider>
   )
 }
 createRoot(document.getElementById('root')!).render(
