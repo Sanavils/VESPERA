@@ -1,6 +1,13 @@
-# VESPERA · lots 03A à 03D
+# VESPERA · lots 03A à 03E
 
 Le correctif 03BC (`8ee1878`) a été repris depuis la branche locale sur la base de `9d5b82d`, sans réappliquer le patch. L’accueil animé ouvre le Sanctuaire des Cendres. Les accès directs `#duel`, `#expedition`, `#bestiaire` et `#souvenirs` restent disponibles. Le premier serment (lot 03A) est intégralement préservé.
+
+## Lot 03E · Éveil des héros
+
+- La Chapelle des Noms (`#chapelle`) est accessible depuis le Sanctuaire et la Taverne. Le prologue conserve ses six étapes. Les douze Éveillés disposent chacun de trois pages, d’un emblème et d’une signature de niveau 15. L’interface montre la progression, les seuils et la voie active. Les 19 WebP et 3 sons de `public/vespera-eveil/` sont inclus dans le jeu autonome.
+- Chaque victoire validée accorde 10, 20 ou 30 XP à chacun des quatre participants, même K.O. Le bilan conserve les gains réels plafonnés à 400 XP par personnage. Les seuils de 60, 180 et 400 XP débloquent les niveaux 5, 10 et 15. La voie Aube ou Nuit est individuelle, facultative et gratuite.
+- L’instantané `Run.ascension` fige les niveaux et les voies jusqu’à la fin de la tentative. Les bonus s’appliquent après la Forge, une seule fois par combat. Les parties 03D conservent leurs statistiques initiales. Aucun gain rétroactif. Duel, raretés, probabilités, rangs de cartes et règles de la Forge inchangés. La phase II reste fermée.
+- La carte se recentre sur la première étape lors d’un nouveau départ avec graine personnalisée. Les jauges permanentes ont des styles séparés de celle de l’expédition.
 
 ## Lot 03D · Forge et équipements
 
@@ -19,6 +26,8 @@ Le correctif 03BC (`8ee1878`) a été repris depuis la branche locale sur la bas
 
 ## Sauvegardes
 
+- `vespera.eveil.v1` conserve XP, voies et 256 clés de victoire. Une entrée absente pour un héros vaut zéro XP. La tentative mémorise le reçu `pendingXp` avant tout paiement et conserve les montants gagnés dans `xpWon`. Les données invalides restent intactes, les écritures concurrentes sont bloquées. L’éveil est exclu de l’export limité au Serment.
+
 - `vespera.collection.v1` : collection, ressources (`seals`, `shards`), garanties (`pity5`, `pity6`), tirage en attente, historique (100), formations (`slots`, 3 `presets`), récompenses réclamées (`claimed`). Détection automatique des profils historiques sans se fier aux seuls réglages audio. Validation stricte à la lecture sans écraser une sauvegarde illisible.
 - `vespera.sanctuaire.v1`, `vespera:expedition:2`, `vespera:combat:1`, `vespera:bestiaire:1` et `vespera:audio:1` restent isolées et compatibles.
 - Le JSON du Sanctuaire ne contient que le Serment, les souvenirs et les réglages. La collection et les parties restent dans leur stockage local. Les données illisibles sont conservées. En cas de conflit entre onglets, recharger l’onglet signalé avant de poursuivre.
@@ -32,11 +41,12 @@ Le correctif 03BC (`8ee1878`) a été repris depuis la branche locale sur la bas
 
 ## Vérifications
 
-Avec Node 24, `npm test` valide 104 tests, dont `tests/correctif.test.ts`, `tests/forge.test.ts` et `tests/gear-combat.test.ts`. `npm run build` et `npm run offline` produisent le jeu web et `dist/VESPERA.html` (408 ressources dont les 16 WebP de la Forge). Sous Windows PowerShell, utiliser `npm.cmd` si `npm.ps1` est bloqué.
+Avec Node 24, `npm test` valide 123 tests, dont `tests/ascension.test.ts`, `tests/signatures.test.ts`, `tests/correctif.test.ts`, `tests/forge.test.ts` et `tests/gear-combat.test.ts`. `npm run build` et `npm run offline` produisent le jeu web et `dist/VESPERA.html` (430 ressources dont les 22 médias de l’éveil). Sous Windows PowerShell, utiliser `npm.cmd` si `npm.ps1` est bloqué.
 
 Chromium et Playwright sur profils jetables, en 1366 × 768 et 1920 × 1080. Scripts Python dans `tests/` à exécuter après l’export.
 
+- `ascension_browser.py` vérifie les passages 4 → 5, 9 → 10 et 14 → 15, le plafond, une victoire avec K.O., le changement de voie, la lecture au clavier, les sons et les bonus figés dans les deux distributions. Les tests de paiement contrôlent la reprise après interruption de l’écriture de l’éveil et après le versement des trois récompenses.
 - `forge_browser.py` couvre les deux versions, les deux résolutions, le clavier, les doubles clics, les transferts, le raccourci de la Taverne et les bonus en combat. `rewards.py` simule une tentative obsolète et une interruption entre le paiement et la sauvegarde de l’étape.
 - `invocations.py`, `rewards.py`, `ultimates.py` vérifient la reprise du tirage, les soldes, les trois récits, les anciennes primes, les conflits, les 12 cinématiques et le son.
-- `sanctuary.py`, `navigation.py`, `expedition_browser.py` et `browser.py` couvrent les parcours existants. La phase I complète valide les soldes 5 → 7 → 10 → 18, dont 11 sceaux et 110 braises au bilan.
+- `sanctuary.py`, `navigation.py`, `expedition_browser.py` et `browser.py` couvrent les parcours existants. La phase I complète valide les soldes 5 → 7 → 10 → 18, dont 11 sceaux, 110 braises et 100 XP par héros au bilan.
 - Le navigateur Cloud bloque les adresses `file://`. L’export autonome est chargé seul sur une adresse locale puis testé réseau coupé.

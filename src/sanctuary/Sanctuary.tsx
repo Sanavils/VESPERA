@@ -1,3 +1,5 @@
+import { Chapelle } from '../ascension/Chapelle.tsx'
+import { useEveil } from '../ascension/store.ts'
 import { useEffect, useRef, useState } from 'react'
 import { asset, hub, rune } from '../data/art.ts'
 import { heroes } from '../data/units.ts'
@@ -110,7 +112,8 @@ function Dialog({ panel, show, state }: { panel: Panel; show: (v?: Panel) => voi
             <small>Sauvegarde du sanctuaire</small>
             <p className="note">
               Cet export contient le Serment, les souvenirs et les préférences. La collection, les
-              invocations, les équipements, les braises, l’expédition et le duel sont enregistrés séparément dans ce navigateur.
+              invocations, les équipements, les braises, l’éveil, l’expédition et le duel sont enregistrés
+              séparément dans ce navigateur.
             </p>
             {warning && <p className="indice">{warning} Partie temporaire.</p>}
             <button className="action" onClick={() => download(p)}>
@@ -208,6 +211,7 @@ function icon(path: string) {
 }
 function MapView({ p }: { p: Oath }) {
   const n = step(p)
+  const eveil = useEveil()
   return (
     <>
       <nav className="carte" aria-label="Lieux du sanctuaire">
@@ -225,6 +229,10 @@ function MapView({ p }: { p: Oath }) {
             </button>
           )
         })}
+        <button className="lieu ev-link" style={{ left: '52%', top: '74%' }} onClick={() => eveil.open()}>
+          {icon('M12 2v6m-3-3h6M4 21V12l8-5 8 5v9H4zm6 0v-6l2-2 2 2v6')}
+          Chapelle des Noms
+        </button>
       </nav>
       <button className="quete" onClick={() => go(destination(p))}>
         <img src={rune('astrolabe')} alt="" />
@@ -248,6 +256,8 @@ export function Sanctuary({
   const { p, warning, act } = state
   const home = scene === 'accueil'
   const town = scene === 'sanctuaire'
+  const eveil = useEveil()
+  const back = town ? 'accueil' : scene === 'chapelle' ? eveil.origin : 'sanctuaire'
   const [panel, show] = useState<Panel>()
   const [error, warn] = useState('')
   const journal = () => {
@@ -258,13 +268,14 @@ export function Sanctuary({
   useEffect(() => {
     show(undefined)
     warn('')
+    if (scene === 'taverne' && eveil.origin === 'taverne') eveil.returned()
     if (!home) act({ type: 'start' })
     if (isPlace(scene)) act({ type: 'visit', id: scene })
   }, [scene, home, act])
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return
-      if (document.querySelector('.forge-confirm[open]')) return
+      if (document.querySelector('.forge-confirm[open], .ev-page[open]')) return
       const skip = document.querySelector<HTMLButtonElement>('.vc-skip')
       if (skip) {
         if (e.key === 'Escape') skip.click()
@@ -280,19 +291,24 @@ export function Sanctuary({
       }
       if (e.key === 'Escape' && !panel) {
         if (home) show('settings')
-        else go(town ? 'accueil' : 'sanctuaire')
+        else go(back)
       }
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [panel, home, town])
+  }, [panel, home, back])
   return (
     <div id="vespera" data-scene={scene} className={p.reduce ? 'repos' : ''}>
       <div
         id="decor"
         key={scene}
         className="entree"
-        style={{ backgroundImage: 'url("' + asset(hub.scenes[scene].file) + '")' }}
+        style={{
+          backgroundImage:
+            'url("' +
+            asset(scene === 'chapelle' ? 'vespera-eveil/chapelle.webp' : hub.scenes[scene].file) +
+            '")',
+        }}
       />
       <div id="lueurs" aria-hidden="true">
         <b />
@@ -334,13 +350,15 @@ export function Sanctuary({
           </>
         ) : (
           <>
-            <button className="retour" onClick={() => go(town ? 'accueil' : 'sanctuaire')}>
+            <button className="retour" onClick={() => go(back)}>
               <b>‹</b>
-              {town ? 'Menu principal' : 'Sanctuaire'}
+              {town ? 'Menu principal' : back === 'taverne' ? 'Taverne' : 'Sanctuaire'}
             </button>
             {town && <h1 className="town-name">{hub.scenes.sanctuaire.name}</h1>}
             {town ? (
               <MapView p={p} />
+            ) : scene === 'chapelle' ? (
+              <Chapelle owned={collection.c.owned} />
             ) : (
               <Room key={scene} place={scene} p={p} act={act} journal={journal} collection={collection} />
             )}

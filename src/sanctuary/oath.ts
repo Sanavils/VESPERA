@@ -26,7 +26,7 @@ export const route = ['archives', 'taverne', 'marche', 'forge', 'astres', 'porta
 export const marks = ['Lune', 'Couronne', 'Soleil'] as const
 export type Stone = keyof typeof stones
 export type Place = (typeof route)[number]
-export type Scene = Place | 'accueil' | 'sanctuaire'
+export type Scene = Place | 'accueil' | 'sanctuaire' | 'chapelle'
 export type Mark = (typeof marks)[number]
 export type Prefs = { music: number; fx: number; mute: boolean; reduce: boolean }
 export interface Oath extends Prefs {

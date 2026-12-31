@@ -99,9 +99,12 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     expected = plan['r']
     del expected['elapsed']
     expected.update(rewardId=reward_id,sealsWon=11,embersWon=110,
+        ascension={h:dict(level=1,path=None) for h in expected["team"]},
+        xpWon={h:100 for h in expected["team"]},
         gear={h:dict(atk=0,shield=0,speed=0,ult=0,heal=0) for h in expected['team']})
     assert p.evaluate("JSON.parse(localStorage['vespera.forge.v1']).embers")==230
     assert save()==expected,save()
+    assert p.evaluate("JSON.parse(localStorage['vespera.eveil.v1']).xp")==expected["xpWon"]
     assert seals()==18, seals()
     assert 'Sceaux gagnés · 11' in p.locator('.x-summary small').text_content()
     assert p.locator('.x-summary aside').evaluate('el=>el.getBoundingClientRect().bottom<=innerHeight+1')

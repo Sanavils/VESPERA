@@ -4,11 +4,11 @@ Jeu de cartes solo en pixel art dark fantasy, en français. Depuis le Sanctuaire
 
 ![Combat contre le Roi sans visage](docs/combat.png)
 
-## Récupérer la mise à jour 03D
+## Récupérer la mise à jour 03E
 
 **Jeu hors ligne** — [Télécharger VESPERA.html](https://github.com/Sanavils/VESPERA/raw/refs/heads/jouable/VESPERA.html) depuis la branche [jouable](https://github.com/Sanavils/VESPERA/tree/jouable). Faites une copie de l’ancien fichier avant de le remplacer au même emplacement, puis ouvrez le nouveau dans le même navigateur et le même profil. Les sauvegardes sont stockées dans le navigateur. Leur accès depuis un fichier local varie selon le navigateur et le chemin. Changer d’adresse ou passer de Vite au fichier local peut ouvrir un profil différent.
 
-L’export du Serment contient le prologue, les souvenirs et les réglages. Il laisse la collection, les équipements, les braises et les parties dans leur stockage local. Conservez les données du navigateur.
+L’export du Serment contient le prologue, les souvenirs et les réglages. Il laisse la collection, les équipements, les braises, les niveaux des héros, leurs voies et les parties dans leur stockage local. Conservez les données du navigateur.
 
 **Sources** — Dans votre copie Git, vérifiez vos modifications avec `git status`, passez sur `main` avec `git switch main`, puis exécutez `git pull --ff-only origin main`. La branche `jouable` a son propre historique et contient uniquement le fichier autonome.
 
@@ -24,6 +24,20 @@ npm run dev
 Sous Windows PowerShell, utilisez `npm.cmd ci` et `npm.cmd run dev` si l’exécution de `npm.ps1` est bloquée.
 
 Pour fabriquer votre propre version hors ligne, lancez `npm run offline` puis ouvrez `dist/VESPERA.html` dans un navigateur PC. Le fichier contient le jeu, ses polices et ses illustrations.
+
+## La Chapelle des Noms
+
+Ouvrez **Chapelle des Noms** sur la carte du Sanctuaire ou **Éveil** sur la fiche d’un héros à la Taverne. Sélectionnez son portrait pour consulter son niveau, ses bonus et ses chroniques. Échap referme une page ou ramène au lieu précédent.
+
+À la validation d’une victoire, chacun des quatre héros engagés reçoit 10 XP pour un combat ou un défi, 20 pour l’élite et 30 pour le Roi. Les héros K.O. en bénéficient aussi. Les réservistes, le duel, les récits, les trésors et les défaites ne rapportent aucune XP de héros. Les gains sont conservés en cas de défaite ultérieure. Quatre phases I entièrement victorieuses avec la même équipe suffisent pour atteindre le plafond de 400 XP.
+
+| Niveau | XP cumulée | Déblocage permanent |
+| --- | ---: | --- |
+| 5 | 60 | +3 de vitesse et première chronique |
+| 10 | 180 | Deuxième chronique et choix entre Aube (+60 de barrière) et Nuit (+10 d’ultime) |
+| 15 | 400 | Troisième chronique et amélioration du passif propre à chaque Éveillé |
+
+Chaque niveau gagné ajoute 3 de barrière initiale. La voie est facultative et peut être changée gratuitement. Ces bonus se cumulent avec la Forge au prochain départ. Une expédition déjà commencée garde ses bonus de départ, même après rechargement. Les améliorations temporaires des cartes restent liées à la tentative.
 
 ## La Forge
 
@@ -53,8 +67,9 @@ La progression reste dans le navigateur. Le premier duel utilise la graine 825. 
 - `src/engine/` contient le moteur TypeScript déterministe, indépendant du rendu.
 - `src/data/` regroupe personnages, cartes, intentions et manifeste graphique.
 - `src/ui/` et `src/main.tsx` gèrent la scène React, les animations, les commandes et la sauvegarde.
+- `src/ascension/` contient les règles de progression, le registre permanent, les chroniques et la Chapelle.
 - `src/forge/` regroupe le catalogue, les règles, le stockage et l’interface des équipements.
-- `public/vespera-*/` contient les ressources, dont les 16 illustrations de la Forge. Les maquettes dans `references/` restent hors du jeu.
+- `public/vespera-*/` contient les ressources, dont les 16 illustrations de la Forge et les 22 médias de l’éveil. Les maquettes dans `references/` restent hors du jeu.
 - [Règles de combat](COMBAT.md) · [Avancement et limites](ETAT.md) · [Consignes de travail](AGENTS.md)
 
 ## Vérification
@@ -65,6 +80,7 @@ La progression reste dans le navigateur. Le premier duel utilise la graine 825. 
 | `npm run build` | Typage strict et compilation Vite |
 | `npm run offline` | Compilation puis génération du HTML autonome |
 | `python tests/browser.py` | Résolutions PC et parties complètes, après la génération du HTML. Requiert Playwright Python et Chromium. |
+| `python tests/ascension_browser.py` | Chapelle, paliers, voies, sons et reprise des deux versions |
 | `python tests/forge_browser.py` | Forge, transfert, sauvegarde et combat dans les deux versions |
 | `python tests/rewards.py` | Reprise après interruption et contrôle des doubles paiements |
 | `python tests/expedition_browser.py` | Progression complète de la phase I et bilan |

@@ -1,3 +1,5 @@
+import { useEveil } from '../ascension/store.ts'
+import { progress, receipt, type Journal } from '../ascension/progression.ts'
 import { useForge } from '../forge/store.ts'
 import type { Gear } from '../forge/forge.ts'
 import { useSaveGuard } from '../profile/guard.ts'
@@ -29,7 +31,7 @@ import { heroes, units } from '../data/units.ts'
 import { rarities, relics, type Relic, type Rune } from '../data/relics.ts'
 import { foes, teamOfBattle, type Battle } from '../engine/state.ts'
 import { claimExpeditionSeals, readCollectionState, type CollectionStore } from '../profile/store.ts'
-import { validTeam, winPayout } from '../profile/rules.ts'
+import { collectionKey, validTeam, winPayout } from '../profile/rules.ts'
 import { Mixer, playSound, useMusic } from './Audio.tsx'
 import { Star, css } from './Ornaments.tsx'
 
@@ -66,7 +68,7 @@ function attemptId() {
 function freshRun(...args: Parameters<typeof createRun>): Run {
   return { ...createRun(...args), rewardId: attemptId(), sealsWon: 0 }
 }
-function read(gear?: Gear) {
+function read(gear?: Gear, journal?: Journal) {
   try {
     const saved = restore(localStorage.getItem(key))
     if (saved) {
@@ -81,7 +83,7 @@ function read(gear?: Gear) {
     /* stockage facultatif */
   }
   const col = readCollectionState()
-  return freshRun(seed(), validTeam(col.slots, col.owned) ? col.slots : undefined, gear)
+  return freshRun(seed(), validTeam(col.slots, col.owned) ? col.slots : undefined, gear, journal)
 }
 export function Objectives({ b, run: r, onOpen }: { b: Battle; run: Run; onOpen: () => void }) {
   const p = b.progress
@@ -536,6 +538,15 @@ function Summary({ r, restart }: { r: Run; restart: () => void }) {
             <b>{v}</b>
           </p>
         ))}
+        {r.xpWon && (
+          <div className="xp-totals" aria-label="Expérience permanente">
+            {r.team.map((h) => (
+              <span key={h}>
+                {heroes[h].name} +{r.xpWon![h]} XP
+              </span>
+            ))}
+          </div>
+        )}
         <small>
           Sceaux gagnés · {r.sealsWon ?? 0} · Braises · {r.embersWon ?? 0} · Graine {r.seed} ·{' '}
           {r.hp ? 'Phase II verrouillée' : 'Fin de la tentative'}
@@ -558,7 +569,8 @@ type CombatView = (
 ) => ReactNode
 export function Campaign({ combat, collection }: { combat: CombatView; collection?: CollectionStore }) {
   const forge = useForge()
-  const [r, set] = useState(() => read(forge.gear))
+  const eveil = useEveil()
+  const [r, set] = useState(() => read(forge.gear, eveil.journal))
   useMusic(r.b?.mission?.scene ?? 'archives')
   const store = useRef(r),
     since = useRef(Date.now()),
@@ -566,7 +578,14 @@ export function Campaign({ combat, collection }: { combat: CombatView; collectio
   const [zoom, resize] = useState(scale)
   const [menu, show] = useState<'bag' | 'options' | 'new' | 'confirm'>()
   const guard = useSaveGuard(key, restore)
-  const error = guard.warning || collection?.warning || forge.warning
+  const error =
+    guard.warning ||
+    collection?.warning ||
+    forge.warning ||
+    eveil.warning ||
+    (collection && r.screen === 'battle' && !r.team.every((h) => collection.c.owned.includes(h))
+      ? 'Équipe hors collection. Vérifie ton tirage à l’Observatoire et recharge la partie.'
+      : '')
   const [input, edit] = useState('')
   const save = (value: Run, reset = false) => {
     const now = Date.now()
@@ -591,6 +610,14 @@ export function Campaign({ combat, collection }: { combat: CombatView; collectio
       flush()
     }
     flush()
+    // L’accès direct sans collection utilise la formation historique, comme à la reprise.
+    if (
+      !collection?.c.owned.length &&
+      !collection?.warning &&
+      guard.unchanged() &&
+      localStorage.getItem(collectionKey) === null
+    )
+      collection?.reload()
     window.addEventListener('resize', fit)
     window.addEventListener('pagehide', flush)
     document.addEventListener('visibilitychange', visibility)
@@ -616,11 +643,28 @@ export function Campaign({ combat, collection }: { combat: CombatView; collectio
     if (d.type === 'finish' && last.screen === 'battle' && last.b?.result === 'Victoire') {
       const kind = route[last.step]
       if (error || !last.rewardId || kind === 'recit' || kind === 'tresor' || !guard.unchanged()) return
+      const journal = eveil.journal
+      if (!journal) return
+      const paidXp = journal.paid.includes(last.rewardId + '-' + last.step)
+      const pendingXp = last.pendingXp ?? receipt(journal, last.team, kind, paidXp)
       const payout = winPayout(collection?.c ?? readCollectionState(), last)
-      // Journaliser la victoire et son identifiant avant toute écriture dans les deux autres clés.
+      // Journaliser la victoire et son identifiant avant toute écriture dans les autres clés.
       const pendingSeals = last.pendingSeals ?? payout?.amount
-      if (!guard.write({ ...last, pendingSeals })) return
-      store.current = { ...last, pendingSeals }
+      const pending = { ...last, pendingSeals, pendingXp }
+      if (!guard.write(pending)) return
+      store.current = pending
+      if (!eveil.pay(last) || !guard.unchanged()) return
+      next.xpWon = {}
+      let levelUp = false,
+        awakened = false
+      for (const h of last.team) {
+        const { before, after } = pendingXp[h]!
+        next.xpWon[h] = (last.xpWon?.[h] ?? 0) + after - before
+        levelUp ||= progress(after).level > progress(before).level
+        awakened ||= progress(after).rank > progress(before).rank
+      }
+      delete next.pendingXp
+      if (!paidXp && levelUp) playSound(awakened ? 'eveil-eveil' : 'eveil-rang')
       if (!forge.pay(last.rewardId, last.step, kind)) return
       next.embersWon = (last.embersWon ?? 0) + embersFor(last)
       if (payout) {
@@ -634,7 +678,8 @@ export function Campaign({ combat, collection }: { combat: CombatView; collectio
     }
     if (next.step !== last.step) from.current = last.step
     if (d.type === 'enter') from.current = last.step
-    playSound(d.type === 'take' ? 'relique' : d.type === 'roll' || d.type === 'choose' ? 'piece' : 'card')
+    if (!(d.type === 'finish' && next.xpWon))
+      playSound(d.type === 'take' ? 'relique' : d.type === 'roll' || d.type === 'choose' ? 'piece' : 'card')
     set(save(next))
   }
   if (r.screen === 'battle')
@@ -685,7 +730,7 @@ export function Campaign({ combat, collection }: { combat: CombatView; collectio
         </nav>
       </header>
       {r.screen === 'map' ? (
-        <Atlas r={r} go={go} from={from.current} />
+        <Atlas key={r.rewardId} r={r} go={go} from={from.current} />
       ) : r.screen === 'event' ? (
         <Story r={r} go={go} />
       ) : r.screen === 'end' ? (
@@ -757,6 +802,7 @@ export function Campaign({ combat, collection }: { combat: CombatView; collectio
                             input ? +input : seed(),
                             validTeam(col.slots, col.owned) ? col.slots : undefined,
                             forge.gear,
+                            eveil.journal,
                           ),
                           true,
                         ),

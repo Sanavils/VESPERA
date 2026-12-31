@@ -1,3 +1,4 @@
+import { opening, passives } from '../ascension/progression.ts'
 import { instances, species, type Enemy, type Move } from '../data/enemies.ts'
 import type { Mission, Rule } from '../data/challenges.ts'
 import type { Relic } from '../data/relics.ts'
@@ -191,6 +192,17 @@ export function initial(seed: number, mission?: Mission, slotsInput?: Slots): Ba
       b.stats.shields += gain
     }
   }
+  if (mission?.ascension) {
+    for (const id of activeTeam) {
+      const bonus = opening(mission.ascension[id])
+      const a = b.actors[id]
+      a.speed += bonus.speed
+      a.ult = Math.min(100, a.ult + bonus.ult)
+      const gain = Math.max(0, Math.min(bonus.shield, Math.floor(heroes[id].max / 2) - a.shield))
+      a.shield += gain
+      b.stats.shields += gain
+    }
+  }
   shuffle(b, b.pile)
   return b
 }
@@ -366,7 +378,7 @@ export function intent(b: Battle, id: Enemy = 'roi') {
     const raw =
       (move.hits ?? 1) *
       Math.round((move.power * (has(b, 'casque') ? 900 : 1000)) / (1000 + Math.max(0, units[h].def)))
-    const dmg = sealed ? Math.round(raw * 0.85) : raw
+    const dmg = sealed ? Math.round(raw * passives(b.mission?.ascension).morriganDamage) : raw
     const diverted = b.oath && h !== 'varek' && b.actors.varek?.hp ? Math.floor(dmg / 2) : 0
     direct[h] = (direct[h] ?? 0) + dmg - diverted
     if (diverted) direct.varek = (direct.varek ?? 0) + diverted

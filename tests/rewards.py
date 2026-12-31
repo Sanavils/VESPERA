@@ -49,6 +49,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as
     p.reload()
     assert read(collection)['seals']==8
     forge='vespera.forge.v1'
+    journal='vespera.eveil.v1'
     for kind,ref,result,total,earned in [
         ('elite',None,'Victoire',8,0),
         ('boss',None,'Victoire',8,0),
@@ -69,8 +70,9 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as
         button=p.locator('dialog .choices button')
         button.wait_for()
         before=read(forge)
+        old_xp=read(journal)
         active=read(run)
-        assert 'gear' not in active
+        assert 'gear' not in active and 'ascension' not in active
         assert active['rewardId'].startswith('r')
         if not ref:
             p.reload()
@@ -84,6 +86,10 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as
         delta=0 if token in before['paid'] or result=='Défaite' else (20 if kind=='elite' else 40)
         assert read(forge)['embers']==before['embers']+delta
         assert read(forge)['paid'].count(token)==int(result=='Victoire')
+        assert read(journal)['paid'].count(token)==int(result=='Victoire')
+        gain=0 if not delta else (20 if kind=='elite' else 30)
+        for hero in active['team']:
+            assert read(journal)['xp'][hero]==old_xp['xp'].get(hero,0)+gain
     print('Anciens gains, défaite, relecture et tentatives distinctes OK',flush=True)
     # Une tentative remplacée pendant l'écran de victoire ne peut plus être payée.
     scene('accueil')
@@ -93,10 +99,11 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as
     scene('expedition')
     button.wait_for()
     before=read(forge)
+    old_xp=read(journal)
     put(run,dict(current,rewardId='r'+'e'*24))
     button.click()
     p.get_by_role('alert').first.wait_for()
-    assert read(forge)==before and read(collection)['seals']==18
+    assert read(forge)==before and read(collection)['seals']==18 and read(journal)==old_xp
     # Interruption après paiement, avant la sauvegarde de la nouvelle étape.
     p.reload()
     button.wait_for()
@@ -110,12 +117,38 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as
     button.click()
     p.get_by_role('alert').first.wait_for()
     assert read(forge)['embers']==before['embers']+20 and read(collection)['seals']==20
-    assert read(run)['screen']=='battle'
+    assert read(run)['screen']=='battle' and read(run)['pendingXp']
+    paid_xp=read(journal)
+    assert all(paid_xp['xp'][h]==old_xp['xp'][h]+20 for h in current['team'])
     p.reload()
     button.click()
     assert read(forge)['embers']==before['embers']+20 and read(collection)['seals']==20
+    assert read(journal)==paid_xp and all(read(run)['xpWon'][h]==20 for h in current['team'])
     assert read(run)['embersWon']==20 and read(run)['sealsWon']==2
     print('Tentative obsolète et reprise après interruption OK',flush=True)
+    # Échec au moment précis du crédit de l'éveil, avant la Forge et les sceaux.
+    scene('accueil')
+    p.locator('.accueil').wait_for()
+    put(run,dict(current,rewardId='r'+'f'*24))
+    scene('expedition')
+    button.wait_for()
+    p.evaluate('''k=>{
+      const write=Storage.prototype.setItem
+      Storage.prototype.setItem=function(key,value){
+        if(key===k) throw Error('quota')
+        return write.call(this,key,value)
+      }
+    }''',journal)
+    button.click()
+    p.get_by_role('alert').first.wait_for()
+    assert read(journal)==paid_xp and read(run)['pendingXp']
+    assert read(forge)['embers']==before['embers']+20 and read(collection)['seals']==20
+    p.reload()
+    button.click()
+    assert all(read(journal)['xp'][h]==paid_xp['xp'][h]+20 for h in current['team'])
+    assert read(forge)['embers']==before['embers']+40 and read(collection)['seals']==22
+    assert all(read(run)['xpWon'][h]==20 for h in current['team'])
+    print('Échec d’écriture du registre et reprise de la victoire OK',flush=True)
     for k,h in [(run,'expedition'),('vespera:combat:1','duel')]:
         scene('accueil')
         p.locator('.accueil').wait_for()

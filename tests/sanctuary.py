@@ -83,7 +83,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     assert stored()['fx']==22
     click('Nouvelle partie')
     p.locator('.carte .lieu').first.wait_for()
-    assert p.locator('.lieu').count()==6
+    assert p.locator('.lieu').count()==7
     for w,h in [(1920,1080),(1366,768)]:
         p.set_viewport_size(dict(width=w,height=h))
         fit()
@@ -95,7 +95,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
                 assert p.get_by_text('Observatoire · Invocation gratuite ›').is_visible()
             p.keyboard.press("Escape")
             p.locator('.carte .lieu').first.wait_for()
-    print('Six lieux, audio et deux résolutions OK', flush=True)
+    print('Sept lieux, audio et deux résolutions OK', flush=True)
     click('Observatoire')
     click('Lancer l’invocation gratuite ×10')
     click('Confirmer · +5 sceaux')

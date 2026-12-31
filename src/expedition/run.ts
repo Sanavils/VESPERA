@@ -1,4 +1,14 @@
 import {
+  snapshot as freezeHeroes,
+  validSnapshot as validHeroes,
+  validReceipt,
+  validTotals,
+  type Receipt,
+  type Totals,
+  type Snapshot,
+  type Journal,
+} from '../ascension/progression.ts'
+import {
   defaultSlots,
   isHero,
   team as defaultTeam,
@@ -57,6 +67,9 @@ export interface Run {
   sealsWon?: number
   legacySeals?: boolean
   pendingSeals?: number
+  ascension?: Snapshot
+  pendingXp?: Receipt
+  xpWon?: Totals
   gear?: Loadout
   embersWon?: number
   step: number
@@ -79,12 +92,13 @@ export function embersFor(r: Run) {
   const kind = route[r.step]
   return kind === 'recit' || kind === 'tresor' ? 0 : (income[kind] ?? 0)
 }
-export function createRun(seed: number, slots: Slots = defaultSlots, gear?: Gear): Run {
+export function createRun(seed: number, slots: Slots = defaultSlots, gear?: Gear, journal?: Journal): Run {
   const frozen: Slots = validTeam(slots) ? ([...slots] as Slots) : ([...defaultSlots] as Slots)
   return {
     version: 2,
     phase: 1,
     team: teamOf(frozen),
+    ...(journal && { ascension: freezeHeroes(journal, teamOf(frozen)) }),
     ...(gear && { gear: snapshot(gear, teamOf(frozen)), embersWon: 0 }),
     slots: frozen,
     seed: seed >>> 0,
@@ -187,6 +201,16 @@ export function restore(raw: string | null): Run | undefined {
       !r.team.every((id) => typeof id === 'string' && isHero(id))
     )
       return
+    if (r.xpWon !== undefined && !validTotals(r.xpWon, r.team)) return
+    if (
+      r.pendingXp !== undefined &&
+      (r.screen !== 'battle' ||
+        r.b?.result !== 'Victoire' ||
+        !r.rewardId ||
+        !validReceipt(r.pendingXp, r.team, route[r.step]))
+    )
+      return
+    if (r.ascension !== undefined && !validHeroes(r.ascension, r.team)) return
     if (r.gear !== undefined && !validSnapshot(r.gear, r.team)) return
     if (
       r.embersWon !== undefined &&
@@ -228,6 +252,8 @@ export function restore(raw: string | null): Run | undefined {
     if (!r.slots) r.slots = slotsFromRun(r)
     if (r.b?.mission) {
       // La copie de la tentative fait autorité, y compris pour les anciens combats sans bonus.
+      if (r.ascension) r.b.mission.ascension = r.ascension
+      else delete r.b.mission.ascension
       if (r.gear) r.b.mission.gear = r.gear
       else delete r.b.mission.gear
     }
@@ -403,6 +429,7 @@ export function decide(run: Run, d: Decision): Run {
     else {
       r.screen = 'battle'
       const mission = encounter(r)
+      if (r.ascension) mission.ascension = r.ascension
       if (r.gear) mission.gear = r.gear
       r.b = start(hash(r.seed + 997 * r.step + r.stats.attempts), mission)
     }

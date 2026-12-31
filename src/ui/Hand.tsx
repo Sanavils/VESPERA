@@ -1,3 +1,4 @@
+import { passive } from '../ascension/Progress.tsx'
 import type { Shot } from './sequence.ts'
 import { values, modelId, ultimate, type Card } from '../data/cards.ts'
 import { heroes, units, type Id } from '../data/units.ts'
@@ -54,6 +55,7 @@ export function Detail({ b, c, aim, expand = false }: { b: Battle; c: Card; aim?
           </div>
         )}
         {!!normal?.echo && <div className="cyan">Vent · +{normal.echo} dégâts de brûlure</div>}
+        {!!normal?.drone && <div>Sentinelle · {normal.drone} dégâts</div>}
         {!!normal?.counter && <div>Contre-attaque · {normal.counter}</div>}
         {c.condition && (
           <div className="condition">
@@ -108,7 +110,7 @@ export function Detail({ b, c, aim, expand = false }: { b: Battle; c: Card; aim?
             </p>
           )}
           <p>
-            {heroes[c.owner].passive} · {heroes[c.owner].detail}
+            {heroes[c.owner].passive} · {passive(c.owner,b.mission?.ascension?.[c.owner])}
           </p>
         </div>
       )}

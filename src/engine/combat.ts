@@ -1,3 +1,4 @@
+import { passives } from '../ascension/progression.ts'
 import { cards, ultimate, type Card } from '../data/cards.ts'
 import type { Mission } from '../data/challenges.ts'
 import { instances, type Enemy } from '../data/enemies.ts'
@@ -137,10 +138,10 @@ function heal(b: Battle, id: Hero, base: number, card: boolean, healer?: Hero) {
   if (has(b, 'coeur')) barrier(b, id, amount - gain)
   a.hp += gain
   b.stats.heals += gain
-  // Kael · Dette de sang : un soin effectif avant le coup convertit la charge en 210 de barrière.
+  // Kael · Dette de sang : un soin effectif avant le coup convertit la charge en barrière.
   if (id === 'kael' && gain > 0 && b.kaelArmed && b.actors.kael?.hp > 0) {
     b.kaelArmed = false
-    barrier(b, 'kael', 210)
+    barrier(b, 'kael', passives(b.mission?.ascension).kaelShield)
   }
   // Esther · Veillée : son premier soin effectif par activation bénit sa cible (non cumulable).
   if (healer === 'esther' && gain > 0 && !b.estherUsed && b.actors.esther?.hp > 0) {
@@ -197,6 +198,7 @@ function strike(b: Battle, id: Enemy, owner: Hero, coefficient: number, bonus: n
   // Nyx · Dernière trace : son premier coup sur l’ennemi marqué rend 1 énergie (limite 5).
   if (owner === 'nyx' && !b.nyxRefunded && b.nyxMark === id && source.hp > 0) {
     b.nyxRefunded = true
+    charge(source, passives(b.mission?.ascension).nyxUlt)
     b.energy = Math.min(5, b.energy + 1)
   }
   if (b.progress) {
@@ -215,7 +217,7 @@ function vengeance(b: Battle, roll: Roll, id: Enemy) {
   const v = b.actors.varek
   if (v?.hp && ++v.revenge >= 5) {
     v.revenge -= 5
-    return strike(b, id, 'varek', 1.8, 0, roll).value
+    return strike(b, id, 'varek', passives(b.mission?.ascension).varekCounter, 0, roll).value
   }
   return 0
 }
@@ -231,9 +233,12 @@ function support(b: Battle, c: Card, id: Hero) {
     if (sap) b.sap = true
     const multiplier = 1 + (b.mission?.gear?.[c.owner]?.heal ?? 0) / 100
     let baseHeal = Math.round(
-      (c.heal ?? max * c.healRate!) * (sap ? 1.3 : 1) * (has(b, 'ancienLys') ? 1.25 : 1) * multiplier,
+      (c.heal ?? max * c.healRate!) *
+        (sap ? passives(b.mission?.ascension).elowenSap : 1) *
+        (has(b, 'ancienLys') ? 1.25 : 1) *
+        multiplier,
     )
-    // Carmilla · Dîme vermeille : son premier soin monocible consomme 1 saignement ennemi pour +110 PV si le soin est utile.
+    // Carmilla · Dîme vermeille : son premier soin monocible consomme 1 saignement ennemi pour augmenter le soin avant plafonnement si le soin est utile.
     if (
       c.owner === 'carmilla' &&
       c.target !== 'team' &&
@@ -247,7 +252,7 @@ function support(b: Battle, c: Card, id: Hero) {
       if (donor) {
         b.actors[donor].bleed.pop()
         b.carmillaUsed = true
-        baseHeal += 110
+        baseHeal += passives(b.mission?.ascension).carmillaHeal
       }
     }
     heal(b, id, baseHeal, true, c.owner)
@@ -279,6 +284,7 @@ function apply(b: Battle, c: Card, target: Id, roll: Roll) {
       if (!b.foresight && b.actors.soren?.hp) {
         b.energy = Math.min(5, b.energy + 1)
         b.foresight = true
+        charge(b.actors.soren, passives(b.mission?.ascension).sorenUlt)
       }
     }
   }
@@ -289,6 +295,7 @@ function apply(b: Battle, c: Card, target: Id, roll: Roll) {
     counter = 0,
     drone = 0
   if (c.hit) {
+    let incandescence = false
     const boosts = source.boosts
     for (const id of affected.filter(hostile)) {
       const enemy = b.actors[id]
@@ -320,7 +327,10 @@ function apply(b: Battle, c: Card, target: Id, roll: Roll) {
       }
       if (burn) {
         ignite(b, enemy, burn)
-        if (!ult && c.owner === 'lilith') charge(source, 5)
+        if (!ult && c.owner === 'lilith' && !incandescence) {
+          charge(source, passives(b.mission?.ascension).lilithBurnUlt)
+          incandescence = true
+        }
       }
       if (c.bleed && enemy.hp) enemy.bleed = addStacks(enemy.bleed, c.bleed)
       if (c.seed && enemy.hp) enemy.seed = 2
@@ -355,13 +365,13 @@ function apply(b: Battle, c: Card, target: Id, roll: Roll) {
     if (c.owner === 'kael' && source.hp > 0) b.kaelArmed = true
   }
   for (const id of affected) if (!hostile(id)) support(b, c, id)
-  // Abel · Sentinelle : après chaque réaction alliée, le drone tire à 45 % d’ATQ sur le premier ennemi vivant.
+  // Abel · Sentinelle : après chaque réaction alliée, le drone tire sur le premier ennemi vivant.
   // Sans critique, charge, réaction ni rupture.
   if (isReaction && b.actors.abel?.hp > 0 && foes(b).length > 0) {
     const firstFoe = foes(b)[0]
     const abel = b.actors.abel
     drone = Math.round(
-      ((heroes.abel.atk * (1 + (abel.atkRate ?? 0)) * 0.45 * 1000) /
+      ((heroes.abel.atk * (1 + (abel.atkRate ?? 0)) * passives(b.mission?.ascension).abelDrone * 1000) /
         (1000 + Math.max(0, b.actors[firstFoe].def ?? units[firstFoe].def))) *
         (armorOf(b, firstFoe) ? 1 : 1.25),
     )
@@ -444,10 +454,10 @@ function enemyTurn(b: Battle, q: Queue, id: Enemy) {
     for (const h of affected) {
       if (hostile(h)) continue
       const u = b.actors[h]
-      // Esther · Veillée : juste avant la prochaine attaque ennemie qui vise la cible bénie, récupère 135 PV.
+      // Esther · Veillée : juste avant la prochaine attaque ennemie qui vise la cible bénie, récupère des PV.
       if (u.blessed && u.hp > 0) {
         u.blessed = false
-        heal(b, h, 135, false)
+        heal(b, h, passives(b.mission?.ascension).estherHeal, false)
       }
       let lost = 0
       const hits = m.hits ?? 1
@@ -543,12 +553,12 @@ function advance(b: Battle, q: Queue) {
       const slots = slotsOfBattle(b)
       const idx = slots.indexOf('garenne')
       const rear = idx >= 0 && idx < 3 ? slots[idx + 3] : null
-      if (rear && b.actors[rear]?.hp > 0) barrier(b, rear, 135)
-      else barrier(b, 'garenne', 100)
+      if (rear && b.actors[rear]?.hp > 0) barrier(b, rear, passives(b.mission?.ascension).garenneRear)
+      else barrier(b, 'garenne', passives(b.mission?.ascension).garenneSelf)
     }
     if (id === 'solenne' && b.actors.solenne?.hp > 0 && b.actors.solenne.shield > 0) {
       const low = living(b).sort((x, y) => b.actors[x].hp / heroes[x].max - b.actors[y].hp / heroes[y].max)[0]
-      if (low) heal(b, low, 120, false)
+      if (low) heal(b, low, passives(b.mission?.ascension).solenneHeal, false)
     }
     if (id === 'morrigan' && b.actors.morrigan?.hp > 0) {
       const nextFoe = nextEnemyInOrder(b)

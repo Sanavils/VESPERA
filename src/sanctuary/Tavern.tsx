@@ -1,3 +1,6 @@
+import { chronicles } from '../ascension/chronicles.ts'
+import { HeroLevel } from '../ascension/Progress.tsx'
+import { useEveil } from '../ascension/store.ts'
 import { useForge } from '../forge/store.ts'
 import { useMemo, useState, type ReactNode } from 'react'
 import { art } from '../data/art.ts'
@@ -30,11 +33,14 @@ export function TavernView({
   onBack?: () => void
 }) {
   const forge = useForge()
+  const eveil = useEveil()
   const { c, setSlots, savePreset, warning } = collection
   const [tab, setTab] = useState<'guide' | 'formation'>(defaultTab)
   const [working, setWorking] = useState<Slots>(() => [...c.slots] as Slots)
   const [presetIdx, setPresetIdx] = useState<0 | 1 | 2>(0)
-  const [selectedHero, setSelectedHero] = useState<Hero>(() => forge.focus ?? c.owned[0] ?? 'kael')
+  const [selectedHero, setSelectedHero] = useState<Hero>(
+    () => (eveil.origin === 'taverne' ? eveil.focus : undefined) ?? forge.focus ?? c.owned[0] ?? 'kael',
+  )
   const [activeSlot, setActiveSlot] = useState<number | null>(null)
   const [pickedHero, setPickedHero] = useState<Hero | null>(null)
   const [roleFilter, setRoleFilter] = useState<string>('')
@@ -499,6 +505,9 @@ export function TavernView({
                 location.hash = 'forge'
               }}>Forge ›</button>
             )}
+            {(ownedSelected || !c.owned.length) && (
+              <button onClick={() => eveil.open(selectedHero)}>Éveil ›</button>
+            )}
           </div>
 
           {subTab === 'sheet' ? (
@@ -527,6 +536,7 @@ export function TavernView({
                   </p>
                 </div>
               </div>
+              {ownedSelected && <HeroLevel hero={selectedHero} />}
               <p className="vc-lore">« {hero.lore} »</p>
               <div className="vc-stats-bar">
                 <div><small>PV</small><b>{hero.max}</b></div>
@@ -537,7 +547,7 @@ export function TavernView({
               <div className="vc-passive">
                 <small>Passif</small>
                 <strong>{hero.passive}</strong>
-                <p>{hero.detail}</p>
+                <p>{eveil.journal?.xp[selectedHero] === 400 ? chronicles[selectedHero].effect : hero.detail}</p>
               </div>
               {!ownedSelected && (
                 <p className="vc-warn-box">

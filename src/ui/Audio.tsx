@@ -14,6 +14,7 @@ export type BcSound =
   | 'mythique'
   | 'doublon'
 export type Sound =
+  | `eveil-${'eveil' | 'rang' | 'page'}`
   | `ult-${Hero}`
   | 'etoile'
   | 'enclume'
@@ -156,13 +157,15 @@ export function prepareSound(type: Sound) {
     samples.set(
       type,
       fetch(
-        type.startsWith('ult-')
-          ? asset('vespera-fix/audio/' + type.slice(4) + '.mp3')
-          : type === 'etoile' || type === 'enclume' || type === 'seuil'
-            ? asset(hub.audio[type].file)
-            : bcSoundKeys.has(type)
-              ? bcAsset(bc.audio[type as BcSound].file)
-              : supplemental(plus.sounds[type as Exclude<keyof typeof plus.sounds, Track>]),
+        type.startsWith('eveil-')
+          ? asset('vespera-eveil/' + type.slice(6) + '.mp3')
+          : type.startsWith('ult-')
+            ? asset('vespera-fix/audio/' + type.slice(4) + '.mp3')
+            : type === 'etoile' || type === 'enclume' || type === 'seuil'
+              ? asset(hub.audio[type].file)
+              : bcSoundKeys.has(type)
+                ? bcAsset(bc.audio[type as BcSound].file)
+                : supplemental(plus.sounds[type as Exclude<keyof typeof plus.sounds, Track>]),
       )
         .then((r) => r.arrayBuffer())
         .then((raw) => ctx.decodeAudioData(raw))
@@ -175,7 +178,8 @@ export async function playSound(type: Sound, volume = 1, pitch = 1) {
   prepareSound(type)
   const scope = track
   const buffer = await samples.get(type)
-  if (scope !== track) return
+  // Le son de victoire accompagne le retour sur la carte.
+  if (scope !== track && type !== 'eveil-rang' && type !== 'eveil-eveil') return
   if (mix().mute || !context || !effects || document.hidden) return
   if (!buffer) return
   if (type === 'card') {

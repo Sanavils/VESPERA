@@ -1,3 +1,4 @@
+import { passive } from '../ascension/Progress.tsx'
 import type { Shot } from './sequence.ts'
 import {
   art,
@@ -98,7 +99,17 @@ export function UnitInfo({ b, id }: { b: Battle; id: Id }) {
           <p>Ultime {a.ult} / 100</p>
           {!!b.mission?.gear?.[id]?.heal && <div>Soins par carte +{b.mission.gear[id].heal} %</div>}
           <strong>{heroes[id].passive}</strong>
-          <div>{heroes[id].detail}</div>
+          <div>{passive(id, b.mission?.ascension?.[id])}</div>
+          {b.mission?.ascension?.[id] && (
+            <small>
+              Éveil · Niv. {b.mission.ascension[id].level} ·{' '}
+              {b.mission.ascension[id].path === 'nuit'
+                ? 'Nuit'
+                : b.mission.ascension[id].path === 'aube'
+                  ? 'Aube'
+                  : 'Sans voie'}
+            </small>
+          )}
         </>
       )}
       {isMob(id) && (

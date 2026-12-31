@@ -1,3 +1,4 @@
+import { useEveil } from '../ascension/store.ts'
 import { Forge } from '../forge/Forge.tsx'
 import { useState } from 'react'
 import { heroes } from '../data/units.ts'
@@ -63,6 +64,7 @@ export function Room({ place, p, act, journal, collection }: RoomProps) {
   const [hero, choose] = useState<keyof typeof guides>(
     (p.hero && p.hero in guides ? p.hero : 'varek') as keyof typeof guides,
   )
+  const eveil = useEveil()
   const [stone, pick] = useState<Stone>(p.stone || 'cendres')
   const [feedback, tell] = useState('')
   const unit = heroes[hero]
@@ -172,7 +174,7 @@ export function Room({ place, p, act, journal, collection }: RoomProps) {
     return (
       <TavernView
         collection={collection}
-        defaultTab={p.started && !p.hero ? 'guide' : 'formation'}
+        defaultTab={p.started && !p.hero && eveil.origin !== 'taverne' ? 'guide' : 'formation'}
         guideContent={
           <>
             <small>Taverne　/　{headings.taverne[0]}</small>
@@ -431,5 +433,7 @@ export function Room({ place, p, act, journal, collection }: RoomProps) {
   )
   return place === 'forge' ? (
     <Forge owned={collection.c.owned} quest={panel} pending={!!(p.read && p.stone && !p.sealed)} />
-  ) : panel
+  ) : (
+    panel
+  )
 }

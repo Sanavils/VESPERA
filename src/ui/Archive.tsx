@@ -42,7 +42,7 @@ export function discover(b: Battle) {
 }
 export function homeRoute(): Scene | 'duel' | 'expedition' | 'bestiaire' | 'souvenirs' {
   const id = location.hash.slice(1)
-  if (isPlace(id)) return id
+  if (id === 'chapelle' || isPlace(id)) return id
   if (id === 'duel' || id === 'bestiaire' || id === 'souvenirs' || id === 'expedition' || id === 'sanctuaire')
     return id
   return 'accueil' as const

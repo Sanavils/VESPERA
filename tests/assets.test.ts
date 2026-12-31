@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
 import { cards, deck } from '../src/data/cards.ts'
 import { heroes, heroIds, isVeteran } from '../src/data/units.ts'
-import { bcFiles, gameFiles, combatFiles, newHeroes, poses, type BcManifest, type Manifest } from '../src/data/pack.ts'
+import { allFiles, bcFiles, gameFiles, combatFiles, newHeroes, poses, type BcManifest, type Manifest } from '../src/data/pack.ts'
 
 const root = new URL('../public/vespera-base/', import.meta.url)
 const pack: Manifest = JSON.parse(readFileSync(new URL('manifest.json', root), 'utf8'))
@@ -57,6 +57,12 @@ test('Les médias autonomes existent (base, plus, bc) et les poses correspondent
   for (const file of files) assert.ok(statSync(new URL(file, root)).size, file)
   const plus = JSON.parse(readFileSync(new URL('../vespera-plus/manifest.json', root), 'utf8'))
   for (const path of gameFiles(pack, plus)) assert.ok(statSync(new URL('../' + path, root)).size, path)
+  const hub = JSON.parse(readFileSync(new URL('../vespera-hub/manifest.json', root), 'utf8'))
+  const media=allFiles(pack,plus,hub,bc)
+  // 408 fichiers du lot 03D, 19 WebP et 3 sons de la Chapelle.
+  assert.equal(media.length,430)
+  assert.equal(media.filter(path=>path.startsWith('vespera-eveil/')).length,22)
+  for(const path of media) assert.ok(statSync(new URL('../'+path,root)).size,path)
   const bFiles = bcFiles(bc)
   assert.equal(bFiles.length, 155)
   for (const path of bFiles) assert.ok(statSync(new URL('../' + path, root)).size, path)

@@ -1,3 +1,4 @@
+import { media as awakeningMedia } from '../ascension/chronicles.ts'
 import { media } from '../forge/forge.ts'
 import type manifest from '../../public/vespera-base/manifest.json'
 import type expansion from '../../public/vespera-plus/manifest.json'
@@ -119,5 +120,5 @@ export const fixFiles = [
   ...['cendres','cristal','anneau'].map(id=>'vespera-fix/souvenirs/'+id+'.webp'),
 ]
 export function allFiles(pack: Manifest, plus: Plus, hub: HubManifest, bc?: BcManifest) {
-  return [...new Set([...gameFiles(pack, plus), ...hubFiles(hub), ...media, ...(bc ? [...bcFiles(bc), ...fixFiles] : [])])]
+  return [...new Set([...gameFiles(pack, plus), ...hubFiles(hub), ...media, ...awakeningMedia, ...(bc ? [...bcFiles(bc), ...fixFiles] : [])])]
 }
